@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<title>UFO計算</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="脳トレ">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fff; --line: #e2ddd2; --text: #3a3a3a; --muted: #857f73;
+    --main1: #2f7d6d; --main2: #48a38f;
+    --calc1: #e0822e; --calc2: #f2ac4e; --calcInk: #a85a12;
+    --ok: #2e9a5e; --ng: #d8433a; --gold: #e9a614;
+    --space1: #0d1433; --space2: #1c2a5e; --space3: #3b2a6e; --panel: #182042;
+    --c1: #ff9f5a; --c1d: #d9732c; --c2: #5fb3ff; --c2d: #2f80cc; --c3: #ff7fae; --c3d: #d64d80; --c4: #66cc8a; --c4d: #3a9a5e;
+    --sw: 116px;          /* UFOの大きさ */
+    --signFont: 30px;     /* UFOの問題の文字 */
+    --groundH: 40px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+    overflow: hidden; overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .app { position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-y: auto;
+  }
+  .screen > * { flex-shrink: 0; }
+  .screen.active { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 共通 ---------- */
+  .topbar { position: relative; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .round-btn {
+    position: absolute; left: 0; width: 56px; height: 56px; border-radius: 50%;
+    background: #fff; border: none; font-size: 30px; font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .round-btn.right { left: auto; right: 0; font-size: 24px; }
+  .topbar h1 { font-size: 23px; font-weight: 800; }
+  .big-btn {
+    width: 100%; height: 76px; border: none; border-radius: 18px; color: #fff;
+    font-size: 28px; font-weight: 900; letter-spacing: .05em;
+    background: linear-gradient(135deg, var(--main1), var(--main2));
+    box-shadow: 0 5px 0 #1f5a4e, 0 8px 14px rgba(0,0,0,.15);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f5a4e, 0 3px 6px rgba(0,0,0,.15); }
+  .sub-btn {
+    width: 100%; height: 64px; border-radius: 16px; background: #fff; border: 2px solid var(--line);
+    font-size: 21px; font-weight: 800;
+  }
+  .sub-btn:active { background: #f0ece3; }
+
+  /* ---------- はじめる画面 ---------- */
+  .hero {
+    margin-top: 6px; border-radius: 22px; padding: 16px 18px 16px; text-align: center; color: #fff;
+    background: radial-gradient(ellipse at 70% 0%, var(--space3), var(--space2) 45%, var(--space1));
+    box-shadow: 0 6px 16px rgba(13,20,51,.3); position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; opacity: .8;
+    background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 80px 70px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 150px 20px, #fff, transparent), radial-gradient(1px 1px at 230px 90px, #fff, transparent),
+      radial-gradient(2px 2px at 300px 40px, #ffe9a8, transparent);
+    background-size: 340px 120px;
+  }
+  .hero .mini-ufo { position: relative; margin: 0 auto 2px; --sw: 92px; animation: hover 2.4s ease-in-out infinite; }
+  @keyframes hover { 50% { transform: translateY(-6px); } }
+  .hero h2 { position: relative; font-size: 34px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .hero .chip { position: relative; display: inline-block; margin-top: 4px; background: rgba(255,255,255,.92); color: var(--calcInk); font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 12px; }
+
+  .howto { margin-top: 12px; background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 12px 16px; font-size: 18px; line-height: 1.6; font-weight: 600; }
+  .howto b { color: var(--calcInk); }
+  .howto ol { padding-left: 1.3em; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px; text-align: center; }
+  .stat .k { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .stat .v { font-size: 26px; font-weight: 900; color: var(--text); margin-top: 2px; }
+  .stat .v small { font-size: 16px; }
+  .level-pick { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+  .level-pick button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #faf8f3; font-size: 22px; font-weight: 900; }
+  .level-pick button:disabled { opacity: .3; }
+  .level-pick .v { min-width: 64px; }
+  .level-desc { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .start-area {
+    margin-top: auto; padding-top: 16px; display: grid; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .today-count { text-align: center; font-size: 15px; color: var(--muted); font-weight: 700; }
+
+  /* ---------- UFO（CSSで描く・画像なし） ---------- */
+  .saucer { position: relative; width: var(--sw); height: calc(var(--sw) * .5); margin: 0 auto; }
+  .saucer .dome {
+    position: absolute; left: 27%; width: 46%; top: 0; height: 60%;
+    border-radius: 50% 50% 12% 12% / 100% 100% 12% 12%;
+    background: radial-gradient(circle at 35% 28%, #f2fdff, #9fe1f5 55%, #57add4);
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.08);
+  }
+  .saucer .dome::before, .saucer .dome::after { /* 中の宇宙人の目 */
+    content: ""; position: absolute; top: 46%; width: 13%; height: 22%; border-radius: 50%; background: #233;
+  }
+  .saucer .dome::before { left: 30%; }
+  .saucer .dome::after { right: 30%; }
+  .saucer .body {
+    position: absolute; left: 0; right: 0; bottom: 8%; height: 50%; border-radius: 50%;
+    background: linear-gradient(#e3e8f2, #a7b2c9 55%, #7d89a5);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 4px 8px rgba(0,0,0,.35);
+  }
+  .saucer .lights { position: absolute; left: 12%; right: 12%; bottom: 28%; display: flex; justify-content: space-between; }
+  .saucer .lights i { width: calc(var(--sw) * .075); height: calc(var(--sw) * .075); border-radius: 50%; background: #ffe066; box-shadow: 0 0 6px #ffd23f; animation: blink 1s steps(2) infinite; }
+  .saucer .lights i:nth-child(2n) { animation-delay: .5s; background: #ff8fb1; box-shadow: 0 0 6px #ff6f9a; }
+  @keyframes blink { 50% { opacity: .35; } }
+  /* ステージ2・3はUFOの色が変わる（強い敵が来た合図） */
+  .ufo.s2 .saucer .body { background: linear-gradient(#efe2ff, #a77de8 55%, #6f45b8); }
+  .ufo.s2 .saucer .dome { background: radial-gradient(circle at 35% 28%, #fdf6ff, #e3c6ff 55%, #b07de0); }
+  .ufo.s3 .saucer .body { background: linear-gradient(#ffe0dc, #f07a6a 55%, #b8392c); }
+  .ufo.s3 .saucer .dome { background: radial-gradient(circle at 35% 28%, #fff6f2, #ffc9b8 55%, #e88a70); }
+  .ufo.gold .saucer .body { background: linear-gradient(#fff3bf, #f5c542 55%, #d39b14); }
+  .ufo.gold .saucer .dome { background: radial-gradient(circle at 35% 28%, #fffdf0, #ffe58a 55%, #e0b030); }
+
+  /* ---------- ゲーム ---------- */
+  #game { padding: 0; background: var(--space1); }
+  .hud {
+    flex: none; position: relative; height: calc(env(safe-area-inset-top) + 60px); padding: env(safe-area-inset-top) 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); color: #fff;
+  }
+  .hud .quit { width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,.14); color: #fff; font-size: 24px; font-weight: 700; flex: none; }
+  .hud .time { flex: 1; max-width: 260px; text-align: center; }
+  .hud .time .lbl { font-size: 17px; font-weight: 800; }
+  .hud .time .lbl b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .hud .time .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); margin-top: 3px; overflow: hidden; }
+  .hud .time .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #6ee7b7, #ffd54a); border-radius: 4px; }
+  .hud .time.low .lbl { color: #ff9b9b; }
+  .hud .time.low .bar i { background: #ff6b6b; }
+  .score-pill {
+    flex: none; height: 44px; padding: 0 14px 0 10px; border-radius: 22px; background: rgba(255,255,255,.14);
+    display: flex; align-items: center; gap: 4px; font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .score-pill.bump { animation: bump .25s ease; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  .field { position: relative; flex: 1; min-height: 0; overflow: hidden;
+    background: radial-gradient(ellipse at 80% -10%, var(--space3), var(--space2) 40%, var(--space1) 85%); }
+  /* ステージが変わると空の色がゆっくり変わる */
+  .tint { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; pointer-events: none; }
+  .tint.t2 { background: radial-gradient(ellipse at 80% -10%, #6b3a9e, #3a2470 40%, #1a1240 85%); }
+  .tint.t3 { background: radial-gradient(ellipse at 80% -10%, #a8443a, #5e2240 40%, #2a1028 85%); }
+  .field[data-stage="2"] .tint.t2, .field[data-stage="3"] .tint.t3 { opacity: 1; }
+  .field.shake { animation: fieldShake .45s ease; }
+  @keyframes fieldShake { 15% { transform: translate(-8px, 3px); } 30% { transform: translate(7px, -4px); } 45% { transform: translate(-5px, 2px); } 60% { transform: translate(4px, -1px); } 80% { transform: translate(-2px, 0); } }
+  .sky1, .sky2 { position: absolute; inset: -200px 0 0; pointer-events: none; }
+  .sky1 {
+    background-image: radial-gradient(1.5px 1.5px at 30px 40px, #fff, transparent), radial-gradient(1px 1px at 110px 150px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 190px 80px, #cfe3ff, transparent), radial-gradient(1px 1px at 260px 170px, #fff, transparent),
+      radial-gradient(1px 1px at 70px 190px, #fff, transparent);
+    background-size: 300px 200px; animation: drift 14s linear infinite; opacity: .8;
+  }
+  .sky2 {
+    background-image: radial-gradient(2px 2px at 60px 60px, #fff, transparent), radial-gradient(2px 2px at 220px 130px, #ffe9a8, transparent);
+    background-size: 340px 200px; animation: drift 7s linear infinite; opacity: .9;
+  }
+  @keyframes drift { to { transform: translateY(200px); } }
+  .planet {
+    position: absolute; right: -50px; top: 30px; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 35%, #ffb88a, #e0703c 55%, #8a3a2a); opacity: .55;
+    box-shadow: 0 0 40px rgba(255,140,90,.25);
+  }
+  .planet::after { content: ""; position: absolute; left: -30%; top: 42%; width: 160%; height: 16%; border-radius: 50%; border: 3px solid rgba(255,220,180,.5); transform: rotate(-14deg); }
+
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--groundH); pointer-events: none;
+    background: linear-gradient(#2a3a6a, #1a2448); border-top: 2px solid #4f6bb8; }
+  .ground.danger { box-shadow: 0 -8px 26px rgba(255,80,80,.55); border-top-color: #ff6b6b; }
+  .city { position: absolute; left: 0; right: 0; bottom: var(--groundH); height: 34px; display: flex; align-items: flex-end; gap: 3px; padding: 0 4px; pointer-events: none; opacity: .9; }
+  .city i { flex: 1; background: #26345f; border-radius: 3px 3px 0 0; position: relative;
+    background-image: radial-gradient(circle, #ffd76a 1.4px, transparent 1.6px); background-size: 9px 10px; background-position: 2px 4px; }
+
+  /* 砲台: 小さくてスタイリッシュなレーザー砲（台座＋回転軸＋細い発射口） */
+  .cannon { position: absolute; left: 50%; bottom: calc(var(--groundH) - 12px); width: 52px; height: 44px; margin-left: -26px; z-index: 4; pointer-events: none; }
+  .cannon .barrel {
+    position: absolute; z-index: 1; left: 50%; bottom: 18px; width: 10px; height: 34px; margin-left: -5px; border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(90deg, #39436a, #d3dcf5 50%, #39436a); transform-origin: 50% 100%; transition: transform .12s;
+  }
+  .cannon .barrel::before { /* 発射口の光 */
+    content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 6px; border-radius: 3px;
+    background: #6ef0ff; box-shadow: 0 0 8px #6ef0ff, 0 0 16px #2fb8ff; animation: tipGlow 1.4s ease-in-out infinite;
+  }
+  .cannon .barrel::after { /* 砲身の中を走る光のスリット */
+    content: ""; position: absolute; left: 4px; right: 4px; top: 7px; bottom: 6px; border-radius: 1px; background: rgba(110,240,255,.85);
+  }
+  @keyframes tipGlow { 50% { box-shadow: 0 0 4px #6ef0ff, 0 0 8px #2fb8ff; } }
+  .cannon .base {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 18px;
+    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+    background: linear-gradient(#7484bd, #2c3566);
+  }
+  .cannon .base::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 5px; height: 2px; border-radius: 1px; background: #6ef0ff; }
+  .cannon::after { /* 回転軸 */
+    content: ""; position: absolute; z-index: 3; left: 50%; bottom: 8px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #f2f7ff, #8b97c4 55%, #39436a);
+    box-shadow: 0 0 0 2px #1b2244, 0 0 10px rgba(110,240,255,.45);
+  }
+  .cannon.power1 .barrel::before, .cannon.power1 .barrel::after { background: #7dffcf; box-shadow: 0 0 10px #5fffd0; }
+  .cannon.power2 .barrel::before, .cannon.power2 .barrel::after { background: #ff8cf0; box-shadow: 0 0 12px #ff8cf0, 0 0 20px #9b6bff; }
+  .cannon.power2::after { box-shadow: 0 0 0 2px #1b2244, 0 0 14px rgba(255,140,240,.7); }
+  .cannon.recoil .barrel { transition: none; }
+
+  .shields { flex: none; font-size: 20px; letter-spacing: 1px; pointer-events: none; }
+  .shields span.lost { filter: grayscale(1); opacity: .25; }
+  /* ステージ・れんぞくは地面の帯に表示（UFOと重ならない） */
+  .stage-tag { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); transform-origin: 0 50%; color: #c9d4ff; font-size: 15px; font-weight: 900; }
+  /* 防衛ライン: UFOがここまで来たら着陸（砲台と重ならない高さ） */
+  .defline { position: absolute; left: 0; right: 0; height: 0; z-index: 1; pointer-events: none; border-top: 2px dashed rgba(120,200,255,.35); }
+  .defline.danger { border-top-color: rgba(255,107,107,.9); box-shadow: 0 0 14px rgba(255,80,80,.7); }
+  .stage-tag.pulse { animation: stageFlash 1.6s ease; }
+  @keyframes stageFlash {
+    0% { transform: translateY(-50%) scale(1); }
+    15% { transform: translateY(-50%) scale(1.5); color: #ffe27a; }
+    60% { transform: translateY(-50%) scale(1.3); color: #ffe27a; }
+    100% { transform: translateY(-50%) scale(1); }
+  }
+  .combo-tag { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); transform-origin: 100% 50%; color: #ffe27a; font-size: 16px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  .combo-tag.pulse { animation: comboPulse 1.4s ease; }
+  @keyframes comboPulse {
+    0% { transform: translateY(-50%) scale(1); }
+    15% { transform: translateY(-50%) scale(1.4); color: #7ff0ff; }
+    60% { transform: translateY(-50%) scale(1.2); color: #7ff0ff; }
+    100% { transform: translateY(-50%) scale(1); }
+  }
+
+  .ufo { position: absolute; left: 0; top: 0; z-index: 2; will-change: transform; pointer-events: none; }
+  .ufo .sign {
+    margin: -6px auto 0; width: max-content; position: relative; padding: 2px 12px 4px; border-radius: 12px;
+    background: rgba(255,255,255,.88); color: #24305e; font-size: var(--signFont); font-weight: 900; white-space: nowrap; line-height: 1.2;
+    font-variant-numeric: tabular-nums; transition: transform .2s, background .2s; transform: scale(.82); transform-origin: 50% 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+  }
+  .ufo .sign .op { color: #e0702a; margin: 0 .1em; }
+  .ufo .sign .q { display: inline-block; min-width: 1.2em; text-align: center; border-radius: 8px; background: #ffe9a8; color: #b06a00; margin: 0 .05em; padding: 0 .1em; }
+  .ufo.locked { z-index: 3; }
+  .ufo.locked .sign { transform: scale(1); background: #fff; box-shadow: 0 0 0 4px #ffd54a, 0 0 22px rgba(255,213,74,.7); }
+  .ufo.locked .sign::before { /* ロックオンの目印 */
+    content: ""; position: absolute; inset: -14px; border-radius: 18px; pointer-events: none;
+    border: 3px solid #ff6b6b; clip-path: polygon(0 0, 22% 0, 22% 6px, 6px 6px, 6px 30%, 0 30%, 0 70%, 6px 70%, 6px calc(100% - 6px), 22% calc(100% - 6px), 22% 100%, 0 100%, 0 0, 100% 0, 100% 30%, calc(100% - 6px) 30%, calc(100% - 6px) 6px, 78% 6px, 78% 0, 100% 0, 100% 100%, 78% 100%, 78% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 70%, 100% 70%, 100% 100%);
+    animation: lockPulse .8s ease-in-out infinite;
+  }
+  @keyframes lockPulse { 50% { transform: scale(1.06); } }
+  .ufo.danger.locked .sign { box-shadow: 0 0 0 4px #ff6b6b, 0 0 24px rgba(255,90,90,.85); animation: dangerBlink .5s steps(2) infinite; }
+  @keyframes dangerBlink { 50% { background: #ffe3e3; } }
+  .ufo.hitshake .sign { animation: wrongShake .4s ease; }
+  .ufo .saucer { transition: transform .2s; }
+
+  .beam { position: absolute; z-index: 3; width: 10px; margin-left: -5px; transform-origin: 50% 100%; border-radius: 5px; pointer-events: none;
+    background: linear-gradient(#fff, #7ef9ff 30%, #2fb8ff); box-shadow: 0 0 12px #5fe0ff, 0 0 24px #2fb8ff; }
+  .beam.p1 { width: 16px; margin-left: -8px; background: linear-gradient(#fff, #b6ffef 30%, #22e3b0); box-shadow: 0 0 16px #5fffd0; }
+  .beam.p2 { width: 22px; margin-left: -11px; background: linear-gradient(#fff, #ffc2f4 25%, #ff5fd2 60%, #9b6bff); box-shadow: 0 0 20px #ff8cf0, 0 0 36px #9b6bff; }
+  .beam.miss { background: linear-gradient(#fff, #c8c8c8); box-shadow: 0 0 8px #aaa; }
+
+  .fx { position: absolute; z-index: 6; pointer-events: none; left: 0; top: 0; line-height: 1; }
+  .boom-text { position: absolute; z-index: 7; pointer-events: none; font-weight: 900; color: #ffe27a; white-space: nowrap; text-align: center;
+    text-shadow: 0 3px 0 #c2410c, 0 0 12px rgba(255,140,60,.8); font-size: 30px; transform: translate(-50%, -50%); }
+  .boom-text small { display: block; font-size: 20px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+  .flash { position: absolute; z-index: 5; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffe27a 35%, rgba(255,140,60,.6) 60%, transparent 70%); }
+  .redflash { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: rgba(255,60,60,.35); animation: redFlash .5s ease forwards; }
+  @keyframes redFlash { to { opacity: 0; } }
+
+  .banner {
+    position: absolute; z-index: 9; left: 50%; top: 42%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; white-space: nowrap;
+    font-size: 44px; font-weight: 900; color: #fff; padding: 12px 28px; border-radius: 22px;
+    background: linear-gradient(135deg, #4f7bff, #8b5cf6); box-shadow: 0 10px 26px rgba(0,0,0,.4);
+    animation: bannerIn .5s cubic-bezier(.2,1.5,.4,1);
+  }
+  .banner small { display: block; font-size: 20px; opacity: .95; }
+  @keyframes bannerIn { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+  @keyframes powerIn { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 35% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%); } }
+
+  .panel { flex: none; background: var(--panel); padding: 12px 14px calc(env(safe-area-inset-bottom) + 14px); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* 答えボタンは4つとも同じ色（数字が見やすいよう白地に濃い紺の文字） */
+  .choice {
+    position: relative; height: 62px; border: none; border-radius: 18px;
+    background: linear-gradient(#ffffff, #eef2fb); color: #1b2550; box-shadow: 0 6px 0 #9aa8d1;
+    font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums;
+    transition: transform .08s, box-shadow .08s, filter .2s, opacity .2s;
+  }
+  .choice:active { transform: translateY(5px); box-shadow: 0 1px 0 #9aa8d1; background: #ffe9a8; }
+  .choice.enter { animation: choiceIn .3s cubic-bezier(.2,1.5,.4,1) backwards; }
+  @keyframes choiceIn { from { transform: scale(.4); opacity: 0; } }
+  .choice:disabled { pointer-events: none; }
+  .choice.wrong { background: #5a6280; color: #c3c8da; box-shadow: none; opacity: .5; animation: wrongShake .4s ease; }
+  .choice.wrong::after { content: "✕"; position: absolute; top: 4px; right: 12px; font-size: 20px; }
+  .choice.empty { background: rgba(255,255,255,.08); box-shadow: none; color: rgba(255,255,255,.3); }
+  @keyframes wrongShake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+  /* ---------- カウントダウン ---------- */
+  #countdown { align-items: center; justify-content: center; background: var(--space1); color: #fff; }
+  .count-num { font-size: 150px; font-weight: 900; color: #ffd54a; text-shadow: 0 0 30px rgba(255,213,74,.5); }
+  .count-num.pop { animation: countPop .8s ease forwards; }
+  @keyframes countPop { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 45% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
+  .count-msg { font-size: 22px; font-weight: 800; color: #c9d4ff; margin-top: 10px; text-align: center; line-height: 1.6; }
+
+  /* ---------- 結果 ---------- */
+  #result { text-align: center; }
+  .res-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .res-msg { font-size: 19px; font-weight: 700; color: var(--muted); margin-top: 8px; min-height: 28px; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin-top: 12px; height: 54px; }
+  .star { font-size: 48px; color: #ddd6c7; transform: scale(.8); transition: transform .2s; }
+  .star.on { color: var(--gold); animation: starIn .45s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 3px 6px rgba(233,166,20,.35); }
+  @keyframes starIn { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .score-box { margin-top: 10px; background: #fff; border-radius: 22px; border: 3px solid var(--line); padding: 14px 10px 12px; position: relative; }
+  .score-box .k { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .score { font-size: 72px; font-weight: 900; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .score small { font-size: 26px; margin-left: 4px; }
+  .best-badge {
+    position: absolute; top: -18px; right: -6px; background: linear-gradient(135deg, #f5c133, #e5872f); color: #fff;
+    font-size: 19px; font-weight: 900; padding: 6px 14px; border-radius: 20px; transform: rotate(8deg) scale(0);
+    box-shadow: 0 4px 10px rgba(229,135,47,.4);
+  }
+  .best-badge.show { animation: badgeIn .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes badgeIn { to { transform: rotate(8deg) scale(1); } }
+  .compare { font-size: 18px; font-weight: 800; margin-top: 4px; min-height: 26px; }
+  .compare .up { color: var(--ok); }
+  .compare .down { color: var(--muted); }
+  .details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .details > div { background: #fff; border-radius: 14px; border: 2px solid var(--line); padding: 8px 2px; }
+  .details .k { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .details .v { font-size: 21px; font-weight: 900; }
+  .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
+  .levelup.show { display: block; animation: fadeIn .4s ease; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .box { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px 8px; }
+  .box .k { font-size: 15px; color: var(--muted); font-weight: 800; text-align: left; }
+  .rank { list-style: none; margin-top: 4px; }
+  .rank li { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank li.me { color: var(--calcInk); }
+  .rank li b { color: var(--text); }
+  .rank li.me b { color: var(--calcInk); }
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 90px; margin-top: 6px; }
+  .bars div { flex: 1; max-width: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bars i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: #e8d6bd; transform-origin: bottom; animation: grow .6s ease backwards; }
+  .bars div.now i { background: linear-gradient(180deg, var(--calc2), var(--calc1)); }
+  .bars span { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .res-actions {
+    margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .res-actions .big-btn { font-size: 23px; height: 68px; }
+  .res-actions .sub-btn { height: 68px; }
+
+  /* ---------- ダイアログ ---------- */
+  .dialog-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .dialog-bg.show { display: flex; animation: fadeIn .2s ease; }
+  .dialog { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 24px 18px 18px; text-align: center; }
+  .dialog p { font-size: 22px; font-weight: 800; line-height: 1.5; }
+  .dialog .row { display: grid; gap: 10px; margin-top: 18px; }
+
+  /* ---------- 紙吹雪 ---------- */
+  .confetti { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+  /* ========== 画面サイズごとの調整（最後に置く） ========== */
+
+  /* 小さい画面（iPhone SE / 8 など 高さ667pt） */
+  @media (max-height: 740px) {
+    .topbar { height: 50px; }
+    .round-btn { width: 46px; height: 46px; font-size: 24px; }
+    .round-btn.right { font-size: 20px; }
+    .hud { height: calc(env(safe-area-inset-top) + 52px); }
+    .hud .quit { width: 42px; height: 42px; font-size: 20px; }
+    .shields { font-size: 17px; letter-spacing: 0; }
+    .hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .score-pill { height: 38px; font-size: 18px; }
+    .stats { margin-top: 8px; }
+    .stat { padding: 6px 10px; }
+    .start-area { padding-top: 8px; gap: 6px; }
+    .big-btn { height: 66px; }
+    .hero { padding: 10px 18px 12px; }
+    .hero .mini-ufo { --sw: 70px; }
+    .hero h2 { font-size: 28px; }
+    .howto { padding: 8px 14px; font-size: 15px; margin-top: 8px; }
+    .panel { padding-top: 10px; }
+    .choices { gap: 8px; }
+    .choice { height: 54px; font-size: 32px; border-radius: 16px; }
+    :root { --sw: 100px; --signFont: 27px; --groundH: 34px; }
+    .score { font-size: 58px; }
+    .stars { height: 46px; margin-top: 6px; }
+    .star { font-size: 40px; }
+    .score-box { padding: 8px 10px; }
+    .details, .lower { margin-top: 8px; }
+    .levelup { margin-top: 8px; font-size: 16px; padding: 6px; }
+    .res-title { font-size: 26px; margin-top: 2px; }
+    .bars { height: 70px; }
+    .rank li { font-size: 14px; padding: 0; }
+  }
+
+  /* iPad（縦向き・広い画面） */
+  @media (min-width: 700px) and (min-height: 741px) {
+    :root { --sw: 168px; --signFont: 46px; --groundH: 50px; }
+    .app { max-width: 720px; }
+    #game { max-width: none; }
+    .screen { padding-left: 24px; padding-right: 24px; }
+    #game.screen { padding: 0; }
+    .topbar { height: 80px; }
+    .topbar h1 { font-size: 30px; }
+    .round-btn { width: 66px; height: 66px; font-size: 36px; }
+    .round-btn.right { font-size: 28px; }
+    .big-btn { height: 92px; font-size: 34px; border-radius: 22px; }
+    .sub-btn { height: 80px; font-size: 26px; }
+    .hero { padding: 24px 20px 22px; }
+    .hero .mini-ufo { --sw: 130px; }
+    .hero h2 { font-size: 46px; }
+    .hero .chip { font-size: 19px; padding: 4px 16px; }
+    .howto { font-size: 22px; padding: 18px 22px; margin-top: 18px; }
+    .stats { gap: 14px; margin-top: 16px; }
+    .stat .k { font-size: 18px; }
+    .stat .v { font-size: 34px; }
+    .level-pick button { width: 56px; height: 56px; font-size: 28px; }
+    .level-desc, .today-count { font-size: 18px; }
+    .count-num { font-size: 220px; }
+    .count-msg { font-size: 28px; }
+    .hud { height: calc(env(safe-area-inset-top) + 80px); padding-left: 20px; padding-right: 20px; }
+    .hud .quit { width: 62px; height: 62px; font-size: 30px; }
+    .hud .time { max-width: 420px; }
+    .hud .time .lbl { font-size: 22px; }
+    .hud .time .lbl b { font-size: 34px; }
+    .hud .time .bar { height: 12px; border-radius: 6px; }
+    .score-pill { height: 58px; font-size: 30px; padding: 0 20px 0 14px; border-radius: 29px; }
+    .shields { font-size: 30px; }
+    .combo-tag { font-size: 21px; right: 18px; }
+    .stage-tag { font-size: 20px; left: 18px; }
+    .planet { width: 240px; height: 240px; right: -70px; }
+    .city { height: 50px; }
+    .cannon { transform: scale(1.25); transform-origin: 50% 100%; }
+    .beam { width: 14px; margin-left: -7px; }
+    .beam.p1 { width: 22px; margin-left: -11px; }
+    .beam.p2 { width: 30px; margin-left: -15px; }
+    .boom-text { font-size: 44px; }
+    .boom-text small { font-size: 28px; }
+    .banner { font-size: 64px; }
+    .banner small { font-size: 28px; }
+    .panel { padding: 14px 24px calc(env(safe-area-inset-bottom) + 18px); }
+    .choices { gap: 14px; max-width: 760px; margin: 0 auto; }
+    .choice { height: 84px; font-size: 52px; border-radius: 24px; }
+    .choice.wrong::after { font-size: 28px; }
+    .res-title { font-size: 38px; margin-top: 14px; }
+    .res-msg { font-size: 23px; }
+    .stars { height: 70px; }
+    .star { font-size: 62px; }
+    .score { font-size: 100px; }
+    .score small { font-size: 34px; }
+    .score-box .k, .compare { font-size: 21px; }
+    .best-badge { font-size: 23px; }
+    .details .k { font-size: 16px; }
+    .details .v { font-size: 30px; }
+    .levelup { font-size: 21px; }
+    .box .k { font-size: 18px; }
+    .rank li { font-size: 20px; }
+    .bars { height: 130px; }
+    .bars span { font-size: 13px; }
+    .dialog { max-width: 520px; }
+    .dialog p { font-size: 28px; }
+  }
+  @media (min-width: 700px) { .app:has(#game.active) { max-width: none; } }
+
+  /* iPad（横向き）: ゲームは「左に宇宙・右に答えボタン」 */
+  @media (min-width: 900px) and (orientation: landscape) {
+    .app { max-width: none; }
+    .screen:not(#game) { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
+    #game.active { display: grid; grid-template-columns: 1fr minmax(290px, 27%); grid-template-rows: auto 1fr; }
+    #game .hud { grid-column: 1 / -1; }
+    #game .field { grid-column: 1; grid-row: 2; }
+    #game .panel { grid-column: 2; grid-row: 2; display: flex; align-items: center; padding: 18px; }
+    #game .choices { width: 100%; gap: 16px; grid-template-columns: 1fr 1fr; }
+    .choice { height: min(120px, calc((100vh - 200px) / 2)); font-size: 54px; }
+    .res-title { margin-top: 4px; font-size: 34px; }
+    .stars { height: 58px; margin-top: 6px; }
+    .star { font-size: 52px; }
+    .score { font-size: 84px; }
+    .bars { height: 90px; }
+    .rank li { font-size: 17px; padding: 0; }
+    .hero { padding: 12px 20px 14px; }
+    .hero .mini-ufo { --sw: 96px; }
+    .hero h2 { font-size: 38px; }
+    .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- はじめる画面 -->
+  <section class="screen active" id="intro">
+    <div class="topbar">
+      <button class="round-btn" aria-label="もどる" id="btnBackIntro">‹</button>
+      <h1>脳トレ</h1>
+      <button class="round-btn right" aria-label="音の切りかえ" id="btnSound">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="mini-ufo"><div class="saucer"><div class="dome"></div><div class="body"></div><div class="lights"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <h2>UFO計算</h2>
+      <span class="chip">計算力</span>
+    </div>
+    <div class="howto">
+      <ol>
+        <li>計算をもった<b>UFOが空から降りてきます</b></li>
+        <li>下の4つのボタンから<b>答えを押すと、ビームで撃ちおとせます</b></li>
+        <li>UFOが<b>点線（防衛ライン）につく前</b>に撃ちましょう。<b>60秒</b>でいくつ撃てるかな？</li>
+      </ol>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">自己ベスト</div><div class="v" id="introBest">--</div></div>
+      <div class="stat">
+        <div class="k">レベル</div>
+        <div class="level-pick">
+          <button id="lvDown" aria-label="レベルを下げる">−</button>
+          <div class="v" id="introLevel">1</div>
+          <button id="lvUp" aria-label="レベルを上げる">+</button>
+        </div>
+        <div class="level-desc" id="introLevelDesc"></div>
+      </div>
+    </div>
+    <div class="start-area">
+      <div class="today-count" id="todayCount"></div>
+      <button class="big-btn" id="btnStart">はじめる</button>
+    </div>
+  </section>
+
+  <!-- カウントダウン -->
+  <section class="screen" id="countdown">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-msg">UFOが やってきます！<br>答えを押して 撃ちおとそう</div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="screen" id="game">
+    <div class="hud">
+      <button class="quit" aria-label="一時停止" id="btnQuit">Ⅱ</button>
+      <div class="shields" id="shields" aria-label="シールド"></div>
+      <div class="time" id="timeBox">
+        <div class="lbl">のこり <b id="timeLeft">60</b> 秒</div>
+        <div class="bar"><i id="timeBar"></i></div>
+      </div>
+      <div class="score-pill" id="scorePill"><span>⭐</span><span id="liveScore">0</span></div>
+    </div>
+    <div class="field" id="field">
+      <div class="tint t2"></div><div class="tint t3"></div>
+      <div class="sky1"></div><div class="sky2"></div>
+      <div class="planet"></div>
+      <div class="city" id="city"></div>
+      <div class="defline" id="defline"></div>
+      <div class="ground" id="ground"><span class="stage-tag" id="stageTag">ステージ1</span><span class="combo-tag" id="comboTag"></span></div>
+      <div class="cannon" id="cannon"><div class="barrel" id="barrel"></div><div class="base"></div></div>
+    </div>
+    <div class="panel"><div class="choices" id="choices"></div></div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="result">
+    <div class="res-title" id="resTitle">おつかれさまでした！</div>
+    <div class="stars" id="stars"></div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="score-box">
+      <div class="best-badge" id="bestBadge">自己ベスト更新！</div>
+      <div class="k">今回の点数</div>
+      <div class="score"><span id="score">0</span><small>点</small></div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <div class="details">
+      <div><div class="k">撃ちおとした</div><div class="v" id="dHits">-</div></div>
+      <div><div class="k">まちがい</div><div class="v" id="dMiss">-</div></div>
+      <div><div class="k">平均の時間</div><div class="v" id="dAvg">-</div></div>
+      <div><div class="k">最大れんぞく</div><div class="v" id="dCombo">-</div></div>
+    </div>
+    <div class="levelup" id="levelup"></div>
+    <div class="lower">
+      <div class="box"><div class="k">🏆 自分ランキング</div><ol class="rank" id="rank"></ol></div>
+      <div class="box"><div class="k">さいきんの記録</div><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="res-actions">
+      <button class="sub-btn" id="btnEnd">おわる</button>
+      <button class="big-btn" id="btnRetry">もう一回</button>
+    </div>
+  </section>
+
+  <!-- 一時停止 -->
+  <div class="dialog-bg" id="quitDialog">
+    <div class="dialog">
+      <p>一時停止中<br><span style="font-size:.75em;color:#857f73">やめると 今回の記録は のこりません</span></p>
+      <div class="row">
+        <button class="big-btn" id="btnContinue">つづける</button>
+        <button class="sub-btn" id="btnQuitYes">やめる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const TIME_LIMIT = 60;          // 秒
+  const SHIELDS = 3;
+  const STORE_KEY = "bt.ufo-keisan.v1";
+  const $ = id => document.getElementById(id);
+
+  // ============ 保存データ ============
+  const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!d || d.version !== 1 || !Array.isArray(d.history)) return defaultSave();
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || lo));
+      return {
+        version: 1,
+        best: clamp(d.best, 0, 1e7),
+        level: clamp(d.level, 1, 5),
+        maxLevel: clamp(d.maxLevel, 1, 5),
+        sound: d.sound !== false,
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+      };
+    } catch { return defaultSave(); }
+  }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+  let data = load();
+
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  // ============ 効果音（Web Audio で合成。音声ファイル不要） ============
+  let ctx = null, noiseBuf = null;
+  function audio() {
+    if (!data.sound) return null;
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur = .12, { type = "sine", vol = .22, at = 0, slide = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(vol, t + .01);
+    gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(gn).connect(a.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur = .4, { vol = .3, freq = 900, at = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const src = a.createBufferSource(); src.buffer = noiseBuf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(80, t + dur);
+    const gn = a.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination);
+    src.start(t); src.stop(t + dur);
+  }
+  const sfx = {
+    tap: () => tone(520, .06, { type: "triangle", vol: .1, slide: 1.5 }),
+    laser: (p) => { tone(1400 + p * 300, .16, { type: "square", vol: .07, slide: .25 }); if (p >= 2) tone(2100, .16, { type: "square", vol: .05, slide: .3, at: .03 }); },
+    boom: (big) => { noise(big ? .7 : .45, { vol: big ? .45 : .35, freq: big ? 1600 : 1100 }); tone(140, .3, { type: "sine", vol: .25, slide: .4 }); },
+    coin: (i) => tone(1568 + i * 220, .07, { type: "square", vol: .05 }),
+    miss: () => { tone(220, .2, { type: "sawtooth", vol: .08, slide: .7 }); },
+    land: () => { noise(.6, { vol: .4, freq: 500 }); tone(70, .45, { type: "sine", vol: .35, slide: .6 }); },
+    warn: () => tone(880, .08, { type: "square", vol: .05 }),
+    power: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .12, { type: "square", vol: .06, at: i * .06 })),
+    stage: () => { tone(440, .25, { type: "sawtooth", vol: .05, slide: 2 }); tone(660, .3, { type: "square", vol: .05, at: .2, slide: 1.5 }); },
+    count: () => tone(587, .14, { type: "square", vol: .08 }),
+    go: () => tone(1175, .3, { type: "square", vol: .09 }),
+    tick: () => tone(1500, .02, { type: "triangle", vol: .04 }),
+    star: (i) => tone(784 * Math.pow(1.122, i * 2), .18, { type: "triangle", vol: .16 }),
+    clock: () => tone(1200, .05, { type: "triangle", vol: .06 }),
+    timeup: () => [988, 784, 659, 523].forEach((f, i) => tone(f, .2, { type: "triangle", vol: .15, at: i * .12 })),
+    fanfare: () => [523, 659, 784, 1047].forEach((f, i) => {
+      tone(f, .22, { type: "triangle", vol: .18, at: i * .11 });
+      if (i === 3) { tone(1319, .5, { type: "triangle", vol: .14, at: .44 }); tone(1568, .6, { type: "triangle", vol: .12, at: .44 }); }
+    }),
+  };
+
+  // ============ レベル別の問題 ============
+  // fall: UFOが空から防衛ラインまで降りる秒数（UFOは1機ずつ。撃ちおとすとすぐ次が来る）
+  const LEVELS = {
+    1: { desc: "くり上がり・くり下がり", mult: 1.0, fall: 12 },
+    2: { desc: "2けた と 1けた", mult: 1.3, fall: 12 },
+    3: { desc: "2けた どうし・九九", mult: 1.6, fall: 13 },
+    4: { desc: "□うめ・3つの計算", mult: 2.0, fall: 14 },
+    5: { desc: "かけ算・わり算もまぜて", mult: 2.5, fall: 15 },
+  };
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const Q = (tokens, ans) => ({ tokens, ans, key: tokens.join(" ") });
+
+  const gen = {
+    addCarry1: () => { let a, b; do { a = rnd(2, 9); b = rnd(2, 9); } while (a + b < 11); return Q([a, "+", b, "=", "?"], a + b); },
+    subBorrow1: () => { const a = rnd(11, 18), b = rnd(a - 9, 9); return Q([a, "−", b, "=", "?"], a - b); },
+    add21: () => { let a, b; do { a = rnd(12, 89); b = rnd(3, 9); } while ((a % 10) + b < 10 || a + b > 99); return Q([a, "+", b, "=", "?"], a + b); },
+    sub21: () => { let a, b; do { a = rnd(21, 98); b = rnd(3, 9); } while ((a % 10) >= b); return Q([a, "−", b, "=", "?"], a - b); },
+    add22: () => { let a, b; do { a = rnd(15, 69); b = rnd(12, 39); } while (a + b > 99 || (a % 10) + (b % 10) < 10); return Q([a, "+", b, "=", "?"], a + b); },
+    sub22: () => { let a, b; do { a = rnd(40, 98); b = rnd(12, 39); } while (a - b < 5 || (a % 10) >= (b % 10)); return Q([a, "−", b, "=", "?"], a - b); },
+    mul99: () => { const a = rnd(3, 9), b = rnd(3, 9); return Q([a, "×", b, "=", "?"], a * b); },
+    blankAdd: () => { const x = rnd(6, 39), b = rnd(6, 19); return Q(["?", "+", b, "=", x + b], x); },
+    blankSub: () => { const a = rnd(25, 70), x = rnd(6, 19); return Q([a, "−", "?", "=", a - x], x); },
+    three: () => { let a, b, c; do { a = rnd(8, 40); b = rnd(4, 20); c = rnd(3, 15); } while (a + b - c < 2 || b === c); return Q([a, "+", b, "−", c, "=", "?"], a + b - c); },
+    three2: () => { let a, b, c; do { a = rnd(20, 60); b = rnd(13, 39); c = rnd(11, 30); } while (a + b - c < 5 || a + b > 99 || b === c); return Q([a, "+", b, "−", c, "=", "?"], a + b - c); },
+    mul21: () => { const a = rnd(12, 25), b = rnd(3, 8); return Q([a, "×", b, "=", "?"], a * b); },
+    div: () => { const x = rnd(3, 9), b = rnd(3, 9); return Q([x * b, "÷", b, "=", "?"], x); },
+    blankMul: () => { const x = rnd(3, 9), b = rnd(3, 9); return Q(["?", "×", b, "=", x * b], x); },
+    // ↓ ラウンドの後半に出てくる「3つの数の計算」
+    add3s: () => { let a, b, c; do { a = rnd(2, 9); b = rnd(2, 9); c = rnd(2, 9); } while (a + b + c < 12); return Q([a, "+", b, "+", c, "=", "?"], a + b + c); },
+    mix3s: () => {   // 例: 22 − 3 + 1、17 + 6 − 8
+      let a, b, c, minusFirst, ans;
+      do {
+        a = rnd(12, 39); b = rnd(2, 9); c = rnd(1, 9); minusFirst = Math.random() < .5;
+        ans = minusFirst ? a - b + c : a + b - c;
+      } while (b === c || ans < 3 || ans > 99);
+      return minusFirst ? Q([a, "−", b, "+", c, "=", "?"], ans) : Q([a, "+", b, "−", c, "=", "?"], ans);
+    },
+    mix3m: () => {   // 例: 54 − 17 + 8、36 + 25 − 9
+      let a, b, c, minusFirst, ans;
+      do {
+        a = rnd(20, 80); b = rnd(11, 29); c = rnd(3, 9); minusFirst = Math.random() < .5;
+        ans = minusFirst ? a - b + c : a + b - c;
+      } while (ans < 5 || ans > 99 || (!minusFirst && a + b > 99));
+      return minusFirst ? Q([a, "−", b, "+", c, "=", "?"], ans) : Q([a, "+", b, "−", c, "=", "?"], ans);
+    },
+    mulAdd: () => { const a = rnd(3, 9), b = rnd(3, 9), c = rnd(2, 9); return Q([a, "×", b, "+", c, "=", "?"], a * b + c); },
+    mulSub: () => { const a = rnd(3, 9), b = rnd(3, 9), c = rnd(2, 8); return Q([a, "×", b, "−", c, "=", "?"], a * b - c); },
+  };
+  const POOLS = {
+    1: [gen.addCarry1, gen.addCarry1, gen.subBorrow1, gen.subBorrow1],
+    2: [gen.add21, gen.sub21, gen.add21, gen.sub21, gen.addCarry1, gen.subBorrow1],
+    3: [gen.add22, gen.sub22, gen.mul99, gen.add21, gen.sub21],
+    4: [gen.add22, gen.sub22, gen.mul99, gen.blankAdd, gen.blankSub, gen.three],
+    5: [gen.three2, gen.mul21, gen.div, gen.blankMul, gen.blankSub, gen.sub22, gen.mul99],
+  };
+  // ラウンドの途中で問題がむずかしくなる: 0〜20秒 = ステージ1、20〜40秒 = ステージ2、40秒〜 = ステージ3
+  const STAGE_AT = [20, 40];
+  const STAGE_POOLS = {
+    1: { 2: [gen.addCarry1, gen.subBorrow1, gen.add3s, gen.add3s], 3: [gen.add3s, gen.mix3s, gen.mix3s, gen.addCarry1] },
+    2: { 2: [gen.add21, gen.sub21, gen.mix3s, gen.mix3s], 3: [gen.mix3s, gen.mix3s, gen.add22, gen.sub22] },
+    3: { 2: [gen.add22, gen.sub22, gen.mul99, gen.mix3s, gen.mix3m], 3: [gen.mix3m, gen.mix3m, gen.mulAdd, gen.add22, gen.sub22] },
+    4: { 2: [gen.three, gen.mix3m, gen.mulAdd, gen.blankAdd, gen.sub22], 3: [gen.three2, gen.mix3m, gen.mulAdd, gen.mulSub, gen.blankSub] },
+    5: { 2: [gen.three2, gen.mulAdd, gen.mulSub, gen.mul21, gen.div], 3: [gen.mulAdd, gen.mulSub, gen.mul21, gen.three2, gen.mix3m, gen.blankMul] },
+  };
+  const poolFor = (level, stage) => stage === 1 ? POOLS[level] : STAGE_POOLS[level][stage];
+
+  // まちがえやすい「それっぽい」選択肢を作る
+  function makeChoices(ans) {
+    const ok = n => Number.isInteger(n) && n > 0 && n !== ans;
+    const s = String(ans);
+    const swapped = s.length === 2 && s[0] !== s[1] && s[1] !== "0" ? Number(s[1] + s[0]) : NaN;
+    const near = [ans + 1, ans - 1, ans + 2, ans - 2].filter(ok);
+    const tens = [ans + 10, ans - 10, swapped, ans + 9, ans - 9, ans + 11, ans - 11].filter(ok);
+    const other = [ans + 3, ans - 3, ans + 5, ans - 4, ans + 20, ans * 2].filter(ok);
+    const set = new Set([ans]);
+    const take = list => { const l = list.filter(n => !set.has(n)); if (l.length) set.add(pickOne(l)); };
+    take(near); take(tens); take(Math.random() < .6 ? near : tens);
+    while (set.size < 4 && [...near, ...tens, ...other].some(n => !set.has(n))) take([...near, ...tens, ...other]);
+    for (let k = 6; set.size < 4; k++) if (ok(ans + k)) set.add(ans + k);
+    return [...set].sort(() => Math.random() - .5);
+  }
+
+  // ============ 点数 ============
+  // 1機: 100点（ステージ2は+30、3は+60）＋ 高い所で撃つほど（最大+80）＋ れんぞく（最大+50）、金色UFOは2倍、最後にレベル倍率
+  function hitPoints(heightFrac, combo, gold, level, stage) {
+    const raw = (100 + (stage - 1) * 30 + Math.round(80 * heightFrac) + Math.min(combo - 1, 5) * 10) * (gold ? 2 : 1);
+    return Math.round(raw * LEVELS[level].mult);
+  }
+  function starsFor(score, level) {
+    const ratio = score / (18 * 240 * LEVELS[level].mult);   // 目安: 60秒で18機・高い所で撃墜 で ★5
+    return ratio >= .85 ? 5 : ratio >= .65 ? 4 : ratio >= .45 ? 3 : ratio >= .28 ? 2 : 1;
+  }
+
+  // ============ 画面切りかえ ============
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+
+  // ============ はじめる画面 ============
+  function renderIntro() {
+    $("introBest").innerHTML = data.best ? `${data.best.toLocaleString()}<small>点</small>` : "--";
+    $("introLevel").textContent = data.level;
+    $("introLevelDesc").textContent = LEVELS[data.level].desc;
+    $("lvDown").disabled = data.level <= 1;
+    $("lvUp").disabled = data.level >= 5;   // レベルは1〜5から自由に選べる
+    const n = data.history.filter(h => h.date === today()).length;
+    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての UFO計算です";
+    $("btnSound").textContent = data.sound ? "🔊" : "🔇";
+  }
+  $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
+  $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
+  $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
+  $("btnBackIntro").onclick = () => { location.href = "./"; };
+  $("btnStart").onclick = () => { audio(); startCountdown(); };
+
+  // ============ タイマー管理 ============
+  let timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  function startCountdown() {
+    clearTimers();
+    show("countdown");
+    const el = $("countNum");
+    [3, 2, 1].forEach((n, i) => later(() => {
+      el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sfx.count();
+    }, i * 800));
+    later(() => { sfx.go(); startGame(); }, 2400);
+  }
+
+  // ============ 街並み（毎回すこし違う） ============
+  function buildCity() {
+    const c = $("city"); c.innerHTML = "";
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement("i");
+      b.style.height = rnd(30, 100) + "%";
+      if (Math.random() < .3) b.style.flex = "1.6";
+      c.appendChild(b);
+    }
+  }
+
+  // ============ ゲーム本体 ============
+  let g = null, raf = 0, lastT = 0;
+
+  function startGame() {
+    clearTimers();
+    $("field").querySelectorAll(".ufo, .beam, .fx, .boom-text, .flash, .banner, .redflash").forEach(e => e.remove());
+    g = {
+      level: data.level, timeLeft: TIME_LIMIT, elapsed: 0, spawnIn: 0.3, spawned: 0,
+      ufos: [], target: null, score: 0, hits: 0, miss: 0, landed: 0, shields: SHIELDS,
+      combo: 0, maxCombo: 0, power: 0, answerTimes: [], recent: [],
+      paused: false, ended: false, busy: false, warnIn: 0, lastSec: TIME_LIMIT, stage: 1,
+    };
+    $("liveScore").textContent = "0";
+    $("comboTag").textContent = "";
+    $("stageTag").textContent = "ステージ1";
+    $("stageTag").classList.remove("pulse");
+    $("field").dataset.stage = 1;
+    $("cannon").className = "cannon";
+    $("timeBox").classList.remove("low");
+    buildCity();
+    renderShields();
+    show("game");
+    renderChoices();
+    lastT = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function renderShields() {
+    $("shields").innerHTML = Array.from({ length: SHIELDS }, (_, i) => `<span class="${i < g.shields ? "" : "lost"}">🛡️</span>`).join("");
+  }
+
+  const fieldSize = () => { const f = $("field"); return { w: f.clientWidth, h: f.clientHeight }; };
+  // 着陸ライン = 砲台の少し上（UFOが砲台に重なって問題が見えなくならないように）
+  function groundY() {
+    const f = $("field").getBoundingClientRect(), c = $("cannon").getBoundingClientRect();
+    const y = Math.round(c.top - f.top - 20);
+    const d = $("defline"); if (d.dataset.y !== String(y)) { d.dataset.y = y; d.style.top = y + "px"; }
+    return y;
+  }
+
+  function spawn() {
+    const lv = g.level;
+    let q, tries = 0;
+    do { q = pickOne(poolFor(lv, g.stage))(); tries++; } while (tries < 40 && g.recent.includes(q.key));
+    g.recent.push(q.key); if (g.recent.length > 8) g.recent.shift();
+    g.spawned++;
+    const gold = g.spawned % 6 === 0;
+    const el = document.createElement("div");
+    el.className = "ufo" + (gold ? " gold" : "") + (g.stage > 1 ? " s" + g.stage : "");
+    el.innerHTML = `<div class="saucer"><div class="dome"></div><div class="body"></div><div class="lights"><i></i><i></i><i></i><i></i><i></i></div></div><div class="sign"></div>`;
+    const sign = el.querySelector(".sign");
+    q.tokens.forEach(t => {
+      const s = document.createElement("span");
+      if (t === "?") { s.className = "q"; s.textContent = "?"; }
+      else if (typeof t === "string") { s.className = "op"; s.textContent = t; }
+      else s.textContent = t;
+      sign.appendChild(s);
+    });
+    $("field").insertBefore(el, $("city"));
+    const { w } = fieldSize();
+    const ew = el.offsetWidth, eh = el.offsetHeight;
+    // 前のUFOと横位置がなるべく重ならないように
+    let x, t2 = 0;
+    const last = g.ufos[g.ufos.length - 1];
+    do { x = rnd(8, Math.max(8, w - ew - 8)); t2++; } while (t2 < 10 && last && Math.abs(x - last.x) < ew * .5);
+    // 最初から全体が見える位置に、ワープしてくるように出現
+    el.animate([{ opacity: 0, filter: "brightness(3)", scale: ".2" }, { opacity: 1, filter: "brightness(1)", scale: "1" }], { duration: 350, easing: "cubic-bezier(.2,1.4,.4,1)" });
+    const startY = 4;   // 空のいちばん上から（最初から全体が見える）
+    const u = { el, q, gold, x, baseX: x, y: startY, w: ew, h: eh, phase: Math.random() * 6.28, choices: makeChoices(q.ans), wrong: new Set(), lockedAt: 0 };
+    g.ufos.push(u);
+    place(u);
+  }
+
+  function place(u) { u.el.style.transform = `translate(${u.x}px, ${u.y}px)`; }
+
+  function speedFactor() { return 1 + 0.05 * (g.stage - 1); }   // ステージが上がると少しだけ速くなる（問題がむずかしくなる分ひかえめ）
+
+  function frame(now) {
+    if (!g || g.ended) return;
+    const dt = Math.min(.05, (now - lastT) / 1000);
+    lastT = now;
+    if (!g.paused) step(dt);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function step(dt) {
+    const L = LEVELS[g.level];
+    g.elapsed += dt;
+    g.timeLeft -= dt;
+    const sec = Math.max(0, Math.ceil(g.timeLeft));
+    $("timeLeft").textContent = sec;
+    $("timeBar").style.width = Math.max(0, g.timeLeft / TIME_LIMIT * 100) + "%";
+    if (sec !== g.lastSec) { g.lastSec = sec; if (sec <= 10 && sec > 0) { $("timeBox").classList.add("low"); sfx.clock(); } }
+    if (g.timeLeft <= 0) return endGame("time");
+
+    // ステージアップ（問題がむずかしくなる）
+    const stage = g.elapsed >= STAGE_AT[1] ? 3 : g.elapsed >= STAGE_AT[0] ? 2 : 1;
+    if (stage > g.stage) {
+      g.stage = stage;
+      // 真ん中に文字は出さず、空の色・UFOの色・下の表示で知らせる
+      $("field").dataset.stage = stage;
+      const tag = $("stageTag");
+      tag.textContent = `ステージ${stage}`;
+      tag.classList.remove("pulse"); void tag.offsetWidth; tag.classList.add("pulse");
+      sfx.stage();
+    }
+
+    // 出現
+    // 上のほうが空いているときだけ新しいUFOを出す（重ならないように）
+    // UFOは1機ずつ。前のUFOが消えて少ししたら次が出る
+    if (g.ufos.length === 0) g.spawnIn -= dt;
+    if (g.ufos.length === 0 && g.spawnIn <= 0) {
+      spawn();
+      g.spawnIn = 0.35;
+    }
+
+    // 移動
+    const gy = groundY();
+    const { w } = fieldSize();
+    const v = gy / L.fall * speedFactor();
+    for (const u of [...g.ufos]) {
+      if (u.dying) continue;
+      u.y += v * dt;
+      u.phase += dt * 1.6;
+      u.x = Math.min(Math.max(4, u.baseX + Math.sin(u.phase) * 14), Math.max(4, w - u.w - 4));
+      place(u);
+      if (u.y + u.h >= gy) land(u);
+    }
+
+    // いちばん下のUFOをねらう
+    const alive = g.ufos.filter(u => !u.dying);
+    const lowest = alive.reduce((m, u) => (!m || u.y > m.y ? u : m), null);
+    if (lowest !== g.target) setTarget(lowest);
+    if (g.target) {
+      aimCannon(g.target);
+      const danger = (g.target.y + g.target.h) / gy > .72;
+      g.target.el.classList.toggle("danger", danger);
+      $("defline").classList.toggle("danger", danger);
+      if (danger) { g.warnIn -= dt; if (g.warnIn <= 0) { sfx.warn(); g.warnIn = .6; } }
+    } else $("defline").classList.remove("danger");
+  }
+
+  function setTarget(u) {
+    if (g.target) g.target.el.classList.remove("locked", "danger");
+    g.target = u;
+    if (u) { u.el.classList.add("locked"); u.lockedAt = performance.now(); }
+    renderChoices();
+  }
+
+  function renderChoices() {
+    const box = $("choices");
+    box.innerHTML = "";
+    const u = g && g.target;
+    for (let i = 0; i < 4; i++) {
+      const b = document.createElement("button");
+      if (!u) { b.className = "choice empty"; b.textContent = "…"; b.disabled = true; }
+      else {
+        const n = u.choices[i];
+        b.className = "choice enter";
+        b.style.animationDelay = (i * 40) + "ms";
+        b.textContent = n;
+        if (u.wrong.has(n)) { b.classList.add("wrong"); b.disabled = true; }
+        b.addEventListener("click", () => answer(u, n, b));
+      }
+      box.appendChild(b);
+    }
+  }
+
+  // 大砲の位置（フィールド内の座標）
+  function cannonTip() {
+    const f = $("field").getBoundingClientRect(), b = $("barrel").getBoundingClientRect();
+    return { x: b.left + b.width / 2 - f.left, y: b.bottom - f.top };
+  }
+  function centerOf(u) {
+    const f = $("field").getBoundingClientRect(), r = u.el.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - f.left, y: r.top + r.height * .45 - f.top };
+  }
+  function aimCannon(u) {
+    const c = cannonTip(), t = centerOf(u);
+    const ang = Math.max(-70, Math.min(70, Math.atan2(t.x - c.x, c.y - t.y) * 180 / Math.PI));
+    g.aim = ang;
+    $("barrel").style.transform = `rotate(${ang}deg)`;
+  }
+
+  function shootBeam(toX, toY, cls) {
+    const c = cannonTip();
+    const len = Math.hypot(toX - c.x, toY - c.y);
+    const ang = Math.atan2(toX - c.x, c.y - toY) * 180 / Math.PI;
+    const b = document.createElement("div");
+    b.className = "beam " + cls;
+    b.style.left = c.x + "px"; b.style.top = (c.y - len) + "px"; b.style.height = len + "px";
+    b.style.transform = `rotate(${ang}deg)`;
+    $("field").appendChild(b);
+    b.animate([{ opacity: 1, transform: `rotate(${ang}deg) scaleY(.1)` }, { opacity: 1, transform: `rotate(${ang}deg) scaleY(1)`, offset: .3 }, { opacity: 0, transform: `rotate(${ang}deg) scaleY(1)` }],
+      { duration: 260, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => b.remove(), 280);
+  }
+
+  function answer(u, n, btn) {
+    if (!g || g.ended || g.paused || g.busy || u !== g.target || u.dying) return;
+    if (n === u.q.ans) hit(u);
+    else wrong(u, n, btn);
+  }
+
+  function hit(u) {
+    g.busy = true;
+    const gy = groundY();
+    const heightFrac = Math.max(0, Math.min(1, 1 - (u.y + u.h) / gy));
+    g.hits++; g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo);
+    g.answerTimes.push((performance.now() - u.lockedAt) / 1000);
+    const pts = hitPoints(heightFrac, g.combo, u.gold, g.level, g.stage);
+    g.score += pts;
+    u.dying = true;
+    // 答えを看板に表示
+    const qs = u.el.querySelector(".sign .q"); if (qs) qs.textContent = u.q.ans;
+
+    const t = centerOf(u);
+    aimCannon(u);
+    const cls = g.power >= 2 ? "p2" : g.power >= 1 ? "p1" : "";
+    shootBeam(t.x, t.y, cls);
+    if (g.power >= 2) setTimeout(() => shootBeam(t.x + 14, t.y, cls), 60);
+    sfx.laser(g.power);
+    recoil();
+    setTimeout(() => explode(u, t, pts), 70);
+    setTimeout(() => { if (g) g.busy = false; }, 120);
+
+    // パワーアップ（れんぞく正解で大砲が強くなる）
+    const newPower = g.combo >= 10 ? 2 : g.combo >= 5 ? 1 : 0;
+    const ct = $("comboTag");
+    ct.textContent = g.combo >= 2 ? `${g.combo} れんぞく` : "";
+    if (newPower > g.power) {
+      // 真ん中に文字は出さず、大砲の色・右下の表示・音で知らせる
+      g.power = newPower;
+      $("cannon").className = "cannon power" + newPower;
+      ct.textContent = `${g.combo} れんぞく ${newPower === 2 ? "ダブルビーム！" : "パワーアップ！"}`;
+      ct.classList.remove("pulse"); void ct.offsetWidth; ct.classList.add("pulse");
+      setTimeout(() => sfx.power(), 350);
+    }
+  }
+
+  function explode(u, t, pts) {
+    const f = $("field");
+    sfx.boom(u.gold || g.power >= 2);
+    // 光
+    const fl = document.createElement("div");
+    fl.className = "flash";
+    const size = u.w * 1.6;
+    Object.assign(fl.style, { left: (t.x - size / 2) + "px", top: (t.y - size / 2) + "px", width: size + "px", height: size + "px" });
+    f.appendChild(fl);
+    fl.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "scale(1.2)", opacity: 0 }], { duration: 420, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => fl.remove(), 450);
+    // かけら
+    const bits = u.gold ? ["⭐", "✨", "🌟", "💫"] : ["✨", "⭐", "💥", "🔸"];
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement("div");
+      s.className = "fx"; s.textContent = pickOne(bits);
+      s.style.fontSize = (18 + Math.random() * 16) + "px";
+      s.style.transform = `translate(${t.x - 12}px, ${t.y - 12}px) scale(.4)`;   // 最初から爆発の位置に置く（左上に出ないように）
+      f.appendChild(s);
+      const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * u.w * .8;
+      s.animate([
+        { transform: `translate(${t.x - 12}px, ${t.y - 12}px) scale(.4)`, opacity: 1 },
+        { transform: `translate(${t.x - 12 + Math.cos(ang) * dist}px, ${t.y - 12 + Math.sin(ang) * dist + 30}px) scale(1) rotate(${rnd(-180, 180)}deg)`, opacity: 0 },
+      ], { duration: 650 + Math.random() * 250, easing: "cubic-bezier(.2,.8,.4,1)", fill: "forwards" });
+      setTimeout(() => s.remove(), 950);
+    }
+    // UFOが回りながら消える
+    u.el.querySelector(".saucer").style.transform = "rotate(25deg) scale(.6)";
+    u.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+    setTimeout(() => removeUfo(u), 260);
+    // 文字
+    const words = u.gold ? "ゴールド！" : pickOne(["バーン！", "ドカーン！", "命中！", "ナイス！"]);
+    const tx = document.createElement("div");
+    tx.className = "boom-text";
+    tx.innerHTML = `${words}<small>+${pts}</small>`;
+    tx.style.left = t.x + "px"; tx.style.top = t.y + "px";
+    f.appendChild(tx);
+    tx.animate([{ transform: "translate(-50%,-50%) scale(.5)", opacity: 0 }, { transform: "translate(-50%,-70%) scale(1.1)", opacity: 1, offset: .25 }, { transform: "translate(-50%,-120%) scale(1)", opacity: 0 }],
+      { duration: 900, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => tx.remove(), 920);
+    flyStars(t, u.gold ? 5 : 3);
+  }
+
+  function flyStars(from, n) {
+    const fr = $("field").getBoundingClientRect(), b = $("scorePill").getBoundingClientRect();
+    const sx = fr.left + from.x - 14, sy = fr.top + from.y - 14, tx = b.left + 10, ty = b.top + b.height / 2 - 14;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "fx"; s.textContent = "⭐"; s.style.position = "fixed"; s.style.fontSize = "26px"; s.style.zIndex = 30;
+      document.body.appendChild(s);
+      const mx = (sx + tx) / 2 + rnd(-80, 80), my = Math.min(sy, ty) + rnd(10, 80);
+      s.animate([{ transform: `translate(${sx}px, ${sy}px) scale(.6)` }, { transform: `translate(${mx}px, ${my}px) scale(1.1)`, offset: .45 }, { transform: `translate(${tx}px, ${ty}px) scale(.7)` }],
+        { duration: 600, delay: i * 80, easing: "ease-in-out", fill: "both" }).onfinish = () => { s.remove(); sfx.coin(i); };
+      setTimeout(() => s.remove(), 1400);
+    }
+    setTimeout(bumpScore, 600 + n * 80);
+  }
+  function bumpScore() {
+    if (!g) return;
+    $("liveScore").textContent = g.score.toLocaleString();
+    const p = $("scorePill"); p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
+  }
+
+  // 撃った反動で砲身が少し縮む
+  function recoil() {
+    const a = g ? g.aim : 0;
+    $("barrel").animate([{ transform: `rotate(${a}deg) scaleY(1)` }, { transform: `rotate(${a}deg) scaleY(.75)` }, { transform: `rotate(${a}deg) scaleY(1)` }],
+      { duration: 180, easing: "ease-out" });
+  }
+
+  function wrong(u, n, btn) {
+    g.miss++; g.combo = 0;
+    if (g.power) { g.power = 0; $("cannon").className = "cannon"; }
+    $("comboTag").textContent = "";
+    u.wrong.add(n);
+    btn.classList.remove("enter"); btn.classList.add("wrong"); btn.disabled = true;
+    // ビームがそれる
+    const t = centerOf(u);
+    shootBeam(t.x + (Math.random() < .5 ? -1 : 1) * (u.w * .9 + 30), t.y - 40, "miss");
+    sfx.miss();
+    u.el.classList.remove("hitshake"); void u.el.offsetWidth; u.el.classList.add("hitshake");
+  }
+
+  function land(u) {
+    u.dying = true;
+    g.landed++; g.combo = 0; g.shields--;
+    if (g.power) { g.power = 0; $("cannon").className = "cannon"; }
+    $("comboTag").textContent = "";
+    sfx.land();
+    const f = $("field");
+    f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    const rf = document.createElement("div"); rf.className = "redflash"; f.appendChild(rf); setTimeout(() => rf.remove(), 520);
+    const qs = u.el.querySelector(".sign .q"); if (qs) qs.textContent = u.q.ans;   // 正しい答えを見せる
+    u.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" });
+    setTimeout(() => removeUfo(u), 720);
+    renderShields();
+    if (g.shields <= 0) setTimeout(() => endGame("shield"), 300);
+  }
+
+  function removeUfo(u) {
+    u.el.remove();
+    if (g) g.ufos = g.ufos.filter(x => x !== u);
+  }
+
+  function banner(text, sub, cls = "") {
+    const b = document.createElement("div");
+    b.className = "banner " + cls;
+    b.innerHTML = text + (sub ? `<small>${sub}</small>` : "");
+    $("field").appendChild(b);
+    setTimeout(() => b.remove(), cls === "power" ? 1250 : 1500);
+    return b;
+  }
+
+  // ============ 一時停止・やめる ============
+  $("btnQuit").onclick = () => { if (g && !g.ended && !g.paused) { g.paused = true; $("quitDialog").classList.add("show"); } };
+  $("btnContinue").onclick = () => { $("quitDialog").classList.remove("show"); if (g) { g.paused = false; lastT = performance.now(); } };
+  $("btnQuitYes").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    clearTimers(); cancelAnimationFrame(raf);
+    if (g) g.ended = true;
+    g = null;
+    $("field").querySelectorAll(".ufo, .beam, .fx, .boom-text, .flash, .banner, .redflash").forEach(e => e.remove());
+    renderIntro(); show("intro");
+  };
+
+  // ============ 終了 ============
+  function endGame(reason) {
+    if (!g || g.ended) return;
+    g.ended = true;
+    cancelAnimationFrame(raf);
+    if (g.target) g.target.el.classList.remove("locked", "danger");
+    $("defline").classList.remove("danger");
+    $("choices").querySelectorAll("button").forEach(b => b.disabled = true);
+    sfx.timeup();
+    if (reason === "time") banner("タイムアップ！", `${g.hits}機 撃ちおとしました`);
+    else banner("シールドが なくなりました", `${g.hits}機 撃ちおとしました`);
+
+    const level = g.level, score = g.score;
+    const stars = starsFor(score, level);
+    const prevBest = data.best;
+    const prev = data.history.length ? data.history[data.history.length - 1] : null;
+    const isBest = score > prevBest;
+    const tries = g.hits + g.miss;
+    const accuracy = tries ? g.hits / tries : 0;
+    const avg = g.answerTimes.length ? g.answerTimes.reduce((a, b) => a + b, 0) / g.answerTimes.length : 0;
+
+    // レベル自動調整: 9割以上正解・着陸ゼロ・14機以上 → 次のレベル / シールド切れ か 6割未満 → 1つ下げる
+    let levelMsg = "";
+    if (reason === "time" && accuracy >= .9 && g.landed === 0 && g.hits >= 14 && level < 5) {
+      data.level = level + 1;
+      data.maxLevel = Math.max(data.maxLevel, data.level);
+      levelMsg = `🎉 レベルアップ！ 次は レベル${data.level}（${LEVELS[data.level].desc}）`;
+    } else if ((reason === "shield" || (tries >= 5 && accuracy < .6)) && level > 1) {
+      data.level = level - 1;
+      levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
+    }
+
+    data.history.push({ date: today(), score, hits: g.hits, miss: g.miss, landed: g.landed, avg: +avg.toFixed(2), level, maxCombo: g.maxCombo });
+    data.history = data.history.slice(-100);
+    if (isBest) data.best = score;
+    save();
+
+    const r = { score, stars, isBest, prevBest, prev, levelMsg, hits: g.hits, miss: g.miss, avg, maxCombo: g.maxCombo };
+    later(() => renderResult(r), 2200);
+  }
+
+  // ============ 結果 ============
+  const MESSAGES = {
+    5: ["すばらしい！ 地球は守られました", "おみごと！ エースパイロットです", "名人級のうでまえです！"],
+    4: ["とてもよくできました！", "いい調子ですね！", "たのもしい守り神です！"],
+    3: ["よくできました！", "しっかり撃ちおとせていますね", "その調子でいきましょう"],
+    2: ["おつかれさまでした！ 毎日つづけるのが大事です", "あしたはもっと伸びますよ"],
+    1: ["チャレンジしたことが えらい！", "少しずつ なれていきましょう"],
+  };
+
+  function renderResult(r) {
+    $("field").querySelectorAll(".ufo, .beam, .fx, .boom-text, .flash, .banner, .redflash").forEach(e => e.remove());
+    show("result");
+    $("resTitle").textContent = r.isBest && r.prevBest > 0 ? "記録更新です！" : "おつかれさまでした！";
+    $("resMsg").textContent = "";
+    $("score").textContent = "0";
+    $("compare").innerHTML = "";
+    $("bestBadge").classList.remove("show");
+    $("dHits").textContent = `${r.hits}機`;
+    $("dMiss").textContent = `${r.miss}回`;
+    $("dAvg").textContent = r.avg ? `${r.avg.toFixed(1)}秒` : "--";
+    $("dCombo").textContent = `${r.maxCombo}`;
+    $("levelup").className = "levelup"; $("levelup").textContent = r.levelMsg;
+
+    const starsEl = $("stars");
+    starsEl.innerHTML = "";
+    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.className = "star"; s.textContent = "★"; starsEl.appendChild(s); }
+
+    renderRank();
+    renderBars();
+
+    // 点数カウントアップ → 星 → ほめ言葉 → 自己ベスト演出（タイマーで進める）
+    const dur = 1300, t0 = performance.now();
+    let lastTick = 0;
+    const up = () => {
+      const now = performance.now();
+      const p = Math.min(1, (now - t0) / dur);
+      $("score").textContent = Math.round(r.score * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (now - lastTick > 70 && p < 1) { sfx.tick(); lastTick = now; }
+      if (p < 1) later(up, 30); else afterCount();
+    };
+    up();
+
+    function afterCount() {
+      for (let i = 0; i < r.stars; i++) later(() => { starsEl.children[i].classList.add("on"); sfx.star(i); }, 150 + i * 260);
+      later(() => {
+        $("resMsg").textContent = pickOne(MESSAGES[r.stars]);
+        if (r.prev) {
+          const diff = r.score - r.prev.score;
+          $("compare").innerHTML = diff > 0 ? `<span class="up">前回より ＋${diff.toLocaleString()}点 ↑</span>`
+            : diff === 0 ? `<span class="down">前回と おなじ点数</span>`
+            : `<span class="down">前回は ${r.prev.score.toLocaleString()}点</span>`;
+        } else $("compare").innerHTML = `<span class="up">はじめての記録です！</span>`;
+        if (r.isBest && r.prevBest > 0) { $("bestBadge").classList.add("show"); sfx.fanfare(); confetti(); }
+        else if (!r.isBest && r.prevBest > 0) $("compare").innerHTML += `<div style="font-size:.8em;color:#857f73">自己ベストまで あと ${(r.prevBest - r.score + 1).toLocaleString()}点</div>`;
+        if (r.levelMsg) $("levelup").classList.add("show");
+      }, 150 + r.stars * 260 + 150);
+    }
+  }
+
+  // 自分の記録の中での順位（上位5つ）
+  function renderRank() {
+    const last = data.history[data.history.length - 1];
+    const sorted = data.history.map((h, i) => ({ ...h, i })).sort((a, b) => b.score - a.score);
+    const myRank = sorted.findIndex(h => h.i === data.history.length - 1) + 1;
+    const medal = ["🥇", "🥈", "🥉", "4位", "5位"];
+    let html = "";
+    for (let k = 0; k < 5; k++) {
+      const h = sorted[k];
+      if (!h) { html += `<li><span>${medal[k]}</span><b>--</b></li>`; continue; }
+      const me = h.i === data.history.length - 1;
+      const [, m, d] = h.date.split("-");
+      html += `<li class="${me ? "me" : ""}"><span>${medal[k]} ${me ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`}</span><b>${h.score.toLocaleString()}</b></li>`;
+    }
+    if (myRank > 5 && last) html += `<li class="me"><span>${myRank}位 今回</span><b>${last.score.toLocaleString()}</b></li>`;
+    $("rank").innerHTML = html;
+  }
+
+  function renderBars() {
+    const hist = data.history.slice(-7);
+    const max = Math.max(...hist.map(h => h.score), 1);
+    $("bars").innerHTML = hist.map((h, i) => {
+      const isNow = i === hist.length - 1;
+      const [, m, d] = h.date.split("-");
+      const label = isNow ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`;
+      return `<div class="${isNow ? "now" : ""}"><i style="height:${Math.max(6, h.score / max * 100)}%;animation-delay:${i * 60}ms"></i><span>${label}</span></div>`;
+    }).join("");
+  }
+
+  function confetti() {
+    const box = document.createElement("div");
+    box.className = "confetti";
+    const colors = ["#e0822e", "#f2c14e", "#2f7d6d", "#48a38f", "#d8433a", "#3b5bd6", "#e86fa5"];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      p.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      p.style.animationDelay = (Math.random() * .5) + "s";
+      if (Math.random() < .3) { p.style.borderRadius = "50%"; p.style.width = p.style.height = "10px"; }
+      box.appendChild(p);
+    }
+    $("app").appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
+  $("btnRetry").onclick = () => { audio(); startCountdown(); };
+  $("btnEnd").onclick = () => { clearTimers(); renderIntro(); show("intro"); };
+  // アプリを離れたら自動で一時停止
+  document.addEventListener("visibilitychange", () => { if (document.hidden && g && !g.ended && !g.paused) $("btnQuit").onclick(); });
+
+  renderIntro();
+})();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
