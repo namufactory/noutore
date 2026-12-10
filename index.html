@@ -105,20 +105,20 @@
     .tip { font-size: 21px; }
     .tip h2 { font-size: 24px; }
   }
-  /* iPad（横）: 3つを横に並べる */
+  /* iPad（横）: 3つずつ横に並べる（6種目 → 2段） */
   @media (min-width: 900px) and (orientation: landscape) {
     .wrap { max-width: 1120px; }
-    .games { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .games { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .game {
       grid-template-columns: 1fr; justify-items: center; text-align: center;
-      min-height: 0; padding: 26px 18px 22px; gap: 12px;
+      min-height: 0; padding: 16px 12px 14px; gap: 8px;
     }
-    .game .ic { width: 110px; height: 110px; font-size: 62px; }
-    .game .name { font-size: 34px; }
+    .game .ic { width: 72px; height: 72px; font-size: 40px; }
+    .game .name { font-size: 26px; white-space: nowrap; }
     .game .chip { font-size: 18px; }
-    .game .info { font-size: 20px; }
-    .game .go { width: 100%; height: 64px; border-radius: 18px; font-size: 0; }
-    .game .go::after { content: "あそぶ ›"; font-size: 26px; }
+    .game .info { font-size: 18px; }
+    .game .go { width: 100%; height: 54px; border-radius: 16px; font-size: 0; }
+    .game .go::after { content: "あそぶ ›"; font-size: 24px; }
   }
 </style>
 </head>
@@ -149,6 +149,9 @@
     { file: "renzoku-keisan.html", key: "bt.ufo-keisan.v1",   name: "UFO計算",   cat: "計算力",   icon: "🛸", color: "#3b6fd6", tint: "#dfe8fb" },
     { file: "tsumiki-soko.html",   key: "bt.tsumiki-soko.v1", name: "つみき倉庫", cat: "空間認識", icon: "📦", color: "#d0812f", tint: "#fbe9d4" },
     { file: "hanabi-junban.html",  key: "bt.hanabi-junban.v1", name: "花火の順番", cat: "記憶力",   icon: "🎆", color: "#8a4fc4", tint: "#ece0f8" },
+    { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cat: "観察力", icon: "🐠", color: "#1f7fb0", tint: "#d9f0fa" },
+    { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cat: "記憶力", icon: "🏪", color: "#b0521f", tint: "#fbe6d4" },
+    { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cat: "論理力", icon: "⚖️", color: "#a8692e", tint: "#f7e7cf" },
   ];
   const pad = n => String(n).padStart(2, "0");
   const now = new Date();

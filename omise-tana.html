@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<title>お店のたな</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="脳トレ">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fff; --line: #e2ddd2; --text: #3a3a3a; --muted: #857f73;
+    --main1: #2f7d6d; --main2: #48a38f;
+    --ink: #b0521f;
+    --ok: #2e9a5e; --ng: #d8433a; --gold: #e9a614;
+    --deep: #4a2f1c; --wood: #a8693a; --aw: #d9483b;
+    --qbarH: 58px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+    overflow: hidden; overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .app { position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-y: auto;
+  }
+  .screen > * { flex-shrink: 0; }
+  .screen.active { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 共通 ---------- */
+  .topbar { position: relative; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .round-btn {
+    position: absolute; left: 0; width: 56px; height: 56px; border-radius: 50%;
+    background: #fff; border: none; font-size: 30px; font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .round-btn.right { left: auto; right: 0; font-size: 24px; }
+  .topbar h1 { font-size: 23px; font-weight: 800; }
+  .big-btn {
+    width: 100%; height: 76px; border: none; border-radius: 18px; color: #fff;
+    font-size: 28px; font-weight: 900; letter-spacing: .05em;
+    background: linear-gradient(135deg, var(--main1), var(--main2));
+    box-shadow: 0 5px 0 #1f5a4e, 0 8px 14px rgba(0,0,0,.15);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f5a4e, 0 3px 6px rgba(0,0,0,.15); }
+  .sub-btn {
+    width: 100%; height: 64px; border-radius: 16px; background: #fff; border: 2px solid var(--line);
+    font-size: 21px; font-weight: 800;
+  }
+  .sub-btn:active { background: #f0ece3; }
+
+  /* ---------- はじめる画面 ---------- */
+  .hero {
+    margin-top: 6px; border-radius: 22px; padding: 0 18px 16px; text-align: center; color: #fff;
+    background: linear-gradient(#f7cf96, #e3904f 70%, #c96d33);
+    box-shadow: 0 6px 16px rgba(120,60,20,.3); position: relative; overflow: hidden;
+  }
+  .hero .aw { height: 26px; margin: 0 -18px; background: repeating-linear-gradient(90deg, #d9483b 0 30px, #fff6ea 30px 60px); box-shadow: 0 3px 5px rgba(80,40,10,.25); }
+  .hero .scene { position: relative; height: 120px; display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding-bottom: 2px; border-bottom: 10px solid #a8693a; margin: 0 -2px; }
+  .hero .scene span svg { display: block; width: 1.5em; height: 1.5em; }
+  .hero .scene span { font-size: 40px; line-height: 0; filter: drop-shadow(0 4px 3px rgba(80,40,10,.3)); animation: heroBob 2.6s ease-in-out infinite; }
+  .hero .scene span.new { animation: heroNew 3.2s ease-in-out infinite; }
+  @keyframes heroBob { 50% { transform: translateY(-5px); } }
+  @keyframes heroNew { 0%, 30% { transform: scale(0); opacity: 0; } 42% { transform: scale(1.2); opacity: 1; } 50%, 92% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+  .hero h2 { position: relative; z-index: 1; font-size: 34px; font-weight: 900; text-shadow: 0 2px 6px rgba(80,40,10,.4); margin-top: 10px; }
+  .hero .chip { position: relative; z-index: 1; display: inline-block; margin-top: 4px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 12px; }
+
+  .howto { margin-top: 12px; background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 12px 16px; font-size: 18px; line-height: 1.6; font-weight: 600; }
+  .howto b { color: var(--ink); }
+  .howto ol { padding-left: 1.3em; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px; text-align: center; }
+  .stat .k { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .stat .v { font-size: 26px; font-weight: 900; color: var(--text); margin-top: 2px; }
+  .stat .v small { font-size: 16px; }
+  .level-pick { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+  .level-pick button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #faf8f3; font-size: 22px; font-weight: 900; }
+  .level-pick button:disabled { opacity: .3; }
+  .level-pick .v { min-width: 64px; }
+  .level-desc { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .start-area {
+    margin-top: auto; padding-top: 16px; display: grid; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .today-count { text-align: center; font-size: 15px; color: var(--muted); font-weight: 700; }
+
+  /* ---------- ゲーム ---------- */
+  #game { padding: 0; background: #f6ecdc; }
+  .hud {
+    flex: none; height: calc(env(safe-area-inset-top) + 60px); padding: env(safe-area-inset-top) 12px 0;
+    display: flex; align-items: center; gap: 10px; background: var(--deep); color: #fff;
+  }
+  .hud .quit { width: 48px; height: 48px; flex: none; border-radius: 50%; border: none; background: rgba(255,255,255,.16); color: #fff; font-size: 22px; font-weight: 900; }
+  .clock { flex: none; min-width: 84px; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; color: #f8e1c4; }
+  .prog { flex: 1; display: flex; justify-content: center; gap: 6px; }
+  .prog i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.18); transition: background .3s, transform .3s; }
+  .prog i.cur { background: #ffd36b; transform: scale(1.25); }
+  .prog i.ok { background: #5fd08a; }
+  .prog i.ng { background: #8aa3b3; }
+  .score-pill { flex: none; height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; border-radius: 22px; background: rgba(255,255,255,.16); color: #fff; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  .qbar {
+    flex: none; height: var(--qbarH); display: flex; align-items: center; justify-content: center; padding: 0 12px;
+    background: #7a4a26; color: #fff; font-size: 21px; font-weight: 900; text-align: center; line-height: 1.25;
+  }
+  .qbar b { color: #ffe27a; }
+
+  /* お店: ひさし（しま模様）＋ たな ＋ シャッター。下に「おぼえた！」ボタン */
+  .shop { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 10px 10px 0; }
+  .awning {
+    --stripe: 36px;
+    flex: none; height: 34px; position: relative; z-index: 3; border-radius: 10px 10px 0 0;
+    background: repeating-linear-gradient(90deg, var(--aw) 0 var(--stripe), #fff8ee var(--stripe) calc(var(--stripe) * 2));
+    box-shadow: 0 3px 0 rgba(0,0,0,.08);
+  }
+  /* ひさしの下のふち（なみなみ） */
+  .awning::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
+    background:
+      radial-gradient(calc(var(--stripe) / 2) 12px at calc(var(--stripe) / 2) 0, var(--aw) 97%, transparent 100%) 0 0 / calc(var(--stripe) * 2) 12px repeat-x,
+      radial-gradient(calc(var(--stripe) / 2) 12px at calc(var(--stripe) * 1.5) 0, #fff8ee 97%, transparent 100%) 0 0 / calc(var(--stripe) * 2) 12px repeat-x;
+    filter: drop-shadow(0 3px 2px rgba(80,40,10,.25));
+  }
+  .shelf {
+    position: relative; z-index: 1; flex: 1 1 0; min-height: 0; overflow: hidden; touch-action: none;
+    border: 8px solid #8a5a32; border-top: none; border-radius: 0 0 12px 12px;
+    background:
+      repeating-linear-gradient(90deg, rgba(150,100,50,.07) 0 2px, rgba(0,0,0,0) 2px 64px),
+      linear-gradient(#fbf3e4, #f0dfc0);
+    box-shadow: inset 0 14px 16px -10px rgba(80,40,10,.4), 0 6px 12px rgba(80,40,10,.2);
+  }
+  /* たなの板 */
+  .board { position: absolute; left: 0; right: 0; z-index: 1; height: 16px; background: linear-gradient(#d09458, #a8693a 60%, #8f5a30); border-top: 2px solid #e8b47c; box-shadow: 0 6px 8px rgba(80,40,10,.22); pointer-events: none; }
+  /* 品物: .item（位置）> .e（絵文字） */
+  .item { position: absolute; left: 0; top: 0; z-index: 2; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); display: grid; place-items: center; pointer-events: none; transition: opacity .3s; }
+  .item .e svg { display: block; width: calc(var(--s) * .92); height: calc(var(--s) * .92); }
+  .item .e { display: block; line-height: 0; filter: drop-shadow(0 4px 3px rgba(80,40,10,.3)); }
+  .item.in .e { animation: crIn .45s cubic-bezier(.2,1.5,.4,1) backwards; }
+  @keyframes crIn { from { transform: scale(.2); opacity: 0; } }
+  .item.out { opacity: 0; }
+  .item .ring { position: absolute; inset: -8%; border-radius: 50%; border: 5px solid #ffc83d; box-shadow: 0 0 0 3px rgba(74,47,28,.25), 0 0 20px 6px rgba(255,200,61,.7); animation: ringIn .35s cubic-bezier(.2,1.5,.4,1) backwards; }
+  .item .ring.ans { border-color: #fff; box-shadow: 0 0 0 4px rgba(176,82,31,.55), 0 0 22px 8px rgba(255,255,255,.9); animation: ringIn .35s cubic-bezier(.2,1.5,.4,1) backwards, ringPulse 1s ease-in-out .35s infinite; }
+  @keyframes ringIn { from { transform: scale(1.8); opacity: 0; } }
+  @keyframes ringPulse { 50% { transform: scale(1.12); } }
+  .item .x { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--s) * .82); font-weight: 900; color: #ff4a3d; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+
+  /* シャッター（上から下りてくる） */
+  .shutter {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none;
+    transform: translateY(-101%); transition: transform .55s cubic-bezier(.55,0,.35,1);
+    background: repeating-linear-gradient(#d3d7db 0 18px, #9ea5ac 18px 20px, #eceef0 20px 22px);
+    box-shadow: 0 6px 10px rgba(0,0,0,.25);
+  }
+  .shutter.down { transform: none; }
+  .shutter::after { content: ""; position: absolute; left: 42%; right: 42%; bottom: 12px; height: 10px; border-radius: 5px; background: #6e757c; }
+  .shutter span { background: #fff8ee; color: #8a5a32; font-size: 22px; font-weight: 900; padding: 6px 20px; border-radius: 12px; border: 3px solid #c9a27a; }
+
+  .actbar { flex: none; height: 96px; display: flex; align-items: center; justify-content: center; padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px); background: #f6ecdc; }
+  .actbar .big-btn { height: 68px; max-width: 420px; transition: opacity .25s, transform .08s, box-shadow .08s; }
+  .actbar .big-btn.hide { opacity: 0; pointer-events: none; }
+
+  .stage-tag { position: absolute; left: 10px; top: 16px; z-index: 4; transform-origin: 0 50%; color: var(--deep); font-size: 16px; font-weight: 900; text-shadow: 0 0 4px rgba(255,255,255,.9); pointer-events: none; }
+  .stage-tag.pulse { animation: stagePulse 1.6s ease; }
+  @keyframes stagePulse {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.5); color: #c2410c; }
+    60% { transform: scale(1.3); color: #c2410c; }
+    100% { transform: scale(1); }
+  }
+
+  .qbar .ic svg { width: 1.7em; height: 1.7em; vertical-align: -.55em; margin: 0 .1em; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .qbar.ok { background: #23845a; }
+  .qbar.ng { background: #9a3f2a; }
+  .qbar small { font-size: .7em; margin-left: 10px; color: #f3f0d6; }
+
+  /* ---------- カウントダウン ---------- */
+  #countdown { align-items: center; justify-content: center; background: var(--deep); color: #fff; }
+  .count-num { font-size: 150px; font-weight: 900; color: #ffd36b; text-shadow: 0 0 30px rgba(255,211,107,.45); }
+  .count-num.pop { animation: countPop .8s ease forwards; }
+  @keyframes countPop { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 45% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
+  .count-msg { font-size: 22px; font-weight: 800; color: #f8e1c4; margin-top: 10px; text-align: center; line-height: 1.6; }
+
+  /* ---------- 結果 ---------- */
+  #result { text-align: center; }
+  .res-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .res-msg { font-size: 19px; font-weight: 700; color: var(--muted); margin-top: 8px; min-height: 28px; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin-top: 12px; height: 54px; }
+  .star { font-size: 48px; color: #ddd6c7; transform: scale(.8); transition: transform .2s; }
+  .star.on { color: var(--gold); animation: starIn .45s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 3px 6px rgba(233,166,20,.35); }
+  @keyframes starIn { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .score-box { margin-top: 10px; background: #fff; border-radius: 22px; border: 3px solid var(--line); padding: 14px 10px 12px; position: relative; }
+  .score-box .k { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .score { font-size: 72px; font-weight: 900; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .score small { font-size: 26px; margin-left: 4px; }
+  .best-badge {
+    position: absolute; top: -18px; right: -6px; background: linear-gradient(135deg, #f5c133, #e5872f); color: #fff;
+    font-size: 19px; font-weight: 900; padding: 6px 14px; border-radius: 20px; transform: rotate(8deg) scale(0);
+    box-shadow: 0 4px 10px rgba(229,135,47,.4);
+  }
+  .best-badge.show { animation: badgeIn .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes badgeIn { to { transform: rotate(8deg) scale(1); } }
+  .compare { font-size: 18px; font-weight: 800; margin-top: 4px; min-height: 26px; }
+  .compare .up { color: var(--ok); }
+  .compare .down { color: var(--muted); }
+  .details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .details > div { background: #fff; border-radius: 14px; border: 2px solid var(--line); padding: 8px 2px; }
+  .details .k { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .details .v { font-size: 21px; font-weight: 900; }
+  .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
+  .levelup.show { display: block; animation: fadeIn .4s ease; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .box { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px 8px; }
+  .box .k { font-size: 15px; color: var(--muted); font-weight: 800; text-align: left; }
+  .rank { list-style: none; margin-top: 4px; }
+  .rank li { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank li.me { color: var(--ink); }
+  .rank li b { color: var(--text); }
+  .rank li.me b { color: var(--ink); }
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 90px; margin-top: 6px; }
+  .bars div { flex: 1; max-width: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bars i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: #ddd3ea; transform-origin: bottom; animation: grow .6s ease backwards; }
+  .bars div.now i { background: linear-gradient(180deg, #b07ad8, #7a3fa0); }
+  .bars span { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .res-actions {
+    margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .res-actions .big-btn { font-size: 23px; height: 68px; }
+  .res-actions .sub-btn { height: 68px; }
+
+  .lower.one, .res-actions.one { grid-template-columns: 1fr; }
+
+  /* ---------- 点数のうつりかわり ---------- */
+  #trend { text-align: center; }
+  .trend-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .trend-sub { font-size: 18px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .trend-box {
+    flex: 1 1 0; min-height: 230px; margin-top: 12px; display: flex;
+    background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 8px 6px 4px;
+  }
+  .trend-box svg { flex: 1; width: 100%; height: 100%; display: block; overflow: visible; }
+  .trend-note { font-size: 17px; font-weight: 800; color: var(--muted); margin-top: 10px; min-height: 24px; line-height: 1.5; }
+  .trend-note b { color: var(--text); }
+  .t-line { animation: tDraw 1.1s ease-out forwards; }
+  @keyframes tDraw { to { stroke-dashoffset: 0; } }
+  .t-fade { opacity: 0; animation: tFade .35s ease forwards; }
+  @keyframes tFade { to { opacity: 1; } }
+
+  /* ---------- ダイアログ ---------- */
+  .dialog-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .dialog-bg.show { display: flex; animation: fadeIn .2s ease; }
+  .dialog { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 24px 18px 18px; text-align: center; }
+  .dialog p { font-size: 22px; font-weight: 800; line-height: 1.5; }
+  .dialog .row { display: grid; gap: 10px; margin-top: 18px; }
+
+  /* ---------- 紙吹雪 ---------- */
+  .confetti { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+  /* ========== 画面サイズごとの調整（最後に置く） ========== */
+
+  /* 小さい画面（iPhone SE / 8 など 高さ667pt） */
+  @media (max-height: 740px) {
+    :root { --qbarH: 46px; }
+    .topbar { height: 50px; }
+    .round-btn { width: 46px; height: 46px; font-size: 24px; }
+    .round-btn.right { font-size: 20px; }
+    .hud { height: calc(env(safe-area-inset-top) + 50px); }
+    .hud .quit { width: 40px; height: 40px; font-size: 18px; }
+    .clock { font-size: 17px; min-width: 60px; }
+    .prog { gap: 4px; }
+    .prog i { width: 13px; height: 13px; }
+    .score-pill { height: 38px; font-size: 18px; }
+    .qbar { font-size: 17px; }
+    .shop { padding: 8px 8px 0; }
+    .awning { height: 26px; }
+    .actbar { height: 80px; padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+    .actbar .big-btn { height: 60px; font-size: 25px; }
+    .stage-tag { font-size: 14px; }
+    .stats { margin-top: 8px; }
+    .stat { padding: 6px 10px; }
+    .start-area { padding-top: 8px; gap: 6px; }
+    .big-btn { height: 66px; }
+    .hero .scene { height: 90px; }
+    .hero .scene span { font-size: 32px; }
+    .hero h2 { font-size: 28px; }
+    .howto { padding: 8px 14px; font-size: 15px; margin-top: 8px; }
+    .score { font-size: 58px; }
+    .stars { height: 46px; margin-top: 6px; }
+    .star { font-size: 40px; }
+    .score-box { padding: 8px 10px; }
+    .details, .lower { margin-top: 8px; }
+    .levelup { margin-top: 8px; font-size: 16px; padding: 6px; }
+    .res-title { font-size: 26px; margin-top: 2px; }
+    .rank li { font-size: 14px; padding: 0; }
+    .trend-title { font-size: 26px; margin-top: 2px; }
+    .trend-sub { font-size: 16px; }
+    .trend-note { font-size: 15px; margin-top: 6px; }
+    .trend-box { min-height: 200px; margin-top: 8px; }
+  }
+
+  /* iPad（縦向き・広い画面） */
+  @media (min-width: 700px) and (min-height: 741px) {
+    :root { --qbarH: 76px; }
+    .app { max-width: 720px; }
+    .screen { padding-left: 24px; padding-right: 24px; }
+    #game.screen { padding: 0; }
+    .topbar { height: 80px; }
+    .topbar h1 { font-size: 30px; }
+    .round-btn { width: 66px; height: 66px; font-size: 36px; }
+    .round-btn.right { font-size: 28px; }
+    .big-btn { height: 92px; font-size: 34px; border-radius: 22px; }
+    .sub-btn { height: 80px; font-size: 26px; }
+    .hero .scene { height: 170px; }
+    .hero .scene span { font-size: 58px; }
+    .hero h2 { font-size: 46px; }
+    .hero .chip { font-size: 19px; padding: 4px 16px; }
+    .howto { font-size: 22px; padding: 18px 22px; margin-top: 18px; }
+    .stats { gap: 14px; margin-top: 16px; }
+    .stat .k { font-size: 18px; }
+    .stat .v { font-size: 34px; }
+    .level-pick button { width: 56px; height: 56px; font-size: 28px; }
+    .level-desc, .today-count { font-size: 18px; }
+    .count-num { font-size: 220px; }
+    .count-msg { font-size: 28px; }
+    .hud { height: calc(env(safe-area-inset-top) + 80px); padding-left: 20px; padding-right: 20px; }
+    .hud .quit { width: 62px; height: 62px; font-size: 30px; }
+    .clock { font-size: 30px; min-width: 120px; }
+    .prog { gap: 10px; }
+    .prog i { width: 24px; height: 24px; }
+    .score-pill { height: 58px; font-size: 30px; padding: 0 20px 0 14px; border-radius: 29px; }
+    .qbar { font-size: 32px; }
+    .shop { padding: 16px 20px 0; }
+    .stage-tag { font-size: 21px; top: 24px; left: 14px; }
+    .awning { height: 50px; --stripe: 50px; }
+    .shelf { border-width: 12px; }
+    .actbar { height: 128px; }
+    .actbar .big-btn { max-width: 520px; }
+    .shutter span { font-size: 30px; }
+    .stage-tag { font-size: 21px; left: 14px; top: 24px; }
+    .pts { font-size: 52px; }
+    .pts.ng { font-size: 40px; }
+    .pts small { font-size: 24px; }
+    .res-title { font-size: 38px; margin-top: 14px; }
+    .res-msg { font-size: 23px; }
+    .stars { height: 70px; }
+    .star { font-size: 62px; }
+    .score { font-size: 100px; }
+    .score small { font-size: 34px; }
+    .score-box .k, .compare { font-size: 21px; }
+    .best-badge { font-size: 23px; }
+    .details .k { font-size: 16px; }
+    .details .v { font-size: 30px; }
+    .levelup { font-size: 21px; }
+    .box .k { font-size: 18px; }
+    .rank li { font-size: 20px; }
+    .dialog { max-width: 520px; }
+    .dialog p { font-size: 28px; }
+    .trend-title { font-size: 38px; margin-top: 14px; }
+    .trend-sub { font-size: 22px; }
+    .trend-note { font-size: 21px; }
+    .trend-box { min-height: 360px; margin-top: 18px; border-radius: 24px; padding: 12px 10px 6px; }
+  }
+  @media (min-width: 700px) { .app:has(#game.active) { max-width: none; } }
+
+  /* iPad（横向き） */
+  @media (min-width: 900px) and (orientation: landscape) {
+    :root { --qbarH: 64px; }
+    .app { max-width: none; }
+    .screen:not(#game) { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
+    .actbar { height: 104px; }
+    .actbar .big-btn { height: 80px; max-width: 520px; }
+    .awning { height: 40px; }
+    .qbar { font-size: 28px; }
+    .res-title { margin-top: 4px; font-size: 34px; }
+    .stars { height: 58px; margin-top: 6px; }
+    .star { font-size: 52px; }
+    .score { font-size: 84px; }
+    .rank li { font-size: 17px; padding: 0; }
+    .hero .scene { height: 110px; }
+    .hero .scene span { font-size: 44px; }
+    .hero h2 { font-size: 38px; }
+    .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
+  }
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- はじめる画面 -->
+  <section class="screen active" id="intro">
+    <div class="topbar">
+      <button class="round-btn" aria-label="もどる" id="btnBackIntro">‹</button>
+      <h1>脳トレ</h1>
+      <button class="round-btn right" aria-label="音の切りかえ" id="btnSound">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="aw"></div>
+      <div class="scene" id="heroScene"></div>
+      <h2>お店のたな</h2>
+      <span class="chip">記憶力</span>
+    </div>
+    <div class="howto">
+      <ol>
+        <li>お店の<b>たなの品物</b>を おぼえたら、<b>「おぼえた！」</b>を押します</li>
+        <li>シャッターが開くと、品物が<b>1つふえています</b>。ふえた品物を<b>タッチ</b>しましょう</li>
+        <li>全部で<b>8問</b>。だんだん<b>品物がふえて、置き場所も入れかわります</b></li>
+      </ol>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">自己ベスト</div><div class="v" id="introBest">--</div></div>
+      <div class="stat">
+        <div class="k">レベル</div>
+        <div class="level-pick">
+          <button id="lvDown" aria-label="レベルを下げる">−</button>
+          <div class="v" id="introLevel">1</div>
+          <button id="lvUp" aria-label="レベルを上げる">+</button>
+        </div>
+        <div class="level-desc" id="introLevelDesc"></div>
+      </div>
+    </div>
+    <div class="start-area">
+      <div class="today-count" id="todayCount"></div>
+      <button class="big-btn" id="btnStart">はじめる</button>
+    </div>
+  </section>
+
+  <!-- カウントダウン -->
+  <section class="screen" id="countdown">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-msg">たなの品物を おぼえて、<br>ふえた1つを さがしましょう</div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="screen" id="game">
+    <div class="hud">
+      <button class="quit" aria-label="一時停止" id="btnQuit">Ⅱ</button>
+      <div class="clock" aria-label="かかった時間">⏱ <span id="clock">0:00</span></div>
+      <div class="prog" id="prog" aria-label="何問目か"></div>
+      <div class="score-pill"><span>⭐</span><span id="liveScore">0</span></div>
+    </div>
+    <div class="qbar" id="qbar"></div>
+    <div class="shop" id="shop">
+      <div class="awning"></div>
+      <div class="shelf" id="shelf">
+        <span class="stage-tag" id="stageTag">ステージ1</span>
+        <div class="shutter" id="shutter"><span>じゅんび中</span></div>
+      </div>
+    </div>
+    <div class="actbar"><button class="big-btn" id="btnMemo">おぼえた！</button></div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="result">
+    <div class="res-title" id="resTitle">おつかれさまでした！</div>
+    <div class="stars" id="stars"></div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="score-box">
+      <div class="best-badge" id="bestBadge">自己ベスト更新！</div>
+      <div class="k">今回の点数</div>
+      <div class="score"><span id="score">0</span><small>点</small></div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <div class="details">
+      <div><div class="k">正解</div><div class="v" id="dOk">-</div></div>
+      <div><div class="k">合計の時間</div><div class="v" id="dTotal">-</div></div>
+      <div><div class="k">平均の時間</div><div class="v" id="dAvg">-</div></div>
+      <div><div class="k">最大れんぞく</div><div class="v" id="dCombo">-</div></div>
+    </div>
+    <div class="levelup" id="levelup"></div>
+    <div class="lower one">
+      <div class="box"><div class="k">🏆 自分ランキング</div><ol class="rank" id="rank"></ol></div>
+    </div>
+    <div class="res-actions one">
+      <button class="big-btn" id="btnNext">次へ ›</button>
+    </div>
+  </section>
+
+  <!-- 点数のうつりかわり（結果の次の画面） -->
+  <section class="screen" id="trend">
+    <div class="trend-title">点数のうつりかわり</div>
+    <div class="trend-sub" id="trendSub"></div>
+    <div class="trend-box"><svg id="trendSvg" role="img" aria-label="点数のうつりかわりのグラフ"></svg></div>
+    <div class="trend-note" id="trendNote"></div>
+    <div class="res-actions">
+      <button class="sub-btn" id="btnEnd">おわる</button>
+      <button class="big-btn" id="btnRetry">もう一回</button>
+    </div>
+  </section>
+
+  <!-- 一時停止 -->
+  <div class="dialog-bg" id="quitDialog">
+    <div class="dialog">
+      <p>一時停止中<br><span style="font-size:.75em;color:#857f73">やめると 今回の記録は のこりません</span></p>
+      <div class="row">
+        <button class="big-btn" id="btnContinue">つづける</button>
+        <button class="sub-btn" id="btnQuitYes">やめる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const ROUNDS = 8;
+  const STORE_KEY = "bt.omise-tana.v1";
+  const $ = id => document.getElementById(id);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ============ 保存データ ============
+  const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!d || d.version !== 1 || !Array.isArray(d.history)) return defaultSave();
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || lo));
+      return {
+        version: 1,
+        best: clamp(d.best, 0, 1e7),
+        level: clamp(d.level, 1, 5),
+        maxLevel: clamp(d.maxLevel, 1, 5),
+        sound: d.sound !== false,
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+      };
+    } catch { return defaultSave(); }
+  }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+  let data = load();
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  // ============ 効果音（Web Audio で合成） ============
+  let actx = null, noiseBuf = null;
+  function audio() {
+    if (!data.sound) return null;
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * .8, actx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur = .12, { type = "sine", vol = .22, at = 0, slide = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(vol, t + .01);
+    gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(gn).connect(a.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur = .4, { vol = .3, freq = 900, at = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const src = a.createBufferSource(); src.buffer = noiseBuf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
+    const gn = a.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination);
+    src.start(t); src.stop(t + dur);
+  }
+  const sfx = {
+    tap: () => tone(520, .06, { type: "triangle", vol: .1, slide: 1.5 }),
+    ok: () => { tone(660, .1, { type: "triangle", vol: .15 }); tone(988, .14, { type: "triangle", vol: .15, at: .08 }); tone(1319, .22, { type: "triangle", vol: .13, at: .16 }); },
+    bloop: () => tone(260, .18, { type: "sine", vol: .14, slide: 2.4 }),
+    reveal: () => tone(880, .35, { type: "sine", vol: .1, slide: 1.25 }),
+    ng: () => { tone(300, .18, { type: "sawtooth", vol: .07, slide: .7 }); tone(220, .25, { type: "sawtooth", vol: .07, at: .14, slide: .7 }); },
+    stage: () => { tone(440, .25, { type: "sawtooth", vol: .05, slide: 2 }); tone(660, .3, { type: "square", vol: .05, at: .2, slide: 1.5 }); },
+    count: () => tone(587, .14, { type: "square", vol: .08 }),
+    go: () => tone(1175, .3, { type: "square", vol: .09 }),
+    tick: () => tone(1500, .02, { type: "triangle", vol: .04 }),
+    shutter: () => { noise(.6, { vol: .14, freq: 2400 }); for (let i = 0; i < 7; i++) tone(170 + i * 6, .04, { type: "square", vol: .025, at: i * .075 }); },
+    star: (i) => tone(784 * Math.pow(1.122, i * 2), .18, { type: "triangle", vol: .16 }),
+    finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { type: "triangle", vol: .15, at: i * .12 })),
+    fanfare: () => [523, 659, 784, 1047].forEach((f, i) => {
+      tone(f, .22, { type: "triangle", vol: .18, at: i * .11 });
+      if (i === 3) { tone(1319, .5, { type: "triangle", vol: .14, at: .44 }); tone(1568, .6, { type: "triangle", vol: .12, at: .44 }); }
+    }),
+  };
+
+  // ============ レベル ============
+  // n: シャッターの前に たなにある品物の数（1問目 → 8問目で少しずつふえる）。シャッターのあとは 1つふえる
+  const LEVELS = {
+    1: { desc: "品物 3〜5こ", mult: 1.0, n: [3, 5] },
+    2: { desc: "品物 4〜6こ", mult: 1.3, n: [4, 6] },
+    3: { desc: "品物 5〜8こ", mult: 1.6, n: [5, 8] },
+    4: { desc: "品物 6〜9こ", mult: 2.0, n: [6, 9] },
+    5: { desc: "品物 7〜11こ", mult: 2.5, n: [7, 11] },
+  };
+  const SLOTS = 12;   // たなの置き場所の数（3段×4列、横長の画面では 2段×6列）
+  const stageOf = qi => qi < 3 ? 1 : qi < 6 ? 2 : 3;
+  // ステージ1: 置き場所はそのまま（ふえた品物は あいていた場所に） / 2: 置き場所が入れかわる / 3: 入れかわる＋にている品物
+  const STAGES = {
+    1: { move: false, alike: false },
+    2: { move: true, alike: false },
+    3: { move: true, alike: true },
+  };
+  // ---- 品物の絵（このファイルで描いたオリジナル。絵文字は使わない） ----
+  // どれも 100×100 の中に描く。ふちは本体の色を こくした線、白いつやで やわらかく見せる
+  const HL = (x, y, rx, ry, rot = -25, o = .5) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#fff" opacity="${o}"/>`;
+  const LEAF = (x, y, rot, col = "#5aa846", st = "#33732a") => `<path d="M0 0 Q10 -9 22 -2 Q11 7 0 0Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${col}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const SV = body => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+  const CAR = (c, d) => SV(`<path d="M8 68 L10 52 Q12 46 20 45 L31 44 L40 30 Q43 26 50 26 L68 26 Q75 26 78 31 L85 44 Q92 46 92 54 L92 68Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M38 44 L45 32 Q46 30 50 30 L57 30 L57 44Z M61 44 L61 30 L67 30 Q72 30 74 33 L80 44Z" fill="#cfeaf7" stroke="${d}" stroke-width="2"/>
+      <rect x="84" y="50" width="7" height="5" rx="2" fill="#fff4b0"/>
+      <circle cx="28" cy="69" r="11" fill="#333" stroke="#111" stroke-width="2"/><circle cx="28" cy="69" r="4.5" fill="#bbb"/>
+      <circle cx="72" cy="69" r="11" fill="#333" stroke="#111" stroke-width="2"/><circle cx="72" cy="69" r="4.5" fill="#bbb"/>${HL(22, 52, 7, 2.5, -5, .45)}`);
+
+  const SHOP_ART = {
+    // ===== やおやさん =====
+    apple: SV(`<path d="M50 30 Q52 18 57 11" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>${LEAF(55, 20, -20)}
+      <path d="M50 31 C35 20 13 28 16 52 C18 76 34 91 50 85 C66 91 82 76 84 52 C87 28 65 20 50 31Z" fill="#e8453c" stroke="#a52a24" stroke-width="3"/>${HL(31, 46, 6, 11)}`),
+    tomato: SV(`<ellipse cx="50" cy="58" rx="37" ry="30" fill="#ee4b3b" stroke="#a82d22" stroke-width="3"/>
+      <path d="M50 26 L55 35 L67 32 L59 40 L65 48 L53 43 L47 50 L45 41 L34 40 L43 35Z" fill="#4f9a3e" stroke="#2f6a26" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M50 30 L50 22" stroke="#2f6a26" stroke-width="4" stroke-linecap="round"/>${HL(30, 52, 6, 10)}`),
+    cherry: SV(`<path d="M36 64 Q40 36 58 14 M64 68 Q62 40 58 14" fill="none" stroke="#5d7a2a" stroke-width="3.5" stroke-linecap="round"/>${LEAF(58, 15, 10)}
+      <circle cx="35" cy="68" r="17" fill="#d42f45" stroke="#8e1c2c" stroke-width="3"/><circle cx="65" cy="71" r="17" fill="#d42f45" stroke="#8e1c2c" stroke-width="3"/>${HL(29, 62, 4, 6)}${HL(59, 65, 4, 6)}`),
+    strawberry: SV(`<path d="M50 90 C28 80 14 54 21 39 C30 26 70 26 79 39 C86 54 72 80 50 90Z" fill="#ea3d4d" stroke="#a5242f" stroke-width="3"/>
+      <g fill="#ffe08a"><ellipse cx="38" cy="48" rx="2" ry="3"/><ellipse cx="54" cy="46" rx="2" ry="3"/><ellipse cx="66" cy="52" rx="2" ry="3"/><ellipse cx="44" cy="62" rx="2" ry="3"/><ellipse cx="60" cy="64" rx="2" ry="3"/><ellipse cx="34" cy="60" rx="2" ry="3"/><ellipse cx="52" cy="76" rx="2" ry="3"/></g>
+      <path d="M28 35 Q38 22 50 30 Q62 22 72 35 Q61 33 50 40 Q39 33 28 35Z" fill="#4fa244" stroke="#2f6a26" stroke-width="2.5" stroke-linejoin="round"/>`),
+    orange: SV(`<circle cx="50" cy="55" r="34" fill="#f5962a" stroke="#b8641a" stroke-width="3"/>
+      <g fill="#f8b35f"><circle cx="40" cy="64" r="1.8"/><circle cx="60" cy="70" r="1.8"/><circle cx="66" cy="50" r="1.8"/><circle cx="50" cy="76" r="1.8"/><circle cx="72" cy="62" r="1.8"/></g>
+      <circle cx="50" cy="22" r="3" fill="#6b4423"/>${LEAF(51, 21, -15)}${HL(34, 44, 6, 10)}`),
+    peach: SV(`<path d="M50 88 C24 86 13 64 17 47 C21 30 38 24 50 35 C62 24 79 30 83 47 C87 64 76 86 50 88Z" fill="#f8ac9e" stroke="#c56a62" stroke-width="3"/>
+      <path d="M50 37 Q42 60 50 86" fill="none" stroke="#dd8579" stroke-width="2.5"/>
+      <path d="M58 30 Q70 70 70 76" fill="none" stroke="#f6c9b8" stroke-width="0"/>${LEAF(50, 30, -30)}${LEAF(50, 30, 200)}${HL(32, 50, 6, 10, -15, .45)}`),
+    lemon: SV(`<path d="M12 58 Q10 50 19 46 C30 24 72 22 83 40 Q92 42 89 51 C83 78 40 85 22 70 Q13 67 12 58Z" fill="#f8d838" stroke="#b89a12" stroke-width="3"/>${HL(36, 42, 6, 10, 50)}`),
+    banana: SV(`<path d="M20 26 Q20 72 60 82 Q80 85 88 74 Q70 74 55 66 Q33 54 30 26Z" fill="#f7d23f" stroke="#b8941a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M25 30 Q28 66 62 76" fill="none" stroke="#e2b82a" stroke-width="2.5"/>
+      <rect x="19" y="17" width="10" height="11" rx="2" fill="#7a5a2a"/><circle cx="88" cy="74" r="3" fill="#5a3d1a"/>`),
+    grapes: SV(`<path d="M50 24 Q50 14 56 8" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>${LEAF(52, 16, -10)}
+      <g fill="#7a4fb0" stroke="#4b2d73" stroke-width="2.5">
+      <circle cx="31" cy="34" r="11"/><circle cx="50" cy="32" r="11"/><circle cx="69" cy="34" r="11"/>
+      <circle cx="40" cy="51" r="11"/><circle cx="60" cy="51" r="11"/><circle cx="50" cy="68" r="11"/><circle cx="31" cy="55" r="9"/><circle cx="69" cy="55" r="9"/><circle cx="50" cy="85" r="9"/></g>
+      <g fill="#fff" opacity=".45"><circle cx="27" cy="30" r="3"/><circle cx="46" cy="28" r="3"/><circle cx="65" cy="30" r="3"/><circle cx="36" cy="47" r="3"/><circle cx="56" cy="47" r="3"/><circle cx="46" cy="64" r="3"/></g>`),
+    eggplant: SV(`<path d="M60 26 C82 30 88 58 75 76 C62 93 28 93 20 77 C14 62 30 52 42 42 C48 36 50 26 60 26Z" fill="#6a3d9a" stroke="#3f2260" stroke-width="3"/>
+      <path d="M50 32 Q56 18 74 22 Q70 34 60 36 Q54 36 50 32Z" fill="#4f9a3e" stroke="#2f6a26" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M68 22 L76 12" stroke="#2f6a26" stroke-width="4" stroke-linecap="round"/>${HL(40, 66, 5, 12, 40, .35)}`),
+    carrot: SV(`<path d="M50 30 Q38 14 30 12 M50 30 Q50 12 52 6 M50 30 Q60 14 70 12" fill="none" stroke="#4f9a3e" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30 30 L70 30 Q67 60 53 91 Q50 95 47 91 Q33 60 30 30Z" fill="#f58a26" stroke="#b85d12" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M36 44 L46 44 M54 56 L64 56 M40 68 L48 68 M52 80 L56 80" stroke="#c96a18" stroke-width="2.5" stroke-linecap="round"/>`),
+    corn: SV(`<path d="M50 14 C64 14 68 40 66 62 C64 80 56 88 50 88 C44 88 36 80 34 62 C32 40 36 14 50 14Z" fill="#f7cf3c" stroke="#b8941a" stroke-width="3"/>
+      <path d="M42 22 L42 82 M50 16 L50 86 M58 22 L58 82 M36 32 L64 32 M35 44 L65 44 M35 56 L65 56 M36 68 L64 68 M39 78 L61 78" stroke="#e0b320" stroke-width="2"/>
+      <path d="M50 92 Q24 80 20 50 Q30 60 38 86Z M50 92 Q76 80 80 50 Q70 60 62 86Z" fill="#6cb04f" stroke="#3e7a2c" stroke-width="2.5" stroke-linejoin="round"/>`),
+    cucumber: SV(`<g transform="rotate(-38 50 50)"><rect x="8" y="38" width="84" height="25" rx="12.5" fill="#4e9a3c" stroke="#2e6324" stroke-width="3"/>
+      <g fill="#8cc870"><circle cx="24" cy="46" r="1.8"/><circle cx="38" cy="54" r="1.8"/><circle cx="52" cy="45" r="1.8"/><circle cx="66" cy="55" r="1.8"/><circle cx="80" cy="47" r="1.8"/></g>
+      <rect x="90" y="46" width="7" height="9" rx="2" fill="#6a8a2a"/>${HL(40, 43, 16, 2.5, 0, .4)}</g>`),
+    broccoli: SV(`<path d="M42 56 L38 88 Q50 92 62 88 L58 56Z" fill="#a5cf72" stroke="#5f8a3a" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#4f9a3e" stroke="#2f6a26" stroke-width="3"><circle cx="32" cy="44" r="16"/><circle cx="68" cy="44" r="16"/><circle cx="50" cy="32" r="19"/><circle cx="50" cy="54" r="14"/></g>
+      <g fill="#7cc062"><circle cx="44" cy="26" r="4"/><circle cx="27" cy="40" r="3.5"/><circle cx="64" cy="38" r="3.5"/><circle cx="54" cy="50" r="3"/></g>`),
+    watermelon: SV(`<path d="M10 36 L90 36 A40 40 0 0 1 10 36Z" fill="#3f8f3a" stroke="#286024" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 36 L84 36 A34 34 0 0 1 16 36Z" fill="#f4f1d8"/><path d="M20 36 L80 36 A30 30 0 0 1 20 36Z" fill="#ef4a52"/>
+      <g fill="#2a2a2a"><ellipse cx="36" cy="48" rx="2" ry="3.2"/><ellipse cx="50" cy="54" rx="2" ry="3.2"/><ellipse cx="64" cy="48" rx="2" ry="3.2"/><ellipse cx="44" cy="62" rx="2" ry="3.2"/><ellipse cx="57" cy="63" rx="2" ry="3.2"/></g>`),
+    mushroom: SV(`<path d="M38 52 Q35 84 42 89 L58 89 Q65 84 62 52Z" fill="#f4e8d0" stroke="#b9a37a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M12 54 C12 22 88 22 88 54 Q50 62 12 54Z" fill="#d8533f" stroke="#95301f" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#fff"><circle cx="34" cy="38" r="6"/><circle cx="58" cy="32" r="5"/><circle cx="72" cy="46" r="4.5"/><circle cx="48" cy="48" r="3.5"/></g>`),
+
+    // ===== おかしやさん =====
+    shokupan: SV(`<path d="M18 46 C8 26 30 12 50 17 C70 12 92 26 82 46 L82 88 L18 88Z" fill="#c98a45" stroke="#8a5523" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M25 47 C17 31 34 21 50 25 C66 21 83 31 75 47 L75 82 L25 82Z" fill="#fbecc6"/>${HL(36, 40, 6, 3, -20, .5)}`),
+    baguette: SV(`<g transform="rotate(-35 50 50)"><rect x="4" y="38" width="92" height="26" rx="13" fill="#d99a4e" stroke="#8a5523" stroke-width="3"/>
+      <path d="M22 42 L30 58 M40 42 L48 58 M58 42 L66 58 M76 42 L84 58" stroke="#f3d39a" stroke-width="4" stroke-linecap="round"/></g>`),
+    croissant: SV(`<path d="M10 78 Q4 66 14 58 Q22 34 50 28 Q78 34 86 58 Q96 66 90 78 Q82 70 72 68 Q62 56 50 56 Q38 56 28 68 Q18 70 10 78Z" fill="#e6a14a" stroke="#a8641e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28 66 Q26 48 34 36 M42 57 Q42 40 46 30 M58 57 Q58 40 54 30 M72 66 Q74 48 66 36" fill="none" stroke="#b8732a" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M14 60 Q18 66 22 72 M86 60 Q82 66 78 72" fill="none" stroke="#b8732a" stroke-width="2.5"/>${HL(44, 38, 8, 3, -10, .4)}`),
+    donut: SV(`<path fill-rule="evenodd" d="M50 16 A34 34 0 1 1 49.9 16Z M50 40 A10 10 0 1 0 50.1 40Z" fill="#e3a65e" stroke="#9c6a30" stroke-width="3"/>
+      <path fill-rule="evenodd" d="M50 21 C66 20 80 30 80 46 C82 58 72 60 70 66 C66 74 56 70 50 74 C42 76 30 72 26 62 C20 54 18 44 22 38 C28 26 38 21 50 21Z M50 40 A10 10 0 1 0 50.1 40Z" fill="#f48fb1" stroke="#c4587e" stroke-width="2"/>
+      <g stroke-width="3" stroke-linecap="round"><path d="M34 34 L38 30" stroke="#ffe066"/><path d="M62 30 L66 34" stroke="#7ad3f0"/><path d="M70 52 L72 58" stroke="#fff"/><path d="M30 52 L34 56" stroke="#9be08a"/><path d="M50 64 L55 62" stroke="#ffe066"/></g>`),
+    cookie: SV(`<circle cx="50" cy="52" r="34" fill="#dca866" stroke="#9c6a30" stroke-width="3"/>
+      <g fill="#5a3418"><circle cx="38" cy="40" r="4.5"/><circle cx="60" cy="36" r="4"/><circle cx="66" cy="58" r="4.5"/><circle cx="44" cy="62" r="4"/><circle cx="54" cy="50" r="3.5"/><circle cx="32" cy="56" r="3"/><circle cx="52" cy="74" r="3.5"/></g>`),
+    senbei: SV(`<circle cx="50" cy="52" r="34" fill="#c98a45" stroke="#8a5523" stroke-width="3"/>
+      <circle cx="50" cy="52" r="27" fill="none" stroke="#b07434" stroke-width="2"/>
+      <rect x="16" y="44" width="68" height="16" fill="#2c3a2c" stroke="#1a241a" stroke-width="2"/>${HL(36, 34, 7, 3, -20, .35)}`),
+    onigiri: SV(`<path d="M50 14 Q58 14 64 26 L86 70 Q92 86 74 88 L26 88 Q8 86 14 70 L36 26 Q42 14 50 14Z" fill="#fbfbf6" stroke="#9a9a90" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="36" y="58" width="28" height="31" rx="3" fill="#24302a" stroke="#111" stroke-width="2"/>
+      <g fill="#e8e8de"><circle cx="44" cy="34" r="1.6"/><circle cx="56" cy="40" r="1.6"/><circle cx="34" cy="60" r="1.6"/><circle cx="70" cy="64" r="1.6"/></g>`),
+    shortcake: SV(`<polygon points="16,52 84,40 84,82 16,86" fill="#f7da8f" stroke="#b8902e" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="16,66 84,58 84,64 16,72" fill="#fff"/>
+      <circle cx="34" cy="68" r="3.5" fill="#e8404e"/><circle cx="58" cy="64" r="3.5" fill="#e8404e"/>
+      <polygon points="16,52 84,40 66,30" fill="#fffdf5" stroke="#cdbf9e" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M62 30 C56 22 58 12 66 12 C74 12 76 22 70 30Z" fill="#e8404e" stroke="#a5242f" stroke-width="2.5"/>${LEAF(64, 13, -150)}`),
+    wholecake: SV(`<path d="M14 46 L14 80 Q50 94 86 80 L86 46Z" fill="#f7c4cf" stroke="#c4788a" stroke-width="3"/>
+      <ellipse cx="50" cy="46" rx="36" ry="12" fill="#fffdf5" stroke="#cdbf9e" stroke-width="2.5"/>
+      <path d="M14 58 Q22 64 30 58 Q38 64 46 58 Q54 64 62 58 Q70 64 78 58 Q82 62 86 58" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#e8404e" stroke="#a5242f" stroke-width="2"><path d="M30 44 C26 36 30 30 34 30 C38 30 42 36 38 44Z"/><path d="M47 40 C43 32 47 26 51 26 C55 26 59 32 55 40Z"/><path d="M64 44 C60 36 64 30 68 30 C72 30 76 36 72 44Z"/></g>`),
+    pudding: SV(`<ellipse cx="50" cy="84" rx="40" ry="8" fill="#fff" stroke="#b8b0a0" stroke-width="2.5"/>
+      <path d="M28 40 L72 40 L82 82 L18 82Z" fill="#f7d27a" stroke="#b8862a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28 41 Q30 32 50 30 Q70 32 72 41 Q74 50 68 48 Q64 54 58 47 Q52 54 46 47 Q38 54 34 47 Q26 50 28 41Z" fill="#9a5a22" stroke="#6b3a12" stroke-width="2.5" stroke-linejoin="round"/>${HL(32, 62, 3, 10, 12, .4)}`),
+    candy: SV(`<path d="M30 50 L8 34 L12 50 L8 66Z M70 50 L92 34 L88 50 L92 66Z" fill="#ff9fb4" stroke="#c4587e" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="50" rx="23" ry="17" fill="#e9485e" stroke="#a5242f" stroke-width="3"/>
+      <path d="M38 36 Q44 50 38 64 M52 34 Q58 50 52 66" fill="none" stroke="#fff" stroke-width="3.5" opacity=".85"/>`),
+    lollipop: SV(`<rect x="47" y="56" width="6" height="38" rx="3" fill="#fff" stroke="#b8b0a0" stroke-width="2"/>
+      <circle cx="50" cy="38" r="26" fill="#f48fb1" stroke="#c4587e" stroke-width="3"/>
+      <path d="M50 38 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16 a20 20 0 1 1 -20 -20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+    softcream: SV(`<path d="M34 54 L66 54 L50 94Z" fill="#e6a75a" stroke="#a8722e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M38 62 L58 62 M42 72 L56 72 M37 56 L56 86 M63 56 L44 86" stroke="#c4863e" stroke-width="2"/>
+      <path d="M30 56 Q22 48 32 42 Q26 32 38 28 Q38 16 50 12 Q62 16 62 28 Q74 32 68 42 Q78 48 70 56Z" fill="#fffaf0" stroke="#cfc6b0" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 44 Q50 50 66 42 M40 30 Q50 34 60 29" fill="none" stroke="#e3dccb" stroke-width="2.5"/>`),
+    kakigori: SV(`<path d="M24 58 L76 58 L68 90 L32 90Z" fill="#cfe6f2" stroke="#7aa6bf" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M18 60 Q18 26 50 18 Q82 26 82 60Z" fill="#fffaf0" stroke="#cfc6b0" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20 58 Q22 34 50 24 Q70 30 78 48 Q66 52 58 44 Q48 54 36 46 Q28 56 20 58Z" fill="#f15f6e" opacity=".9"/>${HL(36, 34, 6, 3, -25, .6)}`),
+    dango: SV(`<path d="M50 6 L50 96" stroke="#c9a46a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="24" r="15" fill="#f7a8c0" stroke="#c4587e" stroke-width="3"/><circle cx="50" cy="51" r="15" fill="#fbfbf6" stroke="#a8a89a" stroke-width="3"/><circle cx="50" cy="78" r="15" fill="#9fcf7a" stroke="#5f8a3a" stroke-width="3"/>
+      ${HL(44, 19, 3.5, 2)}${HL(44, 46, 3.5, 2)}${HL(44, 73, 3.5, 2)}`),
+    milk: SV(`<path d="M38 22 L62 22 L62 32 Q72 40 72 52 L72 86 Q72 90 68 90 L32 90 Q28 90 28 86 L28 52 Q28 40 38 32Z" fill="#fff" stroke="#8fa6b6" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="36" y="12" width="28" height="11" rx="3" fill="#3d7cc9" stroke="#245a99" stroke-width="2.5"/>
+      <rect x="28" y="56" width="44" height="18" fill="#3d7cc9"/><path d="M42 65 Q50 58 58 65 Q50 72 42 65Z" fill="#fff"/>${HL(34, 46, 2.5, 6, 0, .7)}`),
+    choco: SV(`<g transform="rotate(-12 50 50)"><rect x="22" y="14" width="56" height="74" rx="4" fill="#6b3a1e" stroke="#40210e" stroke-width="3"/>
+      <path d="M22 38 L78 38 M22 63 L78 63 M50 14 L50 88" stroke="#4e2a13" stroke-width="3"/>
+      <path d="M20 58 L80 58 L80 90 Q80 92 78 92 L22 92 Q20 92 20 90Z" fill="#d6453a" stroke="#962a22" stroke-width="3"/>
+      <rect x="30" y="68" width="40" height="12" rx="2" fill="#f2c94c"/></g>`),
+
+    // ===== おもちゃやさん =====
+    bear: SV(`<circle cx="31" cy="20" r="10" fill="#b07a45" stroke="#6f4520" stroke-width="3"/><circle cx="69" cy="20" r="10" fill="#b07a45" stroke="#6f4520" stroke-width="3"/>
+      <circle cx="31" cy="20" r="4.5" fill="#e8c49a"/><circle cx="69" cy="20" r="4.5" fill="#e8c49a"/>
+      <ellipse cx="50" cy="76" rx="24" ry="19" fill="#b07a45" stroke="#6f4520" stroke-width="3"/><ellipse cx="50" cy="78" rx="12" ry="10" fill="#e8c49a"/>
+      <circle cx="50" cy="40" r="24" fill="#b07a45" stroke="#6f4520" stroke-width="3"/><ellipse cx="50" cy="48" rx="11" ry="8" fill="#e8c49a"/>
+      <circle cx="41" cy="36" r="3" fill="#222"/><circle cx="59" cy="36" r="3" fill="#222"/><ellipse cx="50" cy="45" rx="4" ry="3" fill="#3a2414"/>
+      <path d="M44 51 Q50 55 56 51" fill="none" stroke="#3a2414" stroke-width="2" stroke-linecap="round"/><path d="M42 66 L50 72 L58 66" fill="#e8404e" stroke="#a5242f" stroke-width="2"/>`),
+    balloon: SV(`<path d="M50 72 Q42 82 52 90 Q60 96 54 100" fill="none" stroke="#777" stroke-width="2"/>
+      <ellipse cx="50" cy="38" rx="27" ry="32" fill="#e84a4a" stroke="#a52a24" stroke-width="3"/>
+      <path d="M45 70 L55 70 L50 76Z" fill="#e84a4a" stroke="#a52a24" stroke-width="2.5" stroke-linejoin="round"/>${HL(38, 26, 6, 11, 20, .55)}`),
+    dice: SV(`<polygon points="50,12 86,30 50,48 14,30" fill="#fff" stroke="#888" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="14,30 50,48 50,90 14,72" fill="#ececef" stroke="#888" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="50,48 86,30 86,72 50,90" fill="#d6d6dc" stroke="#888" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="30" rx="7" ry="4" fill="#d8333a"/>
+      <g fill="#333"><ellipse cx="24" cy="46" rx="3" ry="3.6"/><ellipse cx="40" cy="72" rx="3" ry="3.6"/><ellipse cx="32" cy="59" rx="3" ry="3.6"/>
+      <ellipse cx="60" cy="52" rx="3" ry="3.6"/><ellipse cx="76" cy="44" rx="3" ry="3.6"/><ellipse cx="60" cy="76" rx="3" ry="3.6"/><ellipse cx="76" cy="68" rx="3" ry="3.6"/></g>`),
+    carRed: CAR("#e33b35", "#9c221e"),
+    carYellow: CAR("#f4c425", "#a88412"),
+    steam: SV(`<rect x="24" y="12" width="12" height="20" rx="2" fill="#333" stroke="#111" stroke-width="2.5"/><rect x="20" y="10" width="20" height="6" rx="2" fill="#333" stroke="#111" stroke-width="2"/>
+      <rect x="12" y="32" width="50" height="30" rx="14" fill="#2f6f5a" stroke="#1d4a3b" stroke-width="3"/>
+      <rect x="58" y="22" width="30" height="42" rx="3" fill="#d6453a" stroke="#962a22" stroke-width="3"/><rect x="64" y="28" width="18" height="14" rx="2" fill="#cfeaf7" stroke="#962a22" stroke-width="2"/>
+      <rect x="54" y="18" width="38" height="6" rx="2" fill="#333"/><rect x="8" y="60" width="84" height="8" rx="2" fill="#444"/>
+      <g fill="#333" stroke="#111" stroke-width="2"><circle cx="24" cy="74" r="10"/><circle cx="48" cy="74" r="10"/><circle cx="76" cy="76" r="8"/></g><g fill="#c9a227"><circle cx="24" cy="74" r="3"/><circle cx="48" cy="74" r="3"/><circle cx="76" cy="76" r="3"/></g>`),
+    densha: SV(`<path d="M46 20 L40 10 L60 10 L54 20" fill="none" stroke="#555" stroke-width="2.5"/>
+      <rect x="8" y="20" width="84" height="50" rx="12" fill="#3a7bd5" stroke="#235299" stroke-width="3"/>
+      <rect x="8" y="52" width="84" height="7" fill="#f4c425"/>
+      <g fill="#cfeaf7" stroke="#235299" stroke-width="2"><rect x="16" y="28" width="16" height="16" rx="3"/><rect x="38" y="28" width="16" height="16" rx="3"/><rect x="60" y="28" width="12" height="28" rx="2"/><rect x="77" y="28" width="9" height="16" rx="3"/></g>
+      <g fill="#333" stroke="#111" stroke-width="2"><circle cx="26" cy="74" r="7"/><circle cx="74" cy="74" r="7"/></g>`),
+    airplane: SV(`<path d="M50 6 Q57 6 57 20 L57 74 L70 84 L70 90 L50 85 L30 90 L30 84 L43 74 L43 20 Q43 6 50 6Z" fill="#f5f7fa" stroke="#5b7fa8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M43 36 L8 56 L8 62 L43 52Z M57 36 L92 56 L92 62 L57 52Z" fill="#6aa7e8" stroke="#3d6fa8" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="18" rx="4" ry="6" fill="#9fd0f0"/>`),
+    rocket: SV(`<path d="M36 70 L20 86 L22 66 L36 56Z M64 70 L80 86 L78 66 L64 56Z" fill="#d6453a" stroke="#962a22" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M50 6 Q70 24 66 74 L34 74 Q30 24 50 6Z" fill="#f5f7fa" stroke="#5b7fa8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M50 6 Q60 14 63 24 L37 24 Q40 14 50 6Z" fill="#d6453a" stroke="#962a22" stroke-width="2.5"/>
+      <circle cx="50" cy="42" r="8" fill="#9fd0f0" stroke="#5b7fa8" stroke-width="3"/>
+      <path d="M40 76 Q50 98 60 76Z" fill="#ffb84a" stroke="#e07a1a" stroke-width="2"/>`),
+    soccer: SV(`<circle cx="50" cy="50" r="38" fill="#fff" stroke="#555" stroke-width="3"/>
+      <polygon points="50,36 63,45 58,60 42,60 37,45" fill="#2a2a2a"/>
+      <path d="M50 36 L50 14 M63 45 L84 38 M58 60 L71 78 M42 60 L29 78 M37 45 L16 38" stroke="#555" stroke-width="2.5"/>
+      <path d="M40 13 L50 14 L60 13 L58 19 L42 19Z M85 30 L84 38 L88 46 Q89 36 85 30Z M15 30 L16 38 L12 46 Q11 36 15 30Z M66 84 L71 78 L80 76 Q74 83 66 84Z M34 84 L29 78 L20 76 Q26 83 34 84Z" fill="#2a2a2a"/>`),
+    basket: SV(`<circle cx="50" cy="50" r="38" fill="#e8853a" stroke="#8f4a16" stroke-width="3"/>
+      <path d="M12 50 L88 50 M50 12 L50 88 M22 24 Q40 50 22 76 M78 24 Q60 50 78 76" fill="none" stroke="#3a2214" stroke-width="2.8"/>${HL(34, 30, 8, 4, -35, .35)}`),
+    gift: SV(`<rect x="14" y="40" width="72" height="50" rx="3" fill="#3d7cc9" stroke="#245a99" stroke-width="3"/>
+      <rect x="10" y="30" width="80" height="14" rx="3" fill="#4d8fe0" stroke="#245a99" stroke-width="3"/>
+      <rect x="44" y="30" width="12" height="60" fill="#f4c425" stroke="#a88412" stroke-width="2"/>
+      <path d="M50 30 Q30 10 24 20 Q20 30 50 30 Q80 30 76 20 Q70 10 50 30Z" fill="#f4c425" stroke="#a88412" stroke-width="2.5" stroke-linejoin="round"/>`),
+    trumpet: SV(`<path d="M10 46 L16 46 L16 56 L10 56Z" fill="#c9a227" stroke="#8a6d12" stroke-width="2"/>
+      <rect x="16" y="47" width="50" height="8" rx="2" fill="#f2c94c" stroke="#8a6d12" stroke-width="2.5"/>
+      <path d="M24 55 Q24 72 40 72 L60 72 Q66 72 66 62 L66 55" fill="none" stroke="#e0b330" stroke-width="7"/>
+      <path d="M64 50 L92 30 L92 72 L64 52Z" fill="#f2c94c" stroke="#8a6d12" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#e0b330" stroke="#8a6d12" stroke-width="2"><rect x="32" y="30" width="6" height="17"/><rect x="42" y="30" width="6" height="17"/><rect x="52" y="30" width="6" height="17"/></g>
+      <g fill="#fff6d0"><circle cx="35" cy="29" r="4"/><circle cx="45" cy="29" r="4"/><circle cx="55" cy="29" r="4"/></g>`),
+    drum: SV(`<path d="M62 30 L90 8 M38 30 L10 8" stroke="#c9a46a" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="8" r="5" fill="#f4e8d0"/><circle cx="10" cy="8" r="5" fill="#f4e8d0"/>
+      <path d="M14 40 L14 76 Q50 94 86 76 L86 40Z" fill="#d6453a" stroke="#962a22" stroke-width="3"/>
+      <path d="M14 46 L32 74 L50 48 L68 74 L86 46" fill="none" stroke="#fff" stroke-width="3"/>
+      <ellipse cx="50" cy="40" rx="36" ry="12" fill="#fbf7ee" stroke="#a89f8a" stroke-width="3"/>`),
+    robot: SV(`<path d="M50 14 L50 22" stroke="#666" stroke-width="3"/><circle cx="50" cy="11" r="5" fill="#e8404e"/>
+      <rect x="28" y="22" width="44" height="30" rx="7" fill="#b9c4cc" stroke="#5f6b75" stroke-width="3"/>
+      <circle cx="40" cy="36" r="5" fill="#ffe066" stroke="#5f6b75" stroke-width="2"/><circle cx="60" cy="36" r="5" fill="#ffe066" stroke="#5f6b75" stroke-width="2"/><rect x="42" y="45" width="16" height="3" rx="1.5" fill="#5f6b75"/>
+      <rect x="10" y="58" width="12" height="24" rx="6" fill="#9aa7b0" stroke="#5f6b75" stroke-width="3"/><rect x="78" y="58" width="12" height="24" rx="6" fill="#9aa7b0" stroke="#5f6b75" stroke-width="3"/>
+      <rect x="24" y="54" width="52" height="38" rx="6" fill="#b9c4cc" stroke="#5f6b75" stroke-width="3"/>
+      <rect x="36" y="62" width="28" height="14" rx="3" fill="#7fc4e8" stroke="#5f6b75" stroke-width="2"/><circle cx="42" cy="84" r="3" fill="#e8404e"/><circle cx="58" cy="84" r="3" fill="#3d7cc9"/>`),
+    sailboat: SV(`<path d="M48 10 L48 70" stroke="#6b4423" stroke-width="4"/>
+      <path d="M52 14 L84 64 L52 64Z" fill="#fff" stroke="#9a9a90" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M44 20 L18 64 L44 64Z" fill="#e84a4a" stroke="#a52a24" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M10 70 L90 70 L78 88 L22 88Z" fill="#a8693a" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/><path d="M14 76 L86 76" stroke="#d09458" stroke-width="3"/>`),
+  };
+  // お店（1問ごとに かわる）。品物は上の絵の名前
+  const SHOPS = [
+    { name: "やおやさん", aw: "#3f9a4e",
+      items: ["apple", "tomato", "cherry", "strawberry", "orange", "peach", "lemon", "banana", "grapes", "eggplant", "carrot", "corn", "cucumber", "broccoli", "watermelon", "mushroom"],
+      alike: [["apple", "tomato"], ["apple", "cherry"], ["strawberry", "cherry"], ["orange", "peach"], ["grapes", "eggplant"]] },
+    { name: "おかしやさん", aw: "#e0698f",
+      items: ["shokupan", "baguette", "croissant", "donut", "cookie", "senbei", "onigiri", "shortcake", "wholecake", "pudding", "candy", "lollipop", "softcream", "kakigori", "dango", "milk", "choco"],
+      alike: [["shortcake", "wholecake"], ["cookie", "senbei"], ["candy", "lollipop"], ["shokupan", "baguette"], ["softcream", "kakigori"]] },
+    { name: "おもちゃやさん", aw: "#3d7cc9",
+      items: ["bear", "balloon", "dice", "carRed", "carYellow", "steam", "densha", "airplane", "rocket", "soccer", "basket", "gift", "trumpet", "drum", "robot", "sailboat"],
+      alike: [["carRed", "carYellow"], ["steam", "densha"], ["airplane", "rocket"], ["soccer", "basket"]] },
+  ];
+  const isAlike = (shop, p, q) => shop.alike.some(([a, b]) => (a === p && b === q) || (a === q && b === p));
+
+  // 1問ぶんを作る: before = シャッター前、after = シャッター後（1つふえる）、target = ふえた品物
+  function makeQuestion(n, st, shop) {
+    let before, target;
+    if (st.alike) {
+      const pair = shuffle(pickOne(shop.alike));
+      const rest = shuffle(shop.items.filter(k => !pair.includes(k)));
+      if (Math.random() < .7) {
+        // ふえる品物が、たなにある品物と にている
+        target = pair[0]; before = shuffle([pair[1], ...rest.slice(0, n - 1)]);
+      } else {
+        // にている2つが たなに並んでいて、ふえるのは べつの品物
+        target = rest[0]; before = shuffle([...pair, ...rest.slice(1, n - 1)]);
+      }
+    } else {
+      // にている品物は いっしょに出さない
+      let set = [];
+      for (let tries = 0; tries < 50 && set.length < n + 1; tries++) {
+        set = [];
+        for (const k of shuffle(shop.items)) if (set.length < n + 1 && !set.some(x => isAlike(shop, x, k))) set.push(k);
+      }
+      target = set[0]; before = set.slice(1);
+    }
+    const slots = shuffle([...Array(SLOTS).keys()]);
+    const b = before.map((key, i) => ({ key, slot: slots[i] }));
+    let a;
+    if (st.move) {
+      // 置き場所を入れかえる（半分より多くの品物が うごくようにする）
+      let s2, moved;
+      do {
+        s2 = shuffle([...Array(SLOTS).keys()]);
+        moved = before.filter((k, i) => s2[i] !== slots[i]).length;
+      } while (moved < Math.ceil(before.length * .6));
+      a = [...before, target].map((key, i) => ({ key, slot: s2[i] }));
+    } else {
+      a = [...b, { key: target, slot: slots[n] }];
+    }
+    return { before: b, after: a, target, shop };
+  }
+
+  // ============ 点数 ============
+  // 正解: 100点 ＋ はやさ（シャッターが開いてから2秒以内なら100、12秒で0。おぼえる時間は点に入らない）＋ れんぞく（最大+50）→ レベル倍率。まちがい: 0点
+  function answerPoints(t, combo, level) {
+    const speed = Math.round(100 * Math.max(0, Math.min(1, 1 - (t - 2) / 10)));
+    return Math.round((100 + speed + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
+  }
+  function starsFor(score, level) {
+    const full = ROUNDS * 250 * LEVELS[level].mult;
+    const ratio = score / full;
+    return ratio >= .85 ? 5 : ratio >= .68 ? 4 : ratio >= .5 ? 3 : ratio >= .3 ? 2 : 1;
+  }
+
+  // ============ 画面切りかえ ============
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+
+  // ============ はじめる画面（たなに品物が1つ ふえる） ============
+  function renderHero() {
+    const sc = $("heroScene");
+    sc.textContent = "";
+    const shop = pickOne(SHOPS), items = shuffle(shop.items).slice(0, 5);
+    items.forEach((e, i) => {
+      const s = document.createElement("span");
+      s.innerHTML = SHOP_ART[e];
+      if (i === 3) s.className = "new";
+      else s.style.animationDelay = (-i * .5) + "s";
+      sc.appendChild(s);
+    });
+  }
+  function renderIntro() {
+    $("introBest").innerHTML = data.best ? `${data.best.toLocaleString()}<small>点</small>` : "--";
+    $("introLevel").textContent = data.level;
+    $("introLevelDesc").textContent = LEVELS[data.level].desc;
+    $("lvDown").disabled = data.level <= 1;
+    $("lvUp").disabled = data.level >= 5;   // レベルは1〜5から自由に選べる
+    const n = data.history.filter(h => h.date === today()).length;
+    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての お店のたなです";
+    $("btnSound").textContent = data.sound ? "🔊" : "🔇";
+    requestAnimationFrame(renderHero);
+  }
+  $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
+  $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
+  $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
+  $("btnBackIntro").onclick = () => { location.href = "./"; };
+  $("btnStart").onclick = () => { audio(); startCountdown(); };
+
+  // ============ タイマー管理 ============
+  let timers = [], clockTimer = 0;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(clockTimer); };
+
+  function startCountdown() {
+    clearTimers();
+    show("countdown");
+    const el = $("countNum");
+    [3, 2, 1].forEach((n, i) => later(() => {
+      el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sfx.count();
+    }, i * 800));
+    later(() => { sfx.go(); startGame(); }, 2400);
+  }
+
+  // ============ ゲーム本体 ============
+  let g = null;
+
+  // 時計（ふえていく）: シャッターが開いてから答えるまでだけ進む（おぼえる時間は数えない）。一時停止中は止まる
+  function clockRun(on) {
+    const now = performance.now();
+    if (on && !g.clockOn) { g.clockOn = true; g.clockFrom = now; }
+    else if (!on && g.clockOn) { g.clockOn = false; g.qTime += (now - g.clockFrom) / 1000; }
+  }
+  const qElapsed = () => g.qTime + (g.clockOn ? (performance.now() - g.clockFrom) / 1000 : 0);
+  const fmtTime = t => { const s = Math.floor(t); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  function renderClock() { if (g) $("clock").textContent = fmtTime(g.total + qElapsed()); }
+
+  // 上の帯: ふだんは問い、答えたら結果を出す（たなの上に文字をかぶせない）
+  function setQ(kind, html) {
+    const q = $("qbar");
+    q.className = "qbar" + (kind ? " " + kind : "");
+    q.innerHTML = html;
+    if (kind) q.animate([{ transform: "scale(.9)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+  }
+  const lookText = shop => `${shop.name}の たなを おぼえましょう`;
+  const FIND = "ふえた品物は どれ？";
+  // 「おぼえた！」ボタン（場所はとったまま、見せる・かくす）
+  function showMemo(on) { $("btnMemo").classList.toggle("hide", !on); $("btnMemo").disabled = !on; }
+
+  function startGame() {
+    clearTimers(); clearShelf();
+    g = {
+      level: data.level, qi: -1, stage: 1, score: 0, correct: 0, combo: 0, maxCombo: 0,
+      results: [], times: [], phase: "", ended: false, total: 0, qTime: 0, clockOn: false, clockFrom: 0,
+      items: [], q: null, target: null, shown: null, lastShop: -1,
+    };
+    $("liveScore").textContent = "0";
+    renderClock();
+    $("stageTag").textContent = "ステージ1"; $("stageTag").classList.remove("pulse");
+    $("shutter").classList.remove("down");
+    showMemo(false);
+    setQ("", "");
+    renderProg();
+    show("game");
+    nextQuestion();
+  }
+
+  function renderProg() {
+    $("prog").innerHTML = Array.from({ length: ROUNDS }, (_, i) =>
+      `<i class="${g.results[i] === true ? "ok" : g.results[i] === false ? "ng" : i === g.qi ? "cur" : ""}"></i>`).join("");
+  }
+
+  // ---- たな ----
+  // 縦長なら 3段×4列、横長なら 2段×6列（どちらも12か所）
+  function shelfGrid() {
+    const sh = $("shelf"), W = sh.clientWidth, H = sh.clientHeight;
+    const g2 = W / Math.max(1, H) > 1.5 ? { R: 2, C: 6 } : { R: 3, C: 4 };
+    const cw = W / g2.C, ch = H / g2.R, boardH = ch > 140 ? 16 : 12;
+    const size = Math.max(36, Math.min(cw * .8, (ch - boardH) * .74, 150));
+    return { ...g2, W, H, cw, ch, boardH, size };
+  }
+  function buildBoards(G) {
+    const sh = $("shelf");
+    sh.querySelectorAll(".board").forEach(e => e.remove());
+    for (let r = 0; r < G.R; r++) {
+      const b = document.createElement("div");
+      b.className = "board";
+      b.style.height = G.boardH + "px";
+      b.style.top = (G.ch * (r + 1) - G.boardH - (r === G.R - 1 ? 0 : 2)) + "px";
+      sh.appendChild(b);
+    }
+  }
+  function clearShelf() {
+    document.querySelectorAll("#shelf .item").forEach(e => e.remove());
+    if (g) g.items = [];
+  }
+  // 品物を並べる。list = [{ key, slot }]
+  function renderItems(list, anim) {
+    clearShelf();
+    const G = shelfGrid();
+    buildBoards(G);
+    const sh = $("shelf");
+    list.forEach((it, k) => {
+      const r = Math.floor(it.slot / G.C), c = it.slot % G.C;
+      const boardTop = G.ch * (r + 1) - G.boardH - (r === G.R - 1 ? 0 : 2);
+      const x = G.cw * (c + .5), y = boardTop - G.size * .46;
+      const el = document.createElement("div");
+      el.className = "item" + (anim ? " in" : "");
+      el.style.setProperty("--s", G.size + "px");
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const e = document.createElement("span"); e.className = "e"; e.innerHTML = SHOP_ART[it.key];
+      e.style.animationDelay = (k * 40) + "ms";
+      el.appendChild(e);
+      sh.insertBefore(el, $("shutter"));
+      g.items.push({ el, key: it.key, x, y, size: G.size });
+    });
+    g.shown = list;
+  }
+
+  window.addEventListener("resize", () => {
+    if (!g || g.ended || !g.shown) return;
+    if (g.phase === "look" || g.phase === "input" || g.phase === "paused") renderItems(g.shown, false);
+  });
+
+  function nextQuestion() {
+    if (!g || g.ended) return;
+    g.qi++;
+    if (g.qi >= ROUNDS) return endGame();
+    const stage = stageOf(g.qi);
+    if (stage > g.stage) {
+      // 真ん中に文字は出さず、ステージの文字と音で知らせる
+      g.stage = stage;
+      const tag = $("stageTag");
+      tag.textContent = `ステージ${stage}`;
+      tag.classList.remove("pulse"); void tag.offsetWidth; tag.classList.add("pulse");
+      sfx.stage();
+    }
+    renderProg();
+    const lv = LEVELS[g.level], st = STAGES[g.stage];
+    const n = lv.n[0] + Math.round((lv.n[1] - lv.n[0]) * g.qi / (ROUNDS - 1));
+    // お店は1問ごとに かえる（つづけて同じお店にしない）
+    let si; do { si = rnd(0, SHOPS.length - 1); } while (si === g.lastShop);
+    g.lastShop = si;
+    const shop = SHOPS[si];
+    g.q = makeQuestion(n, st, shop);
+    g.target = g.q.target;
+    g.phase = "enter";
+    const old = g.items.slice();
+    old.forEach(c => c.el.classList.add("out"));
+    later(() => {
+      if (!g || g.ended) return;
+      $("shop").style.setProperty("--aw", shop.aw);
+      renderItems(g.q.before, true);
+      setQ("", lookText(shop));
+      sfx.bloop();
+      // すぐ押してしまわないよう、少し待ってから「おぼえた！」を出す
+      later(() => { if (!g || g.ended) return; g.phase = "look"; showMemo(true); }, 700);
+    }, old.length ? 320 : 0);
+  }
+
+  // 「おぼえた！」→ シャッターが下りる → 並べかえ → シャッターが上がる
+  $("btnMemo").onclick = () => {
+    if (!g || g.phase !== "look") return;
+    sfx.tap();
+    g.phase = "shutter";
+    showMemo(false);
+    setQ("", "シャッターが 開くまで まってね");
+    $("shutter").classList.add("down");
+    sfx.shutter();
+    later(() => {
+      if (!g || g.ended) return;
+      renderItems(g.q.after, false);
+      later(() => {
+        if (!g || g.ended) return;
+        $("shutter").classList.remove("down");
+        sfx.shutter();
+        later(() => {
+          if (!g || g.ended) return;
+          setQ("", FIND);
+          g.phase = "input";
+          g.qTime = 0;
+          clockRun(true);
+          clearInterval(clockTimer);
+          clockTimer = setInterval(renderClock, 200);
+        }, 560);
+      }, 650);
+    }, 600);
+  };
+
+  // たなをタッチ: いちばん近い品物を選ぶ
+  $("shelf").addEventListener("pointerdown", e => {
+    if (!g || g.phase !== "input") return;
+    const sh = e.currentTarget, r = sh.getBoundingClientRect();
+    const px = e.clientX - r.left - sh.clientLeft, py = e.clientY - r.top - sh.clientTop;
+    let best = null, bd = Infinity;
+    for (const c of g.items) {
+      const d = Math.hypot(c.x - px, c.y - py);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (!best || bd > best.size * .75) return;
+    e.preventDefault();
+    answer(best);
+  });
+
+  function addMark(c, kind) {
+    const m = document.createElement("div");
+    if (kind === "x") { m.className = "x"; m.textContent = "✕"; }
+    else m.className = kind;
+    c.el.appendChild(m);
+  }
+
+  function answer(c) {
+    if (!g || g.phase !== "input") return;
+    g.phase = "feedback";
+    clockRun(false); clearInterval(clockTimer);
+    const t = qElapsed(); g.total += t; g.qTime = 0; g.times.push(t); renderClock();
+    const tgt = g.items.find(x => x.key === g.target);
+    if (c === tgt) {
+      addMark(c, "ring");
+      sfx.ok();
+      g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo); g.correct++;
+      const p = answerPoints(t, g.combo, g.level);
+      g.score += p;
+      $("liveScore").textContent = g.score.toLocaleString();
+      g.results[g.qi] = true; renderProg();
+      setQ("ok", `⭕ せいかい！ +${p}` + (g.combo >= 2 ? `<small>${g.combo} れんぞく</small>` : ""));
+      later(nextQuestion, 1500);
+    } else {
+      // まちがい → ふえた品物を光らせて見せる
+      addMark(c, "x");
+      sfx.ng();
+      g.combo = 0;
+      g.results[g.qi] = false; renderProg();
+      setQ("ng", "おしい！");
+      later(() => {
+        if (!g || g.ended || !tgt) return;
+        addMark(tgt, "ring ans");
+        sfx.reveal();
+        setQ("ng", `ふえたのは <span class="ic">${SHOP_ART[tgt.key]}</span> でした<small>光っている品物</small>`);
+      }, 600);
+      later(nextQuestion, 3000);
+    }
+  }
+
+  // ============ 一時停止・やめる ============
+  function pause() {
+    if (!g || g.ended || (g.phase !== "input" && g.phase !== "look")) return;
+    g.resume = g.phase; g.phase = "paused"; clockRun(false);
+    $("quitDialog").classList.add("show");
+  }
+  $("btnQuit").onclick = pause;
+  $("btnContinue").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    if (g && g.phase === "paused") { g.phase = g.resume; if (g.phase === "input") clockRun(true); }
+  };
+  $("btnQuitYes").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    clearTimers(); clearShelf();
+    if (g) g.ended = true;
+    g = null;
+    renderIntro(); show("intro");
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // ============ 終了 ============
+  function endGame() {
+    g.ended = true; g.phase = "end";
+    clearTimers();
+    sfx.finish();
+    setQ("ok", "🏪 おつかれさまでした！"); showMemo(false);
+
+    const level = g.level, score = g.score;
+    const stars = starsFor(score, level);
+    const prevBest = data.best;
+    const prev = data.history.length ? data.history[data.history.length - 1] : null;
+    const isBest = score > prevBest;
+    const avg = g.times.length ? g.times.reduce((a, b) => a + b, 0) / g.times.length : 0;
+
+    // レベル自動調整: 8問ぜんぶ正解 → 次のレベル / 半分以下 → 1つ下げる
+    let levelMsg = "";
+    if (g.correct === ROUNDS && level < 5) {
+      data.level = level + 1;
+      data.maxLevel = Math.max(data.maxLevel, data.level);
+      levelMsg = `🎉 レベルアップ！ 次は レベル${data.level}（${LEVELS[data.level].desc}）`;
+    } else if (g.correct <= ROUNDS / 2 && level > 1) {
+      data.level = level - 1;
+      levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
+    }
+    data.history.push({ date: today(), score, correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
+    data.history = data.history.slice(-100);
+    if (isBest) data.best = score;
+    save();
+
+    const r = { score, stars, isBest, prevBest, prev, levelMsg, correct: g.correct, total: g.total, avg, maxCombo: g.maxCombo };
+    later(() => renderResult(r), 1600);
+  }
+
+  // ============ 結果 ============
+  const MESSAGES = {
+    5: ["すばらしい！ 記憶力ばつぐんです", "おみごと！ 見のがしゼロですね", "お店の品物を よくおぼえていますね！"],
+    4: ["とてもよくできました！", "いい調子ですね！", "しっかり おぼえられています！"],
+    3: ["よくできました！", "その調子でいきましょう", "少しずつ おぼえるコツがつかめてきましたね"],
+    2: ["おつかれさまでした！ 毎日つづけるのが大事です", "あしたはもっと伸びますよ"],
+    1: ["チャレンジしたことが えらい！", "少しずつ なれていきましょう"],
+  };
+
+  function renderResult(r) {
+    clearShelf();
+    show("result");
+    $("resTitle").textContent = r.isBest && r.prevBest > 0 ? "記録更新です！" : "おつかれさまでした！";
+    $("resMsg").textContent = "";
+    $("score").textContent = "0";
+    $("compare").innerHTML = "";
+    $("bestBadge").classList.remove("show");
+    $("dOk").textContent = `${r.correct}/${ROUNDS}`;
+    $("dTotal").textContent = fmtTime(r.total);
+    $("dAvg").textContent = r.avg ? `${r.avg.toFixed(1)}秒` : "--";
+    $("dCombo").textContent = `${r.maxCombo}`;
+    $("levelup").className = "levelup"; $("levelup").textContent = r.levelMsg;
+
+    const starsEl = $("stars");
+    starsEl.innerHTML = "";
+    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.className = "star"; s.textContent = "★"; starsEl.appendChild(s); }
+    renderRank();
+
+    const dur = 1300, t0 = performance.now();
+    let lastTick = 0;
+    const up = () => {
+      const now = performance.now();
+      const p = Math.min(1, (now - t0) / dur);
+      $("score").textContent = Math.round(r.score * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (now - lastTick > 70 && p < 1) { sfx.tick(); lastTick = now; }
+      if (p < 1) later(up, 30); else afterCount();
+    };
+    up();
+
+    function afterCount() {
+      for (let i = 0; i < r.stars; i++) later(() => { starsEl.children[i].classList.add("on"); sfx.star(i); }, 150 + i * 260);
+      later(() => {
+        $("resMsg").textContent = pickOne(MESSAGES[r.stars]);
+        if (r.prev) {
+          const diff = r.score - r.prev.score;
+          $("compare").innerHTML = diff > 0 ? `<span class="up">前回より ＋${diff.toLocaleString()}点 ↑</span>`
+            : diff === 0 ? `<span class="down">前回と おなじ点数</span>`
+            : `<span class="down">前回は ${r.prev.score.toLocaleString()}点</span>`;
+        } else $("compare").innerHTML = `<span class="up">はじめての記録です！</span>`;
+        if (r.isBest && r.prevBest > 0) { $("bestBadge").classList.add("show"); sfx.fanfare(); confetti(); }
+        else if (!r.isBest && r.prevBest > 0) $("compare").innerHTML += `<div style="font-size:.8em;color:#857f73">自己ベストまで あと ${(r.prevBest - r.score + 1).toLocaleString()}点</div>`;
+        if (r.levelMsg) $("levelup").classList.add("show");
+      }, 150 + r.stars * 260 + 150);
+    }
+  }
+
+  function renderRank() {
+    const last = data.history[data.history.length - 1];
+    const sorted = data.history.map((h, i) => ({ ...h, i })).sort((a, b) => b.score - a.score);
+    const myRank = sorted.findIndex(h => h.i === data.history.length - 1) + 1;
+    const medal = ["🥇", "🥈", "🥉", "4位", "5位"];
+    let html = "";
+    for (let k = 0; k < 5; k++) {
+      const h = sorted[k];
+      if (!h) { html += `<li><span>${medal[k]}</span><b>--</b></li>`; continue; }
+      const me = h.i === data.history.length - 1;
+      const [, m, d] = h.date.split("-");
+      html += `<li class="${me ? "me" : ""}"><span>${medal[k]} ${me ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`}</span><b>${h.score.toLocaleString()}</b></li>`;
+    }
+    if (myRank > 5 && last) html += `<li class="me"><span>${myRank}位 今回</span><b>${last.score.toLocaleString()}</b></li>`;
+    $("rank").innerHTML = html;
+  }
+
+  // ============ 点数のうつりかわり（折れ線グラフ・SVG） ============
+  const TREND_N = 10;   // さいきん何回ぶんを線でつなぐか
+  function niceStep(x) {
+    if (!(x > 0)) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function renderTrend(animate) {
+    const svg = $("trendSvg"), NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const hist = data.history.slice(-TREND_N), n = hist.length;
+    const total = data.history.length;
+    $("trendSub").textContent = total ? `これまで ${total >= 100 ? "100回以上" : total + "回"} あそびました` : "";
+    if (!n) { $("trendNote").textContent = ""; return; }
+    const W = Math.max(260, svg.clientWidth || 600), H = Math.max(180, svg.clientHeight || 300);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const big = W >= 560, fs = big ? 19 : 14;
+    const mk = (tag, attrs, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      svg.appendChild(e); return e;
+    };
+    const fade = (e, delay) => { if (animate) { e.classList.add("t-fade"); e.style.animationDelay = delay + "ms"; } return e; };
+
+    // たての目もり（きりのいい数で4〜5本）
+    const best = Math.max(data.best || 0, ...hist.map(h => h.score));
+    let lo = Math.min(...hist.map(h => h.score)), hi = best;
+    const step = niceStep(Math.max(hi - lo, hi * .2, 50) / 4);
+    // 上下に少しすき間をあけて、点が枠のふちに乗らないようにする
+    lo = Math.max(0, Math.floor((lo - step * .4) / step) * step); hi = Math.ceil((hi + step * .4) / step) * step;
+    if (hi <= lo) hi = lo + step;
+    const padL = Math.max(44, fs * .62 * hi.toLocaleString().length + 14), padR = big ? 26 : 16;
+    const padT = fs * 1.9, padB = fs * 3.3;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const Y = v => padT + ph * (1 - (v - lo) / (hi - lo));
+    const gut = Math.min(28, pw * .06);
+    const X = i => n === 1 ? padL + pw / 2 : padL + gut + i * (pw - gut * 2) / (n - 1);
+
+    for (let v = lo; v <= hi + 1e-6; v += step) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(v), y2: Y(v), stroke: "#ece7dc", "stroke-width": 1.5 });
+      mk("text", { x: padL - 8, y: Y(v) + fs * .35, "text-anchor": "end", "font-size": fs * .9, "font-weight": 700, fill: "#9a948b" }, v.toLocaleString());
+    }
+    // 自己ベストの線
+    if (best > 0) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(best), y2: Y(best), stroke: "#e9a614", "stroke-width": 2, "stroke-dasharray": "6 6" });
+      mk("text", { x: W - padR, y: Y(best) - 6, "text-anchor": "end", "font-size": fs * .85, "font-weight": 800, fill: "#c98a0c" }, `自己ベスト ${best.toLocaleString()}`);
+    }
+    // 線の下をうすくぬる
+    const pts = hist.map((h, i) => [X(i), Y(h.score)]);
+    if (n > 1) {
+      const area = mk("path", { d: `M${pts[0][0]},${Y(lo)} ` + pts.map(q => `L${q[0]},${q[1]}`).join(" ") + ` L${pts[n - 1][0]},${Y(lo)} Z`, fill: "rgba(72,163,143,.12)" });
+      fade(area, 500);
+      const line = mk("polyline", { points: pts.map(q => q.join(",")).join(" "), fill: "none", stroke: "#48a38f", "stroke-width": big ? 4 : 3, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      if (animate) {
+        let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        line.style.strokeDasharray = len; line.style.strokeDashoffset = len; line.classList.add("t-line");
+      }
+    }
+    // 点と、下の日付・レベル（せまい画面では1つおきに出す。今回はかならず出す）
+    const gap = n > 1 ? (pw - gut * 2) / (n - 1) : pw;
+    const every = gap < fs * 2.9 ? 2 : 1;
+    hist.forEach((h, i) => {
+      const showX = (n - 1 - i) % every === 0;
+      const now = i === n - 1, [x, y] = pts[i];
+      const [, m, d] = h.date.split("-");
+      const label = now ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`;
+      const delay = n > 1 ? 1100 * i / (n - 1) : 0;
+      fade(mk("circle", { cx: x, cy: y, r: now ? (big ? 11 : 8) : (big ? 6 : 5), fill: now ? "#e0822e" : "#fff", stroke: now ? "#fff" : "#48a38f", "stroke-width": now ? 3 : 2.5 }), delay);
+      if (showX) fade(mk("text", { x, y: H - padB + fs * 1.35, "text-anchor": "middle", "font-size": fs * (now ? 1 : .85), "font-weight": now ? 900 : 700, fill: now ? "#d9822f" : "#857f73" }, label), delay);
+      if (showX && Number.isFinite(h.level)) fade(mk("text", { x, y: H - padB + fs * 2.55, "text-anchor": "middle", "font-size": fs * .75, "font-weight": 700, fill: "#aaa296" }, `Lv${h.level}`), delay);
+      if (now) {
+        // 線と重ならない側に点数を書く（前の点が上なら下か左、そうでなければ上）
+        const r0 = big ? 11 : 8, fromAbove = n > 1 && pts[n - 2][1] < y;
+        let tx = Math.min(Math.max(x, padL + 30), W - padR - 30), ty = y - r0 - 6, anchor = "middle";
+        if (fromAbove) {
+          if (y + r0 + fs * 1.2 < H - padB - 2) ty = y + r0 + fs * 1.1;
+          else { tx = x - r0 - 8; ty = y + fs * .4; anchor = "end"; }
+        } else if (ty - fs < 0) ty = y + r0 + fs * 1.1;
+        fade(mk("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": fs * 1.15, "font-weight": 900, fill: "#d9822f", stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" }, h.score.toLocaleString()), delay + 150);
+      }
+    });
+
+    // ひとこと
+    const note = $("trendNote");
+    while (note.firstChild) note.removeChild(note.firstChild);
+    if (n === 1) note.textContent = "あそぶたびに 点がつながって グラフになります";
+    else {
+      const prev = hist.slice(0, -1), avg = Math.round(prev.reduce((a, h) => a + h.score, 0) / prev.length);
+      note.append(`それまでの${prev.length}回の平均は `);
+      const bEl = document.createElement("b"); bEl.textContent = `${avg.toLocaleString()}点`; note.append(bEl);
+      note.append(hist[n - 1].score >= avg ? "。平均より上です！" : "。つぎは平均こえを めざしましょう");
+    }
+  }
+  let trendResizeT = 0;
+  addEventListener("resize", () => {
+    clearTimeout(trendResizeT);
+    trendResizeT = setTimeout(() => { if ($("trend").classList.contains("active")) renderTrend(false); }, 150);
+  });
+
+  function confetti() {
+    const box = document.createElement("div");
+    box.className = "confetti";
+    const colors = ["#e0822e", "#f2c14e", "#2f7d6d", "#48a38f", "#d8433a", "#3b5bd6", "#e86fa5"];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      p.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      p.style.animationDelay = (Math.random() * .5) + "s";
+      if (Math.random() < .3) { p.style.borderRadius = "50%"; p.style.width = p.style.height = "10px"; }
+      box.appendChild(p);
+    }
+    $("app").appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
+  $("btnNext").onclick = () => { clearTimers(); sfx.tap(); show("trend"); renderTrend(true); };
+  $("btnRetry").onclick = () => { audio(); startCountdown(); };
+  $("btnEnd").onclick = () => { clearTimers(); renderIntro(); show("intro"); };
+
+  renderIntro();
+})();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
