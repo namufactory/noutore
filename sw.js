@@ -1,6 +1,6 @@
 // 自動で作ったファイルです（app/build-site.js）。直接書きかえないでください
 "use strict";
-const VERSION = "d2eea332c5a4";
+const VERSION = "f97bd2411aab";
 const CACHE = "noutore-" + VERSION;
 const FILES = [
   "./",
