@@ -268,6 +268,15 @@
   /* ========== 画面サイズごとの調整（最後に置く） ========== */
 
   /* 小さい画面（iPhone SE / 8 など 高さ667pt） */
+  /* 細いスマホ（はば500px以下）: 上の帯（時計・進みぐあい・点数）が はみ出さないように つめる */
+  @media (max-width: 500px) {
+    .hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .hud .quit { width: 42px; height: 42px; font-size: 19px; }
+    .clock { min-width: 58px; font-size: 18px; }
+    .prog { gap: 3px; min-width: 0; }
+    .prog i { width: 10px; height: 10px; }
+    .score-pill { padding: 0 10px 0 8px; font-size: 18px; }
+  }
   @media (max-height: 740px) {
     :root { --msgH: 48px; }
     .topbar { height: 50px; }
