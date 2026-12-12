@@ -1,6 +1,6 @@
 // 自動で作ったファイルです（app/build-site.js）。直接書きかえないでください
 "use strict";
-const VERSION = "f97bd2411aab";
+const VERSION = "717f26d1b3e1";
 const CACHE = "noutore-" + VERSION;
 const FILES = [
   "./",
@@ -15,7 +15,8 @@ const FILES = [
   "omise-tana.html",
   "tenbin.html",
   "rhythm-koujou.html",
-  "tile-hari.html"
+  "tile-hari.html",
+  "hachimitsu.html"
 ];
 
 self.addEventListener("install", e => {

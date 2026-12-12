@@ -239,6 +239,16 @@
   .details > div { background: #fff; border-radius: 14px; border: 2px solid var(--line); padding: 8px 2px; }
   .details .k { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
   .details .v { font-size: 21px; font-weight: 900; }
+  /* とても細い画面（iPhone の「拡大表示」など 幅320px）: 2つずつ ならべて 横に はみ出さないように */
+  @media (max-width: 360px) {
+    .details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .details > div { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; }
+    .details .k { font-size: 12px; }
+    .details .v { font-size: 18px; white-space: nowrap; }
+    .level-pick { gap: 3px; }
+    .level-pick .v { min-width: 38px; }
+    .stat .v { font-size: 23px; }
+  }
   .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
   .levelup.show { display: block; animation: fadeIn .4s ease; }
   .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
