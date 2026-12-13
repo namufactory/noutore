@@ -1,6 +1,6 @@
 // 自動で作ったファイルです（app/build-site.js）。直接書きかえないでください
 "use strict";
-const VERSION = "cef2d634d8d0";
+const VERSION = "d0b65858cd5b";
 const CACHE = "noutore-" + VERSION;
 const FILES = [
   "./",
@@ -14,7 +14,6 @@ const FILES = [
   "futatsu-suiso.html",
   "omise-tana.html",
   "tenbin.html",
-  "rhythm-koujou.html",
   "tile-hari.html",
   "hachimitsu.html",
   "koneko-michi.html",

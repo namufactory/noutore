@@ -17,7 +17,7 @@
 <style>
   :root {
     --bg: #f4f1ea; --card: #fff; --line: #e2ddd2; --text: #3a3a3a; --muted: #77716a;
-    --main1: #2f7d6d; --main2: #48a38f;
+    --main1: #2f7d6d; --main2: #48a38f; --cell: 52px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); }
@@ -30,10 +30,92 @@
              calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   }
   .wrap { max-width: 760px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 14px; padding: 6px 4px 16px; }
-  header img { width: 58px; height: 58px; border-radius: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-  header h1 { font-size: 34px; font-weight: 900; letter-spacing: .04em; }
-  header .date { margin-left: auto; font-size: 18px; font-weight: 800; color: var(--muted); text-align: right; line-height: 1.3; }
+  .view { display: none; }
+  .view.show { display: block; }
+
+  /* 見出し（今日の脳トレ・脳トレ一覧） */
+  .bar { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; padding: 2px 0 14px; }
+  .bar h1 { text-align: center; font-size: 28px; font-weight: 900; white-space: nowrap; }
+  .round {
+    width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--line); background: #fff;
+    font: inherit; font-size: 28px; font-weight: 900; line-height: 1; color: var(--text);
+    display: flex; align-items: center; justify-content: center; padding: 0 0 3px;
+  }
+  .round:active { background: #f1ede3; }
+  .round:disabled { opacity: .25; }
+
+  /* カレンダー */
+  .cal { background: #fff; border-radius: 20px; border: 2px solid var(--line); overflow: hidden; }
+  .cal-head { display: grid; grid-template-columns: 60px 1fr 60px; align-items: center; justify-items: center; padding: 8px 4px 4px; }
+  .cal-head .month { font-size: 27px; font-weight: 900; white-space: nowrap; }
+  .cal-head .round { width: 46px; height: 46px; border: 0; background: none; font-size: 32px; }
+  .cal-note { min-height: 30px; padding: 0 8px 6px; text-align: center; font-size: 17px; font-weight: 800; color: var(--muted); line-height: 1.4; }
+  .cal-note.call { color: #c8372d; }
+  .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .week div { text-align: center; padding: 4px 0 6px; font-size: 17px; font-weight: 800; color: var(--muted); }
+  .day {
+    position: relative; height: var(--cell); border: 0; border-top: 1.5px solid #ebe7de; border-right: 1.5px solid #ebe7de;
+    background: none; font: inherit; color: #4a4a4a; font-size: 25px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .day:nth-child(7n) { border-right: 0; }
+  .sun { color: #d9322e !important; } .sat { color: #2f55d4 !important; }
+  .day.future { opacity: .55; }
+  .day.today { background: #fbf3c4; }
+  .day.stamped .n { position: absolute; top: 2px; left: 4px; font-size: .56em; line-height: 1.1; }
+  .day .stamp {
+    width: calc(var(--cell) * .76); height: calc(var(--cell) * .76); max-width: 84%; transform: rotate(var(--r));
+    margin: calc(var(--cell) * .18) 0 0 calc(var(--cell) * .12);
+  }
+  .day.ready { cursor: pointer; }
+  .day.ready::after {
+    content: ""; position: absolute; inset: 2px; border-radius: 12px; border: 4px dashed #d8453a;
+    animation: ready 1.4s ease-in-out infinite;
+  }
+  @keyframes ready { 50% { transform: scale(.88); opacity: .55; } }
+  .stamp.pon { animation: pon .42s cubic-bezier(.3,.1,.3,1) both; }
+  @keyframes pon {
+    0% { transform: rotate(var(--r)) scale(2.3); opacity: 0; }
+    55% { transform: rotate(var(--r)) scale(.9); opacity: 1; }
+    100% { transform: rotate(var(--r)) scale(1); }
+  }
+
+  /* 大きなボタン2つ */
+  .menus { display: grid; gap: 14px; margin-top: 16px; }
+  .menu {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; min-height: 112px; border: 0; border-radius: 18px; overflow: hidden; padding: 10px;
+    font: inherit; color: #fff; text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.2); transition: transform .1s;
+  }
+  .menu:active { transform: scale(.98); }
+  .menu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .art { position: absolute; inset: 0; background: linear-gradient(#5b7fb8 74%, #4a6ba0 74%); font-style: normal; }
+  .art em {
+    position: absolute; width: 1.65em; height: 1.8em; border-radius: .26em; font-size: 33px; font-style: normal; line-height: 1;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2);
+  }
+  .art em:nth-child(1) { left: 8px; top: 12%; transform: rotate(-9deg); }
+  .art em:nth-child(2) { right: 8px; bottom: 12%; transform: rotate(8deg); }
+  .art em:nth-child(3), .art em:nth-child(4) { display: none; }
+  .menu b, .menu span { position: relative; text-shadow: 0 2px 5px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.5); white-space: nowrap; }
+  .menu b { font-size: 36px; font-weight: 900; letter-spacing: .03em; line-height: 1.2; }
+  .menu span { font-size: 18px; font-weight: 800; }
+
+  /* 今日の脳トレ */
+  .lead { text-align: center; font-size: 19px; font-weight: 800; line-height: 1.5; margin-bottom: 14px; }
+  .today-wrap { max-width: 680px; margin: 0 auto; }
+  .three { display: grid; gap: 14px; }
+  .three .game.next { border: 4px solid var(--main2); }
+  .three .game.did { background: #f3f0e8; }
+  .three .game .mark { width: 58px; text-align: center; font-size: 17px; font-weight: 900; color: var(--muted); }
+  .three .game .mark svg { width: 56px; height: 56px; transform: rotate(-10deg); display: block; }
+  .big {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 76px; margin-top: 20px;
+    border: 0; border-radius: 20px; font: inherit; font-size: 27px; font-weight: 900; color: #fff; text-decoration: none;
+    background: linear-gradient(135deg, var(--main1), var(--main2)); box-shadow: 0 4px 0 #235f53;
+  }
+  .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #235f53; }
+  .big.red { background: #cf3f34; box-shadow: 0 4px 0 #96281f; }
 
   .games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .game {
@@ -78,9 +160,6 @@
 
   /* 小さいiPhone: 名前が2行にならないように少し小さく */
   @media (max-width: 420px) {
-    header h1 { font-size: 30px; }
-    header img { width: 50px; height: 50px; }
-    header .date { font-size: 16px; }
     .game { gap: 12px; padding: 14px 14px; min-height: 108px; }
     .game .ic { width: 60px; height: 60px; font-size: 34px; }
     .game .name { font-size: 25px; white-space: nowrap; }
@@ -92,8 +171,15 @@
   /* iPhone の「画面表示の拡大」がオンのとき（12 mini・SE などで 幅320px）: 横に はみ出さないように */
   @media (max-width: 360px) {
     body { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
-    header { gap: 10px; }
-    header h1 { font-size: 27px; }
+    :root { --cell: 46px; }
+    .menu b { font-size: 32px; }
+    .menu span { font-size: 16px; }
+    .cal-note { font-size: 15px; }
+    .lead { font-size: 17px; }
+    .art em { font-size: 26px; }
+    .big { font-size: 22px; }
+    .three .game .mark { width: 44px; font-size: 15px; }
+    .three .game .mark svg { width: 44px; height: 44px; }
     .game { gap: 10px; padding: 12px; min-height: 100px; }
     .game .ic { width: 52px; height: 52px; font-size: 30px; }
     .game .name { font-size: 22px; }
@@ -102,10 +188,29 @@
   }
   /* iPad（縦） */
   @media (min-width: 700px) and (min-height: 741px) {
-    header { padding: 18px 4px 26px; }
-    header img { width: 72px; height: 72px; border-radius: 18px; }
-    header h1 { font-size: 44px; }
-    header .date { font-size: 22px; }
+    :root { --cell: 82px; }
+    .bar { grid-template-columns: 72px 1fr 72px; padding: 8px 0 22px; }
+    .bar h1 { font-size: 40px; }
+    .round { width: 66px; height: 66px; font-size: 36px; }
+    .cal-head { padding-top: 12px; }
+    .cal-head .month { font-size: 38px; }
+    .cal-head .round { width: 60px; height: 60px; font-size: 42px; }
+    .cal-note { font-size: 22px; padding-bottom: 10px; }
+    .week div { font-size: 22px; }
+    .day { font-size: 35px; }
+    .menus { gap: 20px; margin-top: 20px; }
+    .menu { min-height: 150px; border-radius: 24px; }
+    .menu b { font-size: 50px; }
+    .menu span { font-size: 23px; }
+    .art em { font-size: 50px; }
+    .art em:nth-child(1) { left: 18px; } .art em:nth-child(2) { right: 18px; }
+    .art em:nth-child(3) { display: flex; left: 122px; bottom: 10%; transform: rotate(7deg); }
+    .art em:nth-child(4) { display: flex; right: 122px; top: 10%; transform: rotate(-6deg); }
+    .lead { font-size: 25px; margin-bottom: 20px; }
+    .three { gap: 20px; }
+    .three .game .mark { width: 88px; font-size: 22px; }
+    .three .game .mark svg { width: 84px; height: 84px; }
+    .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
     .games { gap: 20px; }
     .game { min-height: 160px; padding: 22px 26px; gap: 24px; border-radius: 26px; }
     .game .ic { width: 104px; height: 104px; font-size: 58px; }
@@ -116,33 +221,78 @@
     .tip { font-size: 21px; }
     .tip h2 { font-size: 24px; }
   }
-  /* iPad（横）: 3つずつ横に並べる（6種目 → 2段） */
+  /* iPad（横）: 一覧は3つずつ横に。ホームは左にカレンダー、右にボタン */
   @media (min-width: 900px) and (orientation: landscape) {
     .wrap { max-width: 1120px; }
+    :root { --cell: clamp(62px, calc((100vh - 215px) / 6), 100px); }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+    .cal-head .month { font-size: 34px; }
+    .cal-note { font-size: 20px; }
+    .week div { font-size: 20px; }
+    .day { font-size: 32px; }
+    .menus { margin-top: 0; gap: 22px; }
+    .menu { min-height: 180px; border-radius: 24px; }
+    .menu b { font-size: 44px; }
+    .menu span { font-size: 22px; }
+    .art em { display: flex; font-size: 46px; }
+    .art em:nth-child(1) { left: 22px; top: 8%; } .art em:nth-child(2) { right: 22px; bottom: 8%; }
+    .art em:nth-child(3) { display: flex; left: 34px; top: auto; bottom: 7%; transform: rotate(7deg); }
+    .art em:nth-child(4) { display: flex; right: 34px; top: 7%; bottom: auto; transform: rotate(-6deg); }
+    .bar h1 { font-size: 34px; }
+    .bar { padding: 0 0 12px; }
+    .lead { font-size: 22px; margin-bottom: 14px; }
+    .three .game { min-height: 124px; padding: 12px 22px; }
+    .three .game .ic { width: 84px; height: 84px; font-size: 48px; }
+    .three .game .name { font-size: 32px; }
+    .three { gap: 14px; }
+    .three .game .mark { width: 80px; font-size: 20px; }
+    .big { min-height: 80px; font-size: 30px; margin-top: 18px; }
     .games { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .game {
+    .games .game {
       grid-template-columns: 1fr; justify-items: center; text-align: center;
       min-height: 0; padding: 16px 12px 14px; gap: 8px;
     }
-    .game .ic { width: 72px; height: 72px; font-size: 40px; }
-    .game .name { font-size: 26px; white-space: nowrap; }
-    .game .chip { font-size: 18px; }
-    .game .info { font-size: 18px; }
-    .game .go { width: 100%; height: 54px; border-radius: 16px; font-size: 0; }
-    .game .go::after { content: "あそぶ ›"; font-size: 24px; }
+    .games .game .ic { width: 72px; height: 72px; font-size: 40px; }
+    .games .game .name { font-size: 26px; white-space: nowrap; }
+    .games .game .chip { font-size: 18px; }
+    .games .game .info { font-size: 18px; }
+    .games .game .go { width: 100%; height: 54px; border-radius: 16px; font-size: 0; }
+    .games .game .go::after { content: "あそぶ ›"; font-size: 24px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <img src="icons/icon-180.png" alt="">
-    <h1>脳トレ</h1>
-    <div class="date" id="date"></div>
-  </header>
-
-  <nav class="games" id="games"></nav>
-
+  <!-- ホーム -->
+  <main class="view" id="home">
+    <div class="home-grid">
+      <section class="cal" aria-label="カレンダー">
+        <div class="cal-head">
+          <button class="round" id="prevM" aria-label="前の月">‹</button>
+          <div class="month" id="month"></div>
+          <button class="round" id="nextM" aria-label="次の月">›</button>
+        </div>
+        <div class="cal-note" id="calNote" role="status"></div>
+        <div class="week"><div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div></div>
+        <div class="days" id="days"></div>
+      </section>
+      <nav class="menus">
+        <a class="menu" href="#today">
+          <svg viewBox="0 0 700 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="700" height="200" fill="#e98a4e"/><rect y="62" width="700" height="138" fill="#f0a65c"/>
+            <circle cx="350" cy="128" r="104" fill="#f6be6e"/><circle cx="350" cy="128" r="72" fill="#fbd98c"/>
+            <path d="M0 128 Q120 62 250 130 T500 122 T700 104 V200 H0Z" fill="#4f9a86"/>
+            <path d="M0 164 Q150 112 330 162 T700 146 V200 H0Z" fill="#2f7d6d"/>
+            <g fill="#fff" opacity=".85"><ellipse cx="112" cy="46" rx="46" ry="13"/><ellipse cx="138" cy="34" rx="28" ry="13"/><ellipse cx="588" cy="58" rx="50" ry="13"/><ellipse cx="566" cy="46" rx="28" ry="13"/></g>
+          </svg>
+          <b>今日の脳トレ</b><span id="todaySub"></span>
+        </a>
+        <a class="menu" href="#list">
+          <i class="art" id="listArt" aria-hidden="true"></i>
+          <b>脳トレ一覧</b><span id="listSub"></span>
+        </a>
+      </nav>
+    </div>
   <section class="tip" id="tip">
     <h2>📲 ホーム画面に追加してください</h2>
     下の
@@ -152,6 +302,23 @@
   </section>
 
   <p class="foot">記録はこの端末の中だけに保存されます</p>
+  </main>
+
+  <!-- 今日の脳トレ -->
+  <main class="view" id="today">
+    <div class="today-wrap">
+      <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>今日の脳トレ</h1></div>
+      <p class="lead" id="lead"></p>
+      <div class="three" id="three"></div>
+      <a class="big" id="go"></a>
+    </div>
+  </main>
+
+  <!-- 脳トレ一覧 -->
+  <main class="view" id="list">
+    <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>脳トレ一覧</h1></div>
+    <nav class="games" id="games"></nav>
+  </main>
 </div>
 
 <script>
@@ -163,18 +330,16 @@
     { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cat: "観察力", icon: "🐠", color: "#1f7fb0", tint: "#d9f0fa" },
     { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cat: "記憶力", icon: "🏪", color: "#b0521f", tint: "#fbe6d4" },
     { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cat: "論理力", icon: "⚖️", color: "#a8692e", tint: "#f7e7cf" },
-    { file: "rhythm-koujou.html", key: "bt.rhythm-koujou.v1", name: "おべんとう工場", cat: "リズム感", icon: "🍱", color: "#2f6fb0", tint: "#dcebf8" },
     { file: "tile-hari.html", key: "bt.tile-hari.v1", name: "タイルはり", cat: "空間認識", icon: "🧱", color: "#c0613a", tint: "#fbe4d6" },
     { file: "hachimitsu.html", key: "bt.hachimitsu.v1", name: "はちみつ集め", cat: "計算力", icon: "🍯", color: "#a8640a", tint: "#fdeec4" },
     { file: "koneko-michi.html", key: "bt.koneko-michi.v1", name: "子ねこの帰り道", cat: "記憶力", icon: "🐈", color: "#4553a8", tint: "#e0e5fb" },
     { file: "okurimono.html", key: "bt.okurimono.v1", name: "千代紙の小箱", cat: "空間認識", icon: "🎴", color: "#1f4068", tint: "#e3e9ef" },
   ];
+  const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
-  const now = new Date();
-  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const dows = "日月火水木金土";
-  document.getElementById("date").innerHTML =
-    `${now.getMonth() + 1}月${now.getDate()}日<br>${dows[now.getDay()]}曜日`;
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const byFile = f => GAMES.find(g => g.file === f);
 
   function readSave(key) {
     try {
@@ -183,31 +348,222 @@
       return d;
     } catch { return null; }
   }
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const playsOn = (g, date) => { const d = readSave(g.key); return d ? d.history.filter(h => h && h.date === date).length : 0; };
 
-  const list = document.getElementById("games");
-  for (const g of GAMES) {
+  // ---- メニューの記録（今日の3種・スタンプ） ----
+  const MENU_KEY = "bt.menu.v1";
+  const isDate = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  function loadMenu() {
+    const m = { version: 1, picks: {}, stamps: {} };
+    try {
+      const d = JSON.parse(localStorage.getItem(MENU_KEY));
+      for (const [k, v] of Object.entries(d.picks || {})) if (isDate(k) && Array.isArray(v)) m.picks[k] = v;
+      for (const k of Object.keys(d.stamps || {})) if (isDate(k)) m.stamps[k] = 1;
+    } catch {}
+    return m;
+  }
+  function saveMenu() { try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch {} }
+  let menu = loadMenu();
+
+  // 今日の3種: ランダム。ただし 力の種類は3つとも別、きのうと同じものは出さない、最近出ていないものを先に
+  function pickThree(today) {
+    const days = Object.keys(menu.picks).filter(k => k < today).sort().slice(-4);
+    const y = new Date(today + "T12:00:00"); y.setDate(y.getDate() - 1);
+    const yest = menu.picks[ymd(y)] || [];
+    const recent = f => days.filter(k => menu.picks[k].includes(f)).length;
+    let best = [], low = Infinity;
+    for (let a = 0; a < GAMES.length; a++) for (let b = a + 1; b < GAMES.length; b++) for (let c = b + 1; c < GAMES.length; c++) {
+      const t = [GAMES[a], GAMES[b], GAMES[c]];
+      if (new Set(t.map(g => g.cat)).size < 3) continue;
+      const cost = t.reduce((s, g) => s + recent(g.file) + (yest.includes(g.file) ? 100 : 0), 0);
+      if (cost < low) { low = cost; best = []; }
+      if (cost === low) best.push(t);
+    }
+    const t = best[Math.floor(Math.random() * best.length)].map(g => g.file);
+    for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
+    return t;
+  }
+  function todaysThree(today) {
+    const p = menu.picks[today];
+    if (p && p.length === 3 && p.every(byFile)) return p.map(byFile);
+    menu.picks[today] = pickThree(today);
+    for (const k of Object.keys(menu.picks).sort().slice(0, -14)) delete menu.picks[k];
+    saveMenu();
+    return menu.picks[today].map(byFile);
+  }
+  // 3種を終えた日で、まだ押していなければ押せる（押しわすれた前の日も）
+  const canStamp = date => {
+    const p = menu.picks[date];
+    return !menu.stamps[date] && !!p && p.length === 3 && p.every(f => byFile(f) && playsOn(byFile(f), date) > 0);
+  };
+
+  const STAMP = '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#d23a30"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="37" stroke-width="2"/></g>'
+    + '<text x="50" y="69" text-anchor="middle" font-size="52" font-weight="900" fill="#d23a30" font-family="Hiragino Mincho ProN, Yu Mincho, serif">済</text></svg>';
+
+  // ---- スタンプの音（ポン） ----
+  let ac = null;
+  function pon() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      const t = ac.currentTime + .16;
+      const tone = (f0, f1, at, len, vol, type) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len);
+        g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
+        o.connect(g).connect(ac.destination); o.start(at); o.stop(at + len);
+      };
+      tone(230, 70, t, .16, .5, "sine");
+      tone(784, 784, t + .25, .35, .12, "triangle");
+      tone(1047, 1047, t + .37, .6, .12, "triangle");
+    } catch {}
+  }
+
+  // ---- ホーム ----
+  let today = ymd(new Date());
+  let shown = today.slice(0, 7);          // 表示している月
+  function firstMonth() {                 // いちばん古い記録の月まで もどれる
+    let m = today;
+    for (const k of Object.keys(menu.stamps)) if (k < m) m = k;
+    for (const g of GAMES) { const d = readSave(g.key); for (const h of d ? d.history : []) if (h && isDate(h.date) && h.date < m) m = h.date; }
+    return m.slice(0, 7);
+  }
+  function renderCal(justStamped) {
+    const [y, m] = shown.split("-").map(Number);
+    $("month").textContent = `${y}年 ${m}月`;
+    $("prevM").disabled = shown <= firstMonth();
+    $("nextM").disabled = shown >= today.slice(0, 7);
+    const lead = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+    const cells = Math.ceil((lead + last) / 7) * 7;
+    const box = $("days"); box.textContent = "";
+    for (let i = 0; i < cells; i++) {
+      const n = i - lead + 1, inM = n >= 1 && n <= last;
+      const date = inM ? `${shown}-${pad(n)}` : "";
+      const ready = inM && date <= today && canStamp(date);
+      const c = el(ready ? "button" : "div", "day");
+      if (inM) {
+        c.append(el("span", "n" + (i % 7 === 0 ? " sun" : i % 7 === 6 ? " sat" : ""), n));
+        if (date === today) c.classList.add("today");
+        if (date > today) c.classList.add("future");
+        if (menu.stamps[date]) {
+          c.classList.add("stamped");
+          c.insertAdjacentHTML("beforeend", STAMP);
+          c.style.setProperty("--r", ((n * 7) % 25 - 12) + "deg");
+          if (date === justStamped) c.lastChild.classList.add("pon");
+          c.setAttribute("aria-label", `${n}日 スタンプあり`);
+        }
+        if (ready) {
+          c.classList.add("ready");
+          c.setAttribute("aria-label", `${n}日に スタンプを押す`);
+          c.onclick = () => { if (!canStamp(date)) return; menu.stamps[date] = 1; saveMenu(); pon(); renderCal(date); renderSubs(); };
+        }
+      }
+      box.append(c);
+    }
+    const count = Object.keys(menu.stamps).filter(k => k.startsWith(shown)).length;
+    const call = !justStamped && canStamp(today) && shown === today.slice(0, 7);
+    $("calNote").classList.toggle("call", call);
+    $("calNote").textContent = call ? "今日の日付を押して スタンプ！"
+      : justStamped ? `おつかれさまでした！ 今月 ${count}こ`
+      : count ? `スタンプ ${count}こ` : "";
+  }
+  function renderSubs() {
+    const n = todaysThree(today).filter(g => playsOn(g, today)).length;
+    $("todaySub").textContent = menu.stamps[today] ? "今日は おわりました ✓"
+      : n === 3 ? "3つとも できました！" : n ? `3つ中 ${n}つ できました` : "3つの脳トレを やってみましょう";
+    $("listSub").textContent = "好きなものを えらぶ";
+  }
+  function shiftMonth(d) {
+    const [y, m] = shown.split("-").map(Number), t = new Date(y, m - 1 + d, 1);
+    shown = `${t.getFullYear()}-${pad(t.getMonth() + 1)}`;
+    renderCal();
+  }
+  $("prevM").onclick = () => shiftMonth(-1);
+  $("nextM").onclick = () => shiftMonth(1);
+
+  // 一覧ボタンの絵: 種目の絵札
+  for (const f of ["tsumiki-soko.html", "futatsu-suiso.html", "renzoku-keisan.html", "hachimitsu.html"]) {
+    const g = byFile(f); if (!g) continue;
+    const c = el("em", null, g.icon); c.style.background = g.tint; $("listArt").append(c);
+  }
+
+  // ---- 種目のカード ----
+  function card(g, href) {
     const a = el("a", "game");
-    a.href = g.file;
+    a.href = href;
     const ic = el("div", "ic", g.icon); ic.style.background = g.tint;
     const mid = el("div");
     mid.append(el("div", "name", g.name));
     const chip = el("span", "chip", g.cat); chip.style.background = g.color; mid.append(chip);
-    const info = el("div", "info");
-    const d = readSave(g.key);
-    const n = d ? d.history.filter(h => h && h.date === today).length : 0;
-    const best = d && Number.isFinite(d.best) ? d.best : 0;
-    if (n) { const s = el("span", "done", `今日 ${n}回 あそびました ✓`); info.append(s); }
-    else info.append(document.createTextNode("今日はまだです"));
-    if (best > 0) {
-      info.append(el("br"), document.createTextNode("自己ベスト "));
-      info.append(el("b", null, best.toLocaleString("ja-JP")));
-    }
-    mid.append(info);
-    a.append(ic, mid, el("div", "go", "›"));
+    a.append(ic, mid);
     a.setAttribute("aria-label", `${g.name}（${g.cat}）`);
-    list.append(a);
+    return { a, mid };
   }
+
+  // ---- 今日の脳トレ ----
+  function renderToday() {
+    const three = todaysThree(today), did = three.map(g => playsOn(g, today) > 0);
+    const n = did.filter(Boolean).length, next = did.indexOf(false);
+    $("three").textContent = "";
+    three.forEach((g, i) => {
+      const { a } = card(g, g.file + "?d=1");
+      const mark = el("div", "mark");
+      if (did[i]) { a.classList.add("did"); mark.innerHTML = STAMP; a.setAttribute("aria-label", a.getAttribute("aria-label") + " できました"); }
+      else if (i === next) { a.classList.add("next"); a.append(el("div", "go", "›")); }
+      else mark.textContent = `${i + 1}つ目`;
+      if (i !== next) a.append(mark);
+      $("three").append(a);
+    });
+    const go = $("go"); go.classList.remove("red");
+    if (n < 3) {
+      $("lead").textContent = n ? `3つ中 ${n}つ できました` : "3つ終わると スタンプが押せます";
+      go.textContent = n ? `つづける（${n + 1}つ目）` : "はじめる";
+      go.href = three[next].file + "?d=1";
+    } else if (!menu.stamps[today]) {
+      $("lead").textContent = "3つとも できました！";
+      go.textContent = "スタンプを押しにいく ›"; go.classList.add("red"); go.href = "#";
+    } else {
+      $("lead").textContent = "今日は おわりました。また明日！";
+      go.textContent = "ほかの脳トレも やる"; go.href = "#list";
+    }
+  }
+
+  // ---- 脳トレ一覧 ----
+  function renderList() {
+    const list = $("games"); list.textContent = "";
+    for (const g of GAMES) {
+      const { a, mid } = card(g, g.file);
+      const info = el("div", "info");
+      const d = readSave(g.key), n = playsOn(g, today);
+      const best = d && Number.isFinite(d.best) ? d.best : 0;
+      if (n) info.append(el("span", "done", `今日 ${n}回 あそびました ✓`));
+      else info.append(document.createTextNode("今日はまだです"));
+      if (best > 0) {
+        info.append(el("br"), document.createTextNode("自己ベスト "));
+        info.append(el("b", null, best.toLocaleString("ja-JP")));
+      }
+      mid.append(info);
+      a.append(el("div", "go", "›"));
+      list.append(a);
+    }
+  }
+
+  // ---- 画面の切りかえ（# のうしろで決まる） ----
+  function route() {
+    const now = ymd(new Date());
+    if (now !== today) { today = now; shown = today.slice(0, 7); }
+    menu = loadMenu();
+    const v = location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : "home";
+    for (const id of ["home", "today", "list"]) $(id).classList.toggle("show", id === v);
+    if (v === "home") { if (canStamp(today)) shown = today.slice(0, 7); renderSubs(); renderCal(); }
+    else if (v === "today") renderToday();
+    else renderList();
+  }
+  addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+  // 開いたまま日付が変わったときは、次に見たときに新しい日にする
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && ymd(new Date()) !== today) route(); });
+  for (const b of document.querySelectorAll("[data-home]")) b.onclick = () => { location.hash = ""; };
+  route();
 
   // ホーム画面から起動していないとき（Safariのタブで開いたとき）だけ、追加の案内を出す
   const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;

@@ -248,6 +248,7 @@
     .level-pick { gap: 3px; }
     .level-pick .v { min-width: 38px; }
     .stat .v { font-size: 23px; }
+    #qbar .qtitle { font-size: 19px; white-space: nowrap; }
   }
   .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
   .levelup.show { display: block; animation: fadeIn .4s ease; }
@@ -895,7 +896,7 @@
   $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
   $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
   $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
-  $("btnBackIntro").onclick = () => { location.href = "./"; };
+  $("btnBackIntro").onclick = () => { location.href = /[?&]d=1\b/.test(location.search) ? "./#today" : "./#list"; };
   $("btnStart").onclick = () => { audio(); startCountdown(); };
 
   // ============ タイマー管理 ============
@@ -949,6 +950,14 @@
   function draw() { if (cur && view) render(cctx, cw, ch, cur, view, theta); }
   window.addEventListener("resize", () => { if (g && !g.ended) { sizeCanvas(); draw(); } else if ($("intro").classList.contains("active")) drawHero(); });
 
+  // キャンバスの 見た目の大きさが 変わったら（選択肢が出た・画面の向き など）、かならず 測りなおす。
+  // 測りなおさないと 絵が つぶれて、箱が 立方体に 見えなくなる
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (!g || g.ended || !cur) return;
+    const r = cv.getBoundingClientRect();
+    if (r.width && (Math.abs(r.width - cw) > .5 || Math.abs(r.height - ch) > .5)) { sizeCanvas(); draw(); }
+  }).observe(cv);
+
   function cleanupField() { $("field").querySelectorAll(".fly, .pts").forEach(e => e.remove()); anims.clear(); }
 
   function startGame() {
@@ -964,6 +973,7 @@
     $("stageTag").textContent = "ステージ1"; $("stageTag").classList.remove("pulse");
     $("btnPeek").className = "peek";
     renderProg();
+    renderChoices([0, 0, 0, 0], false);   // 先に 選択肢の 場所を とってから 大きさを 測る
     show("game");
     sizeCanvas();
     nextQuestion();
@@ -1425,6 +1435,15 @@
 
   renderIntro();
 })();
+</script>
+
+<script>
+  if (/[?&]d=1\b/.test(location.search)) {
+    const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");
+    end.textContent = "次へ ›"; end.className = "big-btn"; retry.className = "sub-btn";
+    end.parentNode.append(end);
+    end.onclick = () => { location.href = "./#today"; };
+  }
 </script>
 
 <script>

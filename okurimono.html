@@ -808,7 +808,7 @@
   $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
   $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
   $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
-  $("btnBackIntro").onclick = () => { location.href = "./"; };
+  $("btnBackIntro").onclick = () => { location.href = /[?&]d=1\b/.test(location.search) ? "./#today" : "./#list"; };
   $("btnStart").onclick = () => { audio(); startCountdown(); };
 
   // ============ タイマー管理 ============
@@ -1413,6 +1413,15 @@
 
   renderIntro();
 })();
+</script>
+
+<script>
+  if (/[?&]d=1\b/.test(location.search)) {
+    const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");
+    end.textContent = "次へ ›"; end.className = "big-btn"; retry.className = "sub-btn";
+    end.parentNode.append(end);
+    end.onclick = () => { location.href = "./#today"; };
+  }
 </script>
 
 <script>
