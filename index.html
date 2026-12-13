@@ -73,12 +73,26 @@
     animation: ready 1.4s ease-in-out infinite;
   }
   @keyframes ready { 50% { transform: scale(.88); opacity: .55; } }
-  .stamp.pon { animation: pon .42s cubic-bezier(.3,.1,.3,1) both; }
-  @keyframes pon {
-    0% { transform: rotate(var(--r)) scale(2.3); opacity: 0; }
-    55% { transform: rotate(var(--r)) scale(.9); opacity: 1; }
-    100% { transform: rotate(var(--r)) scale(1); }
-  }
+
+  /* スタンプを押す画面 */
+  #stamp { position: relative; --cell: clamp(40px, calc((100vh - 474px) / var(--rows, 5)), 62px); }
+  #stLead { white-space: nowrap; }
+  .st-grid { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
+  .st-month { text-align: center; font-size: 24px; font-weight: 900; padding: 10px 0 4px; }
+  #stamp .cal { border-color: #e6cf94; }
+  .st-side { display: grid; gap: 14px; align-content: start; }
+  .st-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .st-num { background: #fff; border: 2px solid var(--line); border-radius: 18px; text-align: center; padding: 8px 4px 10px; font-size: 16px; font-weight: 800; color: var(--muted); }
+  .st-num b { display: inline-block; font-size: 38px; font-weight: 900; line-height: 1.1; color: #c8372d; margin-right: 3px; }
+  .st-num div { color: var(--text); font-size: 17px; }
+  #stHome { margin-top: 0; transition: opacity .4s; }
+  #stHome.wait { opacity: 0; pointer-events: none; }
+  .hanko { position: absolute; z-index: 5; border: 0; background: none; padding: 0; transform-origin: 50% 100%; cursor: pointer; display: none; }
+  .hanko svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 5px rgba(0,0,0,.28)); }
+  .hanko.idle { animation: hover 1.5s ease-in-out infinite; }
+  @keyframes hover { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-12%) rotate(5deg); } }
+  .fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+  .fx i { position: absolute; left: 0; top: 0; display: block; will-change: transform, opacity; }
 
   /* 大きなボタン2つ */
   .menus { display: grid; gap: 14px; margin-top: 16px; }
@@ -177,6 +191,7 @@
     .cal-note { font-size: 15px; }
     .lead { font-size: 17px; }
     .art em { font-size: 26px; }
+    .st-num b { font-size: 32px; }
     .big { font-size: 22px; }
     .three .game .mark { width: 44px; font-size: 15px; }
     .three .game .mark svg { width: 44px; height: 44px; }
@@ -210,6 +225,9 @@
     .three { gap: 20px; }
     .three .game .mark { width: 88px; font-size: 22px; }
     .three .game .mark svg { width: 84px; height: 84px; }
+    #stamp { --cell: clamp(60px, calc((100vh - 565px) / var(--rows, 5)), 104px); }
+    .st-month { font-size: 34px; }
+    .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 22px; } .st-num b { font-size: 54px; }
     .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
     .games { gap: 20px; }
     .game { min-height: 160px; padding: 22px 26px; gap: 24px; border-radius: 26px; }
@@ -246,6 +264,12 @@
     .three .game .name { font-size: 32px; }
     .three { gap: 14px; }
     .three .game .mark { width: 80px; font-size: 20px; }
+    #stamp { --cell: clamp(58px, calc((100vh - 248px) / var(--rows, 5)), 104px); }
+    .st-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 22px; max-width: none; }
+    .st-month { font-size: 28px; padding: 6px 0 0; }
+    .st-side { align-content: center; gap: 22px; }
+    .st-nums { grid-template-columns: 1fr; gap: 18px; }
+    .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 21px; } .st-num b { font-size: 52px; }
     .big { min-height: 80px; font-size: 30px; margin-top: 18px; }
     .games { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .games .game {
@@ -313,6 +337,33 @@
       <a class="big" id="go"></a>
     </div>
   </main>
+
+  <!-- スタンプを押す -->
+  <main class="view" id="stamp">
+    <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>スタンプ</h1></div>
+    <p class="lead" id="stLead" role="status"></p>
+    <div class="st-grid">
+      <section class="cal" id="stCal">
+        <div class="st-month" id="stMonth"></div>
+        <div class="week"><div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div></div>
+        <div class="days" id="stDays"></div>
+      </section>
+      <div class="st-side">
+        <div class="st-nums">
+          <div class="st-num"><div>今月のスタンプ</div><b id="stCount"></b>こ</div>
+          <div class="st-num"><div>つづけて</div><b id="stRun"></b>日</div>
+        </div>
+        <a class="big" id="stHome" href="#">ホームへ</a>
+      </div>
+    </div>
+    <button class="hanko" id="hanko" aria-label="スタンプを押す"><svg viewBox="0 0 100 130" aria-hidden="true">
+      <defs><linearGradient id="hkW" x1="0" x2="1"><stop offset="0" stop-color="#c98a4c"/><stop offset=".35" stop-color="#eebb80"/><stop offset="1" stop-color="#9a5f2c"/></linearGradient></defs>
+      <path d="M50 4 C70 4 78 18 74 34 C70 50 64 56 66 74 L34 74 C36 56 30 50 26 34 C22 18 30 4 50 4Z" fill="url(#hkW)" stroke="#7a481f" stroke-width="2.5"/>
+      <path d="M12 84 Q12 74 24 74 L76 74 Q88 74 88 84 L92 112 L8 112Z" fill="url(#hkW)" stroke="#7a481f" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="7" y="111" width="86" height="15" rx="4" fill="#d23a30" stroke="#8f221b" stroke-width="2.5"/>
+      <path d="M38 14 Q32 22 36 34" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/></svg></button>
+  </main>
+  <div class="fx" id="fx" aria-hidden="true"></div>
 
   <!-- 脳トレ一覧 -->
   <main class="view" id="list">
@@ -400,22 +451,31 @@
   const STAMP = '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#d23a30"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="37" stroke-width="2"/></g>'
     + '<text x="50" y="69" text-anchor="middle" font-size="52" font-weight="900" fill="#d23a30" font-family="Hiragino Mincho ProN, Yu Mincho, serif">済</text></svg>';
 
-  // ---- スタンプの音（ポン） ----
+  // ---- スタンプの音 ----
   let ac = null;
-  function pon() {
+  function tone(f0, f1, at, len, vol, type) {
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len);
+    v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.001, at + len);
+    o.connect(v).connect(ac.destination); o.start(at); o.stop(at + len);
+  }
+  // wait 秒後に「ドン！」、はなれるときに「ぺたっ」、そのあと きらきらした音が 上がっていく
+  function stampSound(wait, special) {
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       ac.resume();
-      const t = ac.currentTime + .16;
-      const tone = (f0, f1, at, len, vol, type) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len);
-        g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
-        o.connect(g).connect(ac.destination); o.start(at); o.stop(at + len);
-      };
-      tone(230, 70, t, .16, .5, "sine");
-      tone(784, 784, t + .25, .35, .12, "triangle");
-      tone(1047, 1047, t + .37, .6, .12, "triangle");
+      const t = ac.currentTime + wait;
+      tone(190, 48, t, .24, .75, "sine");
+      tone(420, 120, t, .07, .25, "triangle");
+      const n = Math.floor(ac.sampleRate * .06), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), v = ac.createGain();
+      src.buffer = buf; lp.type = "lowpass"; lp.frequency.value = 1400; v.gain.value = .5;
+      src.connect(lp).connect(v).connect(ac.destination); src.start(t);
+      tone(300, 620, t + .3, .06, .12, "sine");
+      const notes = special ? [523, 659, 784, 1047, 1319, 1568, 2093] : [523, 659, 784, 1047, 1319];
+      notes.forEach((f, i) => { const at = t + .42 + i * .085, len = i === notes.length - 1 ? 1.3 : .5;
+        tone(f, f, at, len, .13, "triangle"); tone(f * 2, f * 2, at, len * .7, .04, "sine"); });
     } catch {}
   }
 
@@ -428,49 +488,55 @@
     for (const g of GAMES) { const d = readSave(g.key); for (const h of d ? d.history : []) if (h && isDate(h.date) && h.date < m) m = h.date; }
     return m.slice(0, 7);
   }
-  function renderCal(justStamped) {
-    const [y, m] = shown.split("-").map(Number);
-    $("month").textContent = `${y}年 ${m}月`;
-    $("prevM").disabled = shown <= firstMonth();
-    $("nextM").disabled = shown >= today.slice(0, 7);
+  // カレンダーのます を作る。押せる日は onReady(日付, ます) を呼ぶ
+  function fillDays(box, month, onReady) {
+    const [y, m] = month.split("-").map(Number);
     const lead = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
     const cells = Math.ceil((lead + last) / 7) * 7;
-    const box = $("days"); box.textContent = "";
+    box.textContent = "";
     for (let i = 0; i < cells; i++) {
       const n = i - lead + 1, inM = n >= 1 && n <= last;
-      const date = inM ? `${shown}-${pad(n)}` : "";
+      const date = inM ? `${month}-${pad(n)}` : "";
       const ready = inM && date <= today && canStamp(date);
       const c = el(ready ? "button" : "div", "day");
       if (inM) {
+        c.dataset.date = date;
         c.append(el("span", "n" + (i % 7 === 0 ? " sun" : i % 7 === 6 ? " sat" : ""), n));
         if (date === today) c.classList.add("today");
         if (date > today) c.classList.add("future");
-        if (menu.stamps[date]) {
-          c.classList.add("stamped");
-          c.insertAdjacentHTML("beforeend", STAMP);
-          c.style.setProperty("--r", ((n * 7) % 25 - 12) + "deg");
-          if (date === justStamped) c.lastChild.classList.add("pon");
-          c.setAttribute("aria-label", `${n}日 スタンプあり`);
-        }
+        if (menu.stamps[date]) putStamp(c);
         if (ready) {
           c.classList.add("ready");
           c.setAttribute("aria-label", `${n}日に スタンプを押す`);
-          c.onclick = () => { if (!canStamp(date)) return; menu.stamps[date] = 1; saveMenu(); pon(); renderCal(date); renderSubs(); };
+          c.onclick = () => onReady(date, c);
         }
       }
       box.append(c);
     }
-    const count = Object.keys(menu.stamps).filter(k => k.startsWith(shown)).length;
-    const call = !justStamped && canStamp(today) && shown === today.slice(0, 7);
+  }
+  function putStamp(c) {
+    const n = +c.dataset.date.slice(8);
+    c.classList.add("stamped");
+    c.insertAdjacentHTML("beforeend", STAMP);
+    c.style.setProperty("--r", ((n * 7) % 25 - 12) + "deg");
+    c.setAttribute("aria-label", `${n}日 スタンプあり`);
+  }
+  const countOf = month => Object.keys(menu.stamps).filter(k => k.startsWith(month)).length;
+  function renderCal() {
+    const [y, m] = shown.split("-").map(Number);
+    $("month").textContent = `${y}年 ${m}月`;
+    $("prevM").disabled = shown <= firstMonth();
+    $("nextM").disabled = shown >= today.slice(0, 7);
+    fillDays($("days"), shown, date => { stTarget = date; location.hash = "#stamp"; });
+    const call = canStamp(today) && shown === today.slice(0, 7), count = countOf(shown);
     $("calNote").classList.toggle("call", call);
-    $("calNote").textContent = call ? "今日の日付を押して スタンプ！"
-      : justStamped ? `おつかれさまでした！ 今月 ${count}こ`
-      : count ? `スタンプ ${count}こ` : "";
+    $("calNote").textContent = call ? "今日のスタンプが押せます！" : count ? `スタンプ ${count}こ` : "";
   }
   function renderSubs() {
     const n = todaysThree(today).filter(g => playsOn(g, today)).length;
     $("todaySub").textContent = menu.stamps[today] ? "今日は おわりました ✓"
-      : n === 3 ? "3つとも できました！" : n ? `3つ中 ${n}つ できました` : "3つの脳トレを やってみましょう";
+      : n === 3 ? "スタンプを 押しましょう！" : n ? `3つ中 ${n}つ できました` : "3つの脳トレを やってみましょう";
+    $("todaySub").parentNode.href = canStamp(today) ? "#stamp" : "#today";
     $("listSub").textContent = "好きなものを えらぶ";
   }
   function shiftMonth(d) {
@@ -521,10 +587,141 @@
       go.href = three[next].file + "?d=1";
     } else if (!menu.stamps[today]) {
       $("lead").textContent = "3つとも できました！";
-      go.textContent = "スタンプを押しにいく ›"; go.classList.add("red"); go.href = "#";
+      go.textContent = "スタンプを押しにいく ›"; go.classList.add("red"); go.href = "#stamp";
     } else {
       $("lead").textContent = "今日は おわりました。また明日！";
       go.textContent = "ほかの脳トレも やる"; go.href = "#list";
+    }
+  }
+
+  // ---- スタンプを押す画面 ----
+  let stTarget = "", stBusy = false, stTimers = [];
+  const wait = (ms, f) => stTimers.push(setTimeout(f, ms));
+  // その日まで 何日つづけて 押しているか
+  function runTo(date) {
+    let n = 0; const d = new Date(date + "T12:00:00");
+    while (menu.stamps[ymd(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function runNow() {
+    const y = new Date(today + "T12:00:00"); y.setDate(y.getDate() - 1);
+    return runTo(menu.stamps[today] ? today : ymd(y));
+  }
+  function readyDates() { return Object.keys(menu.picks).filter(k => k <= today && canStamp(k)).sort().reverse(); }
+  function stopStamp() { stTimers.forEach(clearTimeout); stTimers = []; stBusy = false; $("fx").textContent = ""; }
+  function renderStamp() {
+    stopStamp();
+    const ready = readyDates();
+    if (!ready.includes(stTarget)) stTarget = ready[0] || "";
+    const month = (stTarget || today).slice(0, 7);
+    $("stMonth").textContent = `${+month.slice(0, 4)}年 ${+month.slice(5)}月`;
+    fillDays($("stDays"), month, press);
+    $("stamp").style.setProperty("--rows", $("stDays").children.length / 7);
+    $("stCount").textContent = countOf(month);
+    $("stRun").textContent = runNow() || "–";
+    $("stLead").textContent = stTarget ? (stTarget === today ? "ハンコを押しましょう！" : `${+stTarget.slice(8)}日のハンコを押しましょう`) : "また明日！";
+    $("stHome").classList.toggle("wait", !!stTarget);
+    placeHanko();
+  }
+  const stCell = () => stTarget && document.querySelector(`#stDays [data-date="${stTarget}"]`);
+  // ハンコを 押す日の 少し上に うかせる
+  function placeHanko() {
+    const h = $("hanko"), c = stCell();
+    if (!c || stBusy || menu.stamps[stTarget]) { if (!stBusy) h.style.display = "none"; return; }
+    const r = c.getBoundingClientRect(), o = $("stamp").getBoundingClientRect(), size = Math.min(r.height * .9, r.width * .95);
+    h.style.width = size + "px"; h.style.height = size * 1.3 + "px";
+    h.style.left = r.left - o.left + r.width / 2 - size / 2 + "px";
+    h.style.top = r.top - o.top + r.height * .9 - size * 1.3 - r.height * .55 + "px";
+    h.style.display = "block"; h.classList.add("idle");
+    h.dataset.drop = r.height * .55;
+  }
+  addEventListener("resize", placeHanko);
+  $("hanko").onclick = () => { const c = stCell(); if (c) press(stTarget, c); };
+
+  function press(date, c) {
+    if (stBusy || !canStamp(date)) return;
+    if (date !== stTarget) { stTarget = date; placeHanko(); }
+    stBusy = true;
+    menu.stamps[date] = 1; saveMenu();            // 演出の とちゅうで閉じても 消えないように 先に記録
+    const total = Object.keys(menu.stamps).length, special = total % 5 === 0;
+    const h = $("hanko"), drop = +h.dataset.drop, UP = 200, HIT = UP + 100;
+    h.classList.remove("idle");
+    // ふりかぶって → ドン！ → 少し止まって → はなれる
+    h.animate([
+      { transform: "translateY(0) rotate(5deg)", easing: "cubic-bezier(.2,.7,.3,1)" },
+      { transform: `translateY(${-drop * .9}px) rotate(10deg) scale(1.12)`, offset: .22, easing: "cubic-bezier(.7,0,1,.6)" },
+      { transform: `translateY(${drop}px) rotate(0) scale(1.06,.9)`, offset: .33 },
+      { transform: `translateY(${drop}px) rotate(0) scale(1,1)`, offset: .42 },
+      { transform: `translateY(${drop}px) rotate(0)`, offset: .62, easing: "cubic-bezier(.3,0,.5,1)" },
+      { transform: `translateY(${-drop * 1.2}px) rotate(12deg)`, opacity: 1, offset: .82 },
+      { transform: `translateY(${-drop * 1.8}px) rotate(14deg)`, opacity: 0 },
+    ], { duration: 900, fill: "none" });
+    wait(890, () => { h.style.display = "none"; });
+    stampSound(HIT / 1000, special);
+    wait(HIT, () => {
+      c.classList.remove("ready"); c.onclick = null; putStamp(c);
+      const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = Math.min(r.width, r.height);
+      $("stCal").animate([{ transform: "translateY(0)" }, { transform: "translateY(7px) scale(.988)" }, { transform: "translateY(-4px)" }, { transform: "translateY(2px)" }, { transform: "none" }], { duration: 340, easing: "ease-out" });
+      c.animate([{ background: "#ffd95e" }, { background: "#ffe99a", offset: .6 }, { background: "#fbf3c4" }], { duration: 1500 });
+      ring(x, y, u * 1.1, "#d23a30", 0); ring(x, y, u * 1.1, "#f0b429", 110);
+      inkDots(x, y, u);
+    });
+    // ハンコが はなれて スタンプが見える → はずむ・花びら・数がふえる
+    wait(HIT + 270, () => {
+      const r = c.getBoundingClientRect();
+      c.lastChild.animate([{ transform: "rotate(var(--r)) scale(1)" }, { transform: "rotate(var(--r)) scale(1.28)" }, { transform: "rotate(var(--r)) scale(.94)" }, { transform: "rotate(var(--r)) scale(1.05)" }, { transform: "rotate(var(--r)) scale(1)" }], { duration: 620, easing: "ease-out" });
+      flakes(r.left + r.width / 2, r.top + r.height / 2, special ? 70 : 42, total);
+    });
+    wait(HIT + 650, () => { bump("stCount", countOf(date.slice(0, 7))); });
+    wait(HIT + 850, () => { bump("stRun", runNow()); });
+    wait(HIT + 700, () => {
+      const run = runNow();
+      $("stLead").textContent = special ? `おめでとう！ 合計 ${total}こ です` : run >= 2 && date === today ? `おつかれさま！ ${run}日つづいています` : "おつかれさまでした！";
+    });
+    wait(HIT + 1300, () => {
+      stBusy = false;
+      const next = readyDates()[0];                 // 押しわすれの日が のこっていれば 続けて押せる
+      if (next && next.slice(0, 7) === date.slice(0, 7)) { stTarget = next; placeHanko(); }
+      $("stHome").classList.remove("wait");
+    });
+  }
+  function bump(id, v) {
+    const b = $(id); if (b.textContent === String(v)) return;
+    b.textContent = v;
+    b.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-8px) scale(1.55)" }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.2,.8,.3,1)" });
+  }
+  // ---- 演出の部品 ----
+  function bit(css, html) { const i = el("i"); i.style.cssText = css; if (html) i.innerHTML = html; $("fx").append(i); return i; }
+  const play = (i, frames, opt) => { i.animate(frames, Object.assign({ fill: "both" }, opt)); wait((opt.delay || 0) + opt.duration + 60, () => i.remove()); };
+  function ring(x, y, d, color, delay) {
+    const i = bit(`width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;border-radius:50%;border:5px solid ${color};opacity:0`);
+    play(i, [{ transform: `translate(${x}px,${y}px) scale(.5)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) scale(2.9)`, opacity: 0 }], { duration: 620, delay, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+  }
+  function inkDots(x, y, u) {
+    for (let k = 0; k < 14; k++) {
+      const a = k / 14 * Math.PI * 2 + Math.random() * .3, far = u * (.8 + Math.random() * .7), s = 4 + Math.random() * 7;
+      const i = bit(`width:${s}px;height:${s}px;border-radius:50%;background:#d23a30`);
+      play(i, [{ transform: `translate(${x + Math.cos(a) * u * .4}px,${y + Math.sin(a) * u * .4}px)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * far}px,${y + Math.sin(a) * far}px) scale(.2)`, opacity: 0 }], { duration: 460, easing: "cubic-bezier(.1,.8,.4,1)" });
+    }
+  }
+  // 日によって ちがうものが 舞う: 桜・星・紙ふぶき
+  const FLAKES = [
+    (c => '<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 19 C1 13 2 4 7 1 L10 5 L13 1 C18 4 19 13 10 19Z" fill="' + c + '"/></svg>'),
+    (c => '<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1 L12.7 7 L19 7.7 L14.2 12 L15.6 18.5 L10 15.2 L4.4 18.5 L5.8 12 L1 7.7 L7.3 7Z" fill="' + c + '"/></svg>'),
+    (c => '<svg viewBox="0 0 20 20" width="100%" height="100%"><rect x="4" y="1" width="11" height="18" rx="2" fill="' + c + '"/></svg>'),
+  ];
+  const COLORS = [["#f7a8c0", "#f48aa9", "#fbc6d6"], ["#f5b921", "#ffd54a", "#f39a2c"], ["#e0554a", "#3f8fd0", "#f2b92c", "#4aa872", "#9a6ad0"]];
+  function flakes(x, y, n, total) {
+    const kind = total % 3, H = innerHeight, W = innerWidth, big = Math.min(W, H) > 600 ? 1.5 : 1;
+    for (let k = 0; k < n; k++) {
+      const s = (14 + Math.random() * 14) * big, a = -Math.PI / 2 + (Math.random() - .5) * 2.5, v = (.25 + Math.random() * .5) * Math.min(H, 900);
+      const px = x + Math.cos(a) * v, py = Math.max(-20, y + Math.sin(a) * v), side = (Math.random() - .5) * 160, spin = (Math.random() - .5) * 900;
+      const i = bit(`width:${s}px;height:${s}px;opacity:0`, FLAKES[kind](COLORS[kind][k % COLORS[kind].length]));
+      play(i, [
+        { transform: `translate(${x}px,${y}px) scale(.3) rotate(0)`, opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" },
+        { transform: `translate(${px}px,${py}px) rotate(${spin * .4}deg)`, opacity: 1, offset: .28, easing: "cubic-bezier(.4,0,.8,.8)" },
+        { transform: `translate(${px + side}px,${H + 40}px) rotate(${spin}deg)`, opacity: .9 },
+      ], { duration: 2200 + Math.random() * 1400, fill: "forwards" });
     }
   }
 
@@ -553,10 +750,14 @@
     const now = ymd(new Date());
     if (now !== today) { today = now; shown = today.slice(0, 7); }
     menu = loadMenu();
-    const v = location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : "home";
-    for (const id of ["home", "today", "list"]) $(id).classList.toggle("show", id === v);
+    stopStamp();
+    // 種目の「次へ」から来たとき: 3つ終わっていれば スタンプへ、まだなら 今日の脳トレへ
+    if (location.hash === "#next") history.replaceState(null, "", canStamp(today) ? "#stamp" : "#today");
+    const v = location.hash === "#stamp" ? "stamp" : location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : "home";
+    for (const id of ["home", "today", "stamp", "list"]) $(id).classList.toggle("show", id === v);
     if (v === "home") { if (canStamp(today)) shown = today.slice(0, 7); renderSubs(); renderCal(); }
     else if (v === "today") renderToday();
+    else if (v === "stamp") renderStamp();
     else renderList();
   }
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); });

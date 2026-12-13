@@ -1003,6 +1003,14 @@
     });
     return out.join("");
   }
+  // 下から 皿を ささえる手（左手の絵。右は うら返す）。原点 = 皿のうらの まん中
+  // 皿の下に入るのは 人さし指から小指まで。親指は 皿の外がわに 立てる
+  const HAND = `<g stroke="#9a6239" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-80 44 L-36 56 L-40 74 L-92 74Z" fill="#3f7fa8" stroke="#2b5c7d"/>
+    <path d="M-77 31 L-31 44 L-35 59 L-82 46Z" fill="#fff" stroke="#a9b7c0"/>
+    <path d="M-72 34 C-81 17 -84 -6 -80 -20 C-77 -30 -65 -29 -64 -19 C-63 -8 -60 0 -50 1 L28 1 C37 1 38 12 29 13 L26 13 C31 19 26 24 20 23 L15 23 C18 29 13 33 7 32 L-7 33.5 C-17 36.5 -25 41 -34 46Z" fill="#f6cba4"/>
+    <path d="M28 13 L-8 13 M18 23 L-11 22 M-64 20 C-58 18 -54 13 -52 7" fill="none"/>
+  </g>`;
   function scaleSvg(sc, ang, rightList, leftList, drop, dropSide) {
     const a = ang * Math.PI / 180, dx = ARM * Math.cos(a), dy = ARM * Math.sin(a);
     const L = [PX - dx, PY - dy], R = [PX + dx, PY + dy];
@@ -1028,9 +1036,11 @@
         p.push(`<g transform="translate(${(ex + 5).toFixed(1)} ${(ey - 56).toFixed(1)}) scale(.42)">${weightArt(unknownKey)}</g>`);
       }
     }
+    // 手で ささえている（答える前だけ）
+    if (sc.hold) for (const side of [-1, 1])
+      p.push(`<g transform="translate(${PX + side * ARM} ${PY - 13}) scale(${-side} 1)">${HAND}</g>`);
     if (sc.hold) {
-      // まだ 手で ささえている: 皿の下に 木の台、まん中に「？」
-      for (const ex of [L[0], R[0]]) p.push(`<rect x="${(ex - 9).toFixed(1)}" y="${(PY - 13).toFixed(1)}" width="18" height="${BASE - PY + 13}" rx="3" fill="url(#tbWood)" stroke="#5e3d1d" stroke-width="1.2"/>`);
+      // まん中に「？」
       p.push(`<circle cx="${PX}" cy="${PY - 36}" r="19" fill="#fff" stroke="#e08a1e" stroke-width="3" stroke-dasharray="6 4"/><text x="${PX}" y="${PY - 25}" text-anchor="middle" font-size="30" font-weight="900" fill="#c2410c" font-family="Hiragino Sans, Noto Sans JP, sans-serif">?</text>`);
     }
     p.push(`<circle cx="${PX}" cy="${PY}" r="5" fill="#fff3d0" stroke="#8f6620" stroke-width="1.5"/>`);
@@ -1081,7 +1091,7 @@
   function layoutBoard() {
     if (!g || !g.sc || !g.sc.length) return;
     const w = scaleSize(), h = Math.round(w * VB_H / VB_W);
-    for (const s of g.sc) { s.el.style.width = w + "px"; s.el.style.height = h + "px"; }
+    for (const s of g.sc) { s.el.style.width = Math.round(w * s.vw / VB_W) + "px"; s.el.style.height = h + "px"; }
     fitMemo();
   }
   function placeScales(q) {
@@ -1102,8 +1112,9 @@
     g.sc = q.scales.map(sc => {
       const el = document.createElement("div");
       el.className = "sc" + (sc.unknown || sc.hold ? " ask" : q.kind !== "pick" ? " ref" : "");
-      el.innerHTML = `<svg viewBox="0 ${VB_Y} ${VB_W} ${VB_H}" aria-hidden="true">${DEFS}<g></g></svg>`;
-      const s = { q: sc, el, svg: el.firstChild, ang: startAngle(sc) };
+      const vw = sc.hold ? 366 : VB_W;       // 手の問題は 親指のぶん 横を広く（天びんの大きさは同じ）
+      el.innerHTML = `<svg viewBox="${(VB_W - vw) / 2} ${VB_Y} ${vw} ${VB_H}" aria-hidden="true">${DEFS}<g></g></svg>`;
+      const s = { q: sc, vw, el, svg: el.firstChild, ang: startAngle(sc) };
       s.g = s.svg.lastChild;
       s.g.innerHTML = scaleSvg(sc, s.ang);
       return s;
@@ -1558,7 +1569,7 @@
     const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");
     end.textContent = "次へ ›"; end.className = "big-btn"; retry.className = "sub-btn";
     end.parentNode.append(end);
-    end.onclick = () => { location.href = "./#today"; };
+    end.onclick = () => { location.href = "./#next"; };
   }
 </script>
 
