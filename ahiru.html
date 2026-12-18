@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<title>アヒルの水路</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="脳トレ">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fff; --line: #e2ddd2; --text: #3a3a3a; --muted: #857f73;
+    --main1: #2f7d6d; --main2: #48a38f;
+    --ink: #2f7fb3;
+    --ok: #2e9a5e; --ng: #d8433a; --gold: #e9a614;
+    --deep: #1f5f86;
+    --qbarH: 58px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+    overflow: hidden; overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .app { position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-y: auto;
+  }
+  .screen > * { flex-shrink: 0; }
+  .screen.active { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 共通 ---------- */
+  .topbar { position: relative; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .round-btn {
+    position: absolute; left: 0; width: 56px; height: 56px; border-radius: 50%;
+    background: #fff; border: none; font-size: 30px; font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .round-btn.right { left: auto; right: 0; font-size: 24px; }
+  .topbar h1 { font-size: 23px; font-weight: 800; }
+  .big-btn {
+    width: 100%; height: 76px; border: none; border-radius: 18px; color: #fff;
+    font-size: 28px; font-weight: 900; letter-spacing: .05em;
+    background: linear-gradient(135deg, var(--main1), var(--main2));
+    box-shadow: 0 5px 0 #1f5a4e, 0 8px 14px rgba(0,0,0,.15);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f5a4e, 0 3px 6px rgba(0,0,0,.15); }
+  .sub-btn {
+    width: 100%; height: 64px; border-radius: 16px; background: #fff; border: 2px solid var(--line);
+    font-size: 21px; font-weight: 800;
+  }
+  .sub-btn:active { background: #f0ece3; }
+
+  /* ---------- はじめる画面 ---------- */
+  .hero {
+    margin-top: 6px; border-radius: 22px; padding: 10px 18px 16px; text-align: center; color: #fff;
+    background: linear-gradient(#7cc0e6, #3d8cc0);
+    box-shadow: 0 6px 16px rgba(30,70,110,.3); position: relative; overflow: hidden;
+  }
+  .hero .scene { position: relative; height: 130px; }
+  .hero .scene svg { display: block; height: 100%; width: 100%; overflow: visible; }
+  .hero .hmb { animation: heroBall 4s linear infinite; }
+  @keyframes heroBall { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 35% { transform: translate(0, .95px); } 70% { transform: translate(1.6px, .95px); } 90% { transform: translate(1.6px, 2.15px); opacity: 1; } 96%, 100% { transform: translate(1.6px, 2.15px); opacity: 0; } }
+  .hero h2 { position: relative; z-index: 1; font-size: 34px; font-weight: 900; text-shadow: 0 2px 6px rgba(20,50,80,.6); margin-top: 4px; }
+  .hero .chip { position: relative; z-index: 1; display: inline-block; margin-top: 4px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 12px; }
+  .howto { margin-top: 12px; background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 12px 16px; font-size: 18px; line-height: 1.6; font-weight: 600; }
+  .howto b { color: var(--ink); }
+  .howto ol { padding-left: 1.3em; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px; text-align: center; }
+  .stat .k { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .stat .v { font-size: 26px; font-weight: 900; color: var(--text); margin-top: 2px; }
+  .stat .v small { font-size: 16px; }
+  .level-pick { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+  .level-pick button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #faf8f3; font-size: 22px; font-weight: 900; }
+  .level-pick button:disabled { opacity: .3; }
+  .level-pick .v { min-width: 64px; }
+  .level-desc { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .start-area {
+    margin-top: auto; padding-top: 16px; display: grid; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .today-count { text-align: center; font-size: 15px; color: var(--muted); font-weight: 700; }
+
+  /* ---------- ゲーム ---------- */
+  #game { padding: 0; background: #eef6e6; }
+  .hud {
+    flex: none; height: calc(env(safe-area-inset-top) + 60px); padding: env(safe-area-inset-top) 12px 0;
+    display: flex; align-items: center; gap: 10px; background: var(--deep); color: #fff;
+  }
+  .hud .quit { width: 48px; height: 48px; flex: none; border-radius: 50%; border: none; background: rgba(255,255,255,.16); color: #fff; font-size: 22px; font-weight: 900; }
+  .clock { flex: none; min-width: 84px; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; color: #dff1fa; }
+  .prog { flex: 1; display: flex; justify-content: center; gap: 6px; }
+  .prog i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.18); transition: background .3s, transform .3s; }
+  .prog i.cur { background: #ffd36b; transform: scale(1.25); }
+  .prog i.ok { background: #5fd08a; }
+  .prog i.ng { background: #8aa3b3; }
+  .score-pill { flex: none; height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; border-radius: 22px; background: rgba(255,255,255,.16); color: #fff; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  .qbar {
+    flex: none; height: var(--qbarH); display: flex; align-items: center; justify-content: center; padding: 0 12px;
+    background: #2f7fb3; color: #fff; font-size: 21px; font-weight: 900; text-align: center; line-height: 1.25;
+  }
+  .qbar b { color: #ffe27a; }
+
+  /* 芝生の盤（小屋・水路・水門・池） */
+  .town { position: relative; flex: 1 1 auto; min-height: 0; display: flex; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); }
+  .map { flex: 1 1 auto; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden; background: #d3eab8; border: 6px solid #7fae5e; box-shadow: 0 4px 10px rgba(40,80,40,.2); }
+  #mapSvg { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .sw { cursor: pointer; }
+  .sw:active circle:nth-child(2) { fill: #e9f8ff; }
+  .arw { transform-box: view-box; transform-origin: 0 0; transition: transform .16s cubic-bezier(.5,1.6,.6,1); }
+  .gear { transform-box: fill-box; transform-origin: center; animation: pinSpin 1.6s linear infinite; }
+  .pin { transform-box: fill-box; transform-origin: center; animation: pinSpin 5s linear infinite; }
+  @keyframes pinSpin { to { transform: rotate(360deg); } }
+  .hs { transform-box: fill-box; transform-origin: center; }
+  .bob { animation: bob 1.1s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-.035px) rotate(-3deg); } }
+  .hs.ok { animation: hsOk .5s ease; }
+  .hs.ng { animation: hsNg .5s ease; }
+  @keyframes hsOk { 30% { transform: scale(1.12, .9); } 60% { transform: scale(.96, 1.06); } }
+  @keyframes hsNg { 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(5deg); } }
+  .spark { transform-box: fill-box; transform-origin: center; animation: spark .7s ease-out forwards; }
+  @keyframes spark { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .out { animation: outBounce 1s ease-out forwards; }
+  @keyframes outBounce { 0% { transform: translate(0, 0); } 35% { transform: translate(.25px, -.7px); } 100% { transform: translate(.6px, .1px); opacity: 0; } }
+  .pop { transform-box: fill-box; transform-origin: center; animation: popUp 1.1s ease-out forwards; }
+  @keyframes popUp { 0% { transform: scale(.3); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-.3px); opacity: 0; } }
+  .prog .pc { font-size: 19px; font-weight: 900; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .prog .pc b { font-size: 1.2em; color: #ffe27a; }
+  .qbar.ok { background: #23845a; }
+  .qbar.ng { background: #7d6f5c; }
+  .qbar small { font-size: .7em; margin-left: 10px; color: #f3f0d6; }
+
+  /* ---------- カウントダウン ---------- */
+  #countdown { align-items: center; justify-content: center; background: var(--deep); color: #fff; }
+  .count-num { font-size: 150px; font-weight: 900; color: #ffd36b; text-shadow: 0 0 30px rgba(255,211,107,.45); }
+  .count-num.pop { animation: countPop .8s ease forwards; }
+  @keyframes countPop { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 45% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
+  .count-msg { font-size: 22px; font-weight: 800; color: #dff1fa; margin-top: 10px; text-align: center; line-height: 1.6; }
+
+  /* ---------- 結果 ---------- */
+  #result { text-align: center; }
+  .res-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .res-msg { font-size: 19px; font-weight: 700; color: var(--muted); margin-top: 8px; min-height: 28px; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin-top: 12px; height: 54px; }
+  .star { font-size: 48px; color: #ddd6c7; transform: scale(.8); transition: transform .2s; }
+  .star.on { color: var(--gold); animation: starIn .45s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 3px 6px rgba(233,166,20,.35); }
+  @keyframes starIn { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .score-box { margin-top: 10px; background: #fff; border-radius: 22px; border: 3px solid var(--line); padding: 14px 10px 12px; position: relative; }
+  .score-box .k { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .score { font-size: 72px; font-weight: 900; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .score small { font-size: 26px; margin-left: 4px; }
+  .best-badge {
+    position: absolute; top: -18px; right: -6px; background: linear-gradient(135deg, #f5c133, #e5872f); color: #fff;
+    font-size: 19px; font-weight: 900; padding: 6px 14px; border-radius: 20px; transform: rotate(8deg) scale(0);
+    box-shadow: 0 4px 10px rgba(229,135,47,.4);
+  }
+  .best-badge.show { animation: badgeIn .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes badgeIn { to { transform: rotate(8deg) scale(1); } }
+  .compare { font-size: 18px; font-weight: 800; margin-top: 4px; min-height: 26px; }
+  .compare .up { color: var(--ok); }
+  .compare .down { color: var(--muted); }
+  .details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .details > div { background: #fff; border-radius: 14px; border: 2px solid var(--line); padding: 8px 2px; }
+  .details .k { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .details .v { font-size: 21px; font-weight: 900; }
+  /* とても細い画面（iPhone の「拡大表示」など 幅320px）: 2つずつ ならべて 横に はみ出さないように */
+  @media (max-width: 360px) {
+    .details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .details > div { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; }
+    .details .k { font-size: 12px; }
+    .details .v { font-size: 18px; white-space: nowrap; }
+    .level-pick { gap: 3px; }
+    .level-pick .v { min-width: 38px; }
+    .stat .v { font-size: 23px; }
+  }
+  .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
+  .levelup.show { display: block; animation: fadeIn .4s ease; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .box { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px 8px; }
+  .box .k { font-size: 15px; color: var(--muted); font-weight: 800; text-align: left; }
+  .rank { list-style: none; margin-top: 4px; }
+  .rank li { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank li.me { color: var(--ink); }
+  .rank li b { color: var(--text); }
+  .rank li.me b { color: var(--ink); }
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 90px; margin-top: 6px; }
+  .bars div { flex: 1; max-width: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bars i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: #ddd3ea; transform-origin: bottom; animation: grow .6s ease backwards; }
+  .bars div.now i { background: linear-gradient(180deg, #b07ad8, #7a3fa0); }
+  .bars span { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .res-actions {
+    margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .res-actions .big-btn { font-size: 23px; height: 68px; }
+  .res-actions .sub-btn { height: 68px; }
+
+  .lower.one, .res-actions.one { grid-template-columns: 1fr; }
+
+  /* ---------- 点数のうつりかわり ---------- */
+  #trend { text-align: center; }
+  .trend-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .trend-sub { font-size: 18px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .trend-box {
+    flex: 1 1 0; min-height: 230px; margin-top: 12px; display: flex;
+    background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 8px 6px 4px;
+  }
+  .trend-box svg { flex: 1; width: 100%; height: 100%; display: block; overflow: visible; }
+  .trend-note { font-size: 17px; font-weight: 800; color: var(--muted); margin-top: 10px; min-height: 24px; line-height: 1.5; }
+  .trend-note b { color: var(--text); }
+  .t-line { animation: tDraw 1.1s ease-out forwards; }
+  @keyframes tDraw { to { stroke-dashoffset: 0; } }
+  .t-fade { opacity: 0; animation: tFade .35s ease forwards; }
+  @keyframes tFade { to { opacity: 1; } }
+
+  /* ---------- ダイアログ ---------- */
+  .dialog-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .dialog-bg.show { display: flex; animation: fadeIn .2s ease; }
+  .dialog { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 24px 18px 18px; text-align: center; }
+  .dialog p { font-size: 22px; font-weight: 800; line-height: 1.5; }
+  .dialog .row { display: grid; gap: 10px; margin-top: 18px; }
+
+  /* ---------- 紙吹雪 ---------- */
+  .confetti { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+  /* ========== 画面サイズごとの調整（最後に置く） ========== */
+
+  /* 小さい画面（iPhone SE / 8 など 高さ667pt） */
+  /* 細いスマホ（はば500px以下）: 上の帯（時計・進みぐあい・点数）が はみ出さないように つめる */
+  @media (max-width: 500px) {
+    .hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .hud .quit { width: 42px; height: 42px; font-size: 19px; }
+    .clock { min-width: 58px; font-size: 18px; }
+    .prog { gap: 3px; min-width: 0; }
+    .prog i { width: 10px; height: 10px; }
+    .score-pill { padding: 0 10px 0 8px; font-size: 18px; }
+  }
+  @media (max-height: 740px) {
+    :root { --qbarH: 46px; }
+    .topbar { height: 50px; }
+    .round-btn { width: 46px; height: 46px; font-size: 24px; }
+    .round-btn.right { font-size: 20px; }
+    .hud { height: calc(env(safe-area-inset-top) + 50px); }
+    .hud .quit { width: 40px; height: 40px; font-size: 18px; }
+    .clock { font-size: 17px; min-width: 60px; }
+    .prog { gap: 4px; }
+    .prog i { width: 13px; height: 13px; }
+    .score-pill { height: 38px; font-size: 18px; }
+    .qbar { font-size: 17px; }
+    .town { padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px); }
+    .map { border-width: 4px; }
+    .prog .pc { font-size: 17px; }
+    .stats { margin-top: 8px; }
+    .stat { padding: 6px 10px; }
+    .start-area { padding-top: 8px; gap: 6px; }
+    .big-btn { height: 66px; }
+    .hero .scene { height: 90px; }
+    .hero .scene span { font-size: 32px; }
+    .hero h2 { font-size: 28px; }
+    .howto { padding: 8px 14px; font-size: 15px; margin-top: 8px; }
+    .score { font-size: 58px; }
+    .stars { height: 46px; margin-top: 6px; }
+    .star { font-size: 40px; }
+    .score-box { padding: 8px 10px; }
+    .details, .lower { margin-top: 8px; }
+    .levelup { margin-top: 8px; font-size: 16px; padding: 6px; }
+    .res-title { font-size: 26px; margin-top: 2px; }
+    .rank li { font-size: 14px; padding: 0; }
+    .trend-title { font-size: 26px; margin-top: 2px; }
+    .trend-sub { font-size: 16px; }
+    .trend-note { font-size: 15px; margin-top: 6px; }
+    .trend-box { min-height: 200px; margin-top: 8px; }
+  }
+
+  /* iPad（縦向き・広い画面） */
+  @media (min-width: 700px) and (min-height: 741px) {
+    :root { --qbarH: 76px; }
+    .app { max-width: 720px; }
+    .screen { padding-left: 24px; padding-right: 24px; }
+    #game.screen { padding: 0; }
+    .topbar { height: 80px; }
+    .topbar h1 { font-size: 30px; }
+    .round-btn { width: 66px; height: 66px; font-size: 36px; }
+    .round-btn.right { font-size: 28px; }
+    .big-btn { height: 92px; font-size: 34px; border-radius: 22px; }
+    .sub-btn { height: 80px; font-size: 26px; }
+    .hero .scene { height: 170px; }
+    .hero .scene span { font-size: 58px; }
+    .hero h2 { font-size: 46px; }
+    .hero .chip { font-size: 19px; padding: 4px 16px; }
+    .howto { font-size: 22px; padding: 18px 22px; margin-top: 18px; }
+    .stats { gap: 14px; margin-top: 16px; }
+    .stat .k { font-size: 18px; }
+    .stat .v { font-size: 34px; }
+    .level-pick button { width: 56px; height: 56px; font-size: 28px; }
+    .level-desc, .today-count { font-size: 18px; }
+    .count-num { font-size: 220px; }
+    .count-msg { font-size: 28px; }
+    .hud { height: calc(env(safe-area-inset-top) + 80px); padding-left: 20px; padding-right: 20px; }
+    .hud .quit { width: 62px; height: 62px; font-size: 30px; }
+    .clock { font-size: 30px; min-width: 120px; }
+    .prog { gap: 10px; }
+    .prog i { width: 24px; height: 24px; }
+    .score-pill { height: 58px; font-size: 30px; padding: 0 20px 0 14px; border-radius: 29px; }
+    .qbar { font-size: 32px; }
+    .town { padding: 14px 16px calc(env(safe-area-inset-bottom) + 16px); }
+    .map { border-width: 9px; border-radius: 24px; }
+    .prog .pc { font-size: 26px; }
+    .res-title { font-size: 38px; margin-top: 14px; }
+    .res-msg { font-size: 23px; }
+    .stars { height: 70px; }
+    .star { font-size: 62px; }
+    .score { font-size: 100px; }
+    .score small { font-size: 34px; }
+    .score-box .k, .compare { font-size: 21px; }
+    .best-badge { font-size: 23px; }
+    .details .k { font-size: 16px; }
+    .details .v { font-size: 30px; }
+    .levelup { font-size: 21px; }
+    .box .k { font-size: 18px; }
+    .rank li { font-size: 20px; }
+    .dialog { max-width: 520px; }
+    .dialog p { font-size: 28px; }
+    .trend-title { font-size: 38px; margin-top: 14px; }
+    .trend-sub { font-size: 22px; }
+    .trend-note { font-size: 21px; }
+    .trend-box { min-height: 360px; margin-top: 18px; border-radius: 24px; padding: 12px 10px 6px; }
+  }
+  @media (min-width: 700px) { .app:has(#game.active) { max-width: none; } }
+
+  /* iPad（横向き） */
+  @media (min-width: 900px) and (orientation: landscape) {
+    :root { --qbarH: 64px; }
+    .app { max-width: none; }
+    .screen:not(#game) { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
+    .qbar { font-size: 28px; }
+    .res-title { margin-top: 4px; font-size: 34px; }
+    .stars { height: 58px; margin-top: 6px; }
+    .star { font-size: 52px; }
+    .score { font-size: 84px; }
+    .rank li { font-size: 17px; padding: 0; }
+    .hero .scene { height: 110px; }
+    .hero .scene span { font-size: 44px; }
+    .hero h2 { font-size: 38px; }
+    .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
+  }
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- はじめる画面 -->
+  <section class="screen active" id="intro">
+    <div class="topbar">
+      <button class="round-btn" aria-label="もどる" id="btnBackIntro">‹</button>
+      <h1>脳トレ</h1>
+      <button class="round-btn right" aria-label="音の切りかえ" id="btnSound">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="scene" id="heroScene"></div>
+      <h2>アヒルの水路</h2>
+      <span class="chip">注意力</span>
+    </div>
+    <div class="howto">
+      <ol>
+        <li>上の 小屋から アヒルが 水路を 泳いで きます。<b>アヒルと 同じ 色（しるし）の 池</b>へ 帰します</li>
+        <li>分かれ道の <b>水門を おす</b>と、門が 反対側に 動きます。アヒルは <b>門の ない方（明るい 水路）</b>へ 進みます</li>
+        <li>水路は 曲がりくねって います。はじめから アヒルが <b>2羽</b> 同時に 泳ぎ、上のレベルでは <b>3羽・4羽</b>に ふえます。全部で<b>16羽</b>です</li>
+      </ol>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">自己ベスト</div><div class="v" id="introBest">--</div></div>
+      <div class="stat">
+        <div class="k">レベル</div>
+        <div class="level-pick">
+          <button id="lvDown" aria-label="レベルを下げる">−</button>
+          <div class="v" id="introLevel">1</div>
+          <button id="lvUp" aria-label="レベルを上げる">+</button>
+        </div>
+        <div class="level-desc" id="introLevelDesc"></div>
+      </div>
+    </div>
+    <div class="start-area">
+      <div class="today-count" id="todayCount"></div>
+      <button class="big-btn" id="btnStart">はじめる</button>
+    </div>
+  </section>
+
+  <!-- カウントダウン -->
+  <section class="screen" id="countdown">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-msg">分かれ道の 水門を おして 向きを かえ、<br>アヒルを <b style="color:#ffd34d">同じ 色の 池</b>へ 帰そう</div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="screen" id="game">
+    <div class="hud">
+      <button class="quit" aria-label="一時停止" id="btnQuit">Ⅱ</button>
+      <div class="clock" aria-label="かかった時間">⏱ <span id="clock">0:00</span></div>
+      <div class="prog" id="prog" aria-label="何問目か"></div>
+      <div class="score-pill"><span>⭐</span><span id="liveScore">0</span></div>
+    </div>
+    <div class="qbar" id="qbar"></div>
+    <div class="town">
+      <div class="map" id="map"><svg id="mapSvg" role="img" aria-label="アヒルの水路の 盤"></svg></div>
+    </div>
+
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="result">
+    <div class="res-title" id="resTitle">おつかれさまでした！</div>
+    <div class="stars" id="stars"></div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="score-box">
+      <div class="best-badge" id="bestBadge">自己ベスト更新！</div>
+      <div class="k">今回の点数</div>
+      <div class="score"><span id="score">0</span><small>点</small></div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <div class="details">
+      <div><div class="k">着いた</div><div class="v" id="dOk">-</div></div>
+      <div><div class="k">合計の時間</div><div class="v" id="dTotal">-</div></div>
+      <div><div class="k">まちがい</div><div class="v" id="dAvg">-</div></div>
+      <div><div class="k">最大れんぞく</div><div class="v" id="dCombo">-</div></div>
+    </div>
+    <div class="levelup" id="levelup"></div>
+    <div class="lower one">
+      <div class="box"><div class="k">🏆 自分ランキング</div><ol class="rank" id="rank"></ol></div>
+    </div>
+    <div class="res-actions one">
+      <button class="big-btn" id="btnNext">次へ ›</button>
+    </div>
+  </section>
+
+  <!-- 点数のうつりかわり（結果の次の画面） -->
+  <section class="screen" id="trend">
+    <div class="trend-title">点数のうつりかわり</div>
+    <div class="trend-sub" id="trendSub"></div>
+    <div class="trend-box"><svg id="trendSvg" role="img" aria-label="点数のうつりかわりのグラフ"></svg></div>
+    <div class="trend-note" id="trendNote"></div>
+    <div class="res-actions">
+      <button class="sub-btn" id="btnEnd">おわる</button>
+      <button class="big-btn" id="btnRetry">もう一回</button>
+    </div>
+  </section>
+
+  <!-- 一時停止 -->
+  <div class="dialog-bg" id="quitDialog">
+    <div class="dialog">
+      <p>一時停止中<br><span style="font-size:.75em;color:#857f73">やめると 今回の記録は のこりません</span></p>
+      <div class="row">
+        <button class="big-btn" id="btnContinue">つづける</button>
+        <button class="sub-btn" id="btnQuitYes">やめる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const ROUNDS = 16;
+  const STORE_KEY = "bt.ahiru.v1";
+  const $ = id => document.getElementById(id);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ============ 保存データ ============
+  const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!d || d.version !== 1 || !Array.isArray(d.history)) return defaultSave();
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || lo));
+      return {
+        version: 1,
+        best: clamp(d.best, 0, 1e7),
+        level: clamp(d.level, 1, 5),
+        maxLevel: clamp(d.maxLevel, 1, 5),
+        sound: d.sound !== false,
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+      };
+    } catch { return defaultSave(); }
+  }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+  let data = load();
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  // ============ 効果音（Web Audio で合成） ============
+  let actx = null, noiseBuf = null;
+  function audio() {
+    if (!data.sound) return null;
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * .8, actx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur = .12, { type = "sine", vol = .22, at = 0, slide = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(vol, t + .01);
+    gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(gn).connect(a.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur = .4, { vol = .3, freq = 900, at = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const src = a.createBufferSource(); src.buffer = noiseBuf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
+    const gn = a.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination);
+    src.start(t); src.stop(t + dur);
+  }
+  const sfx = {
+    tap: () => tone(520, .06, { type: "triangle", vol: .1, slide: 1.5 }),
+    ok: () => { tone(660, .1, { type: "triangle", vol: .15 }); tone(988, .14, { type: "triangle", vol: .15, at: .08 }); tone(1319, .22, { type: "triangle", vol: .13, at: .16 }); },
+    bloop: () => tone(260, .18, { type: "sine", vol: .14, slide: 2.4 }),
+    reveal: () => tone(880, .35, { type: "sine", vol: .1, slide: 1.25 }),
+    ng: () => { tone(300, .18, { type: "sawtooth", vol: .07, slide: .7 }); tone(220, .25, { type: "sawtooth", vol: .07, at: .14, slide: .7 }); },
+    stage: () => { tone(440, .25, { type: "sawtooth", vol: .05, slide: 2 }); tone(660, .3, { type: "square", vol: .05, at: .2, slide: 1.5 }); },
+    count: () => tone(587, .14, { type: "square", vol: .08 }),
+    go: () => tone(1175, .3, { type: "square", vol: .09 }),
+    tick: () => tone(1500, .02, { type: "triangle", vol: .04 }),
+    flip: () => { tone(300, .07, { type: "triangle", vol: .16, slide: 1.4 }); noise(.05, { vol: .08, freq: 900 }); },
+    drop: () => { tone(620, .09, { type: "square", vol: .05, slide: .75 }); tone(560, .1, { type: "square", vol: .05, slide: .75, at: .12 }); },
+    tick2: () => tone(900, .03, { type: "sine", vol: .04 }),
+    cup: () => { noise(.12, { vol: .12, freq: 1800 }); [1047, 1319, 1568].forEach((f, i) => tone(f, .12, { type: "sine", vol: .08, at: .05 + i * .06 })); },
+    miss: () => { tone(420, .08, { type: "triangle", vol: .12 }); tone(300, .18, { type: "triangle", vol: .1, at: .12, slide: .7 }); },
+    star: (i) => tone(784 * Math.pow(1.122, i * 2), .18, { type: "triangle", vol: .16 }),
+    finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { type: "triangle", vol: .15, at: i * .12 })),
+    fanfare: () => [523, 659, 784, 1047].forEach((f, i) => {
+      tone(f, .22, { type: "triangle", vol: .18, at: i * .11 });
+      if (i === 3) { tone(1319, .5, { type: "triangle", vol: .14, at: .44 }); tone(1568, .6, { type: "triangle", vol: .12, at: .44 }); }
+    }),
+  };
+
+  // ============ レベル ============
+  // houses: 池の数 / depth: 分かれ道の 深さの上限 / cells: 盤の ます目の数 / maxLen: いちばん長い 道のり（ます）
+  // ups: 上へ もどる ところの 数の 下限 / upW: 上へ 曲がる しやすさ / cap: 同時に 転がる アヒルの 数
+  // speed: 1秒に進む ます / every: 次のアヒルが 出るまでの 秒 / react: 同じ分かれ道を 別の向きに 通る 2つの あいだの 秒（切りかえが 間に合う）
+  const LEVELS = {
+    1: { desc: "池3つ・アヒル2羽まで", mult: 1.0, houses: 3, depth: 2, cells: 30, maxLen: 15, ups: 1, upW: .8, cap: 2, speed: .8, every: 6, react: 3.2 },
+    2: { desc: "池4つ・アヒル2〜3羽", mult: 1.3, houses: 4, depth: 3, cells: 38, maxLen: 17, ups: 1, upW: .8, cap: 3, speed: .85, every: 5.2, react: 2.9 },
+    3: { desc: "池5つ・アヒル3羽まで", mult: 1.6, houses: 5, depth: 3, cells: 46, maxLen: 19, ups: 2, upW: .8, cap: 3, speed: .9, every: 4.5, react: 2.6 },
+    4: { desc: "池6つ・アヒル3〜4羽", mult: 2.0, houses: 6, depth: 4, cells: 54, maxLen: 21, ups: 2, upW: .8, cap: 4, speed: .95, every: 4, react: 2.3 },
+    5: { desc: "池7つ・アヒル4羽まで", mult: 2.5, houses: 7, depth: 4, cells: 63, maxLen: 23, ups: 3, upW: .8, cap: 4, speed: 1.05, every: 3.5, react: 2.0 },
+  };
+
+  // 色と しるし。アヒルでも まぎれない 7色（赤・青・黄・緑・白・黒・赤むらさき）。
+  // 池が 少ないレベルでは 前から じゅんに 使う（いちばん 見分けやすい 組み合わせ）
+  // ink: 池の しるしを 描く色（白い アヒルは 白い丸の上で 見えないので 灰色）
+  const COLORS = [
+    { c: "#d8261c", n: "赤", m: "circle" }, { c: "#1f4fd6", n: "青", m: "tri" }, { c: "#f6cf0f", n: "黄", m: "star" },
+    { c: "#16963a", n: "緑", m: "square" }, { c: "#f4f4f2", n: "白", m: "heart", ink: "#7d848f" }, { c: "#2c2f36", n: "黒", m: "plus" },
+    { c: "#b532c8", n: "赤むらさき", m: "diamond" },
+  ];
+  const starPath = (() => { let s = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1, a = Math.PI / 5 * i - Math.PI / 2; s += (i ? "L" : "M") + (r * Math.cos(a)).toFixed(3) + " " + (r * Math.sin(a)).toFixed(3); } return s + "Z"; })();
+  const MARKS = {
+    circle: "M0 -.9A.9 .9 0 1 1 0 .9A.9 .9 0 1 1 0 -.9Z",
+    tri: "M0 -1L.95 .72L-.95 .72Z",
+    star: starPath,
+    square: "M-.78 -.78H.78V.78H-.78Z",
+    diamond: "M0 -1L.9 0L0 1L-.9 0Z",
+    heart: "M0 .92C-1.25 .05 -1.05 -1.05 0 -.42C1.05 -1.05 1.25 .05 0 .92Z",
+    plus: "M-.32 -.95H.32V-.32H.95V.32H.32V.95H-.32V.32H-.95V-.32H-.32Z",
+  };
+
+  // ---- 盤（ます目の上に 道を のばす） ----
+  // 小屋は 上の はし。道は ます目の 線の上を 下・横・上へ 自由に 曲がって のびる（道どうしは 交わらない）。
+  // 分かれ道は「来た向き」に 対して 左右（T字）に 分かれる。（水路なので 上へ もどっても しぜん）
+  // 池には どの向きからでも 入る
+  const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // 下・右・上・左
+  // ます目の数: 池が 多いほど 広く、たて・よこは 画面の形（aspect = 高さ / はば）に 合わせる
+  function gridSize(L, aspect) {
+    const a = aspect, b = .24 * a - 1.75;
+    const C = Math.max(4, Math.min(13, Math.round((-b + Math.sqrt(b * b + 4 * a * L.cells)) / (2 * a))));
+    const R = Math.max(4, Math.min(12, Math.round(a * (C + .24) - 1.75)));
+    return { C, R };
+  }
+  function tryTown(L, C, R) {
+    const occ = new Set(), log = [], K = (x, y) => x + "," + y;
+    const take = (x, y) => { occ.add(K(x, y)); log.push(K(x, y)); };
+    const free = (x, y) => x >= 0 && x < C && y >= 0 && y < R && !occ.has(K(x, y));
+    const nodes = [];
+    const can = (n, d) => n <= Math.pow(2, d);
+    const hx = rnd(1, C - 2);
+    occ.add(K(hx, 0));
+    // n: この先の 池の数 / from: 前の点 / start: 最初の ます（とってある）/ dir: その向き / d: のこりの深さ
+    function grow(n, from, start, dir, parent, d) {
+      const id = nodes.length, nd = { id, parent, leaf: n === 1, kids: null };
+      nodes.push(nd);
+      const pts = [from, start];
+      let [x, y] = start, dr = dir, steps = parent === undefined ? 1 : 1;
+      // 小屋から 最初の 分かれ道までは 長め（色を 見て 決める 時間）
+      const target = parent === undefined ? rnd(4, 5) : rnd(2, 4);
+      const juncOk = () => [(dr + 1) % 4, (dr + 3) % 4].every(k => free(x + DIRS[k][0], y + DIRS[k][1]));
+      for (;;) {
+        if (steps >= target && (n > 1 ? juncOk() : true)) break;
+        if (steps > target + (parent === undefined ? 2 : 5)) return false;
+        const opts = [];
+        for (const k of [dr, (dr + 1) % 4, (dr + 3) % 4]) {
+          const nx = x + DIRS[k][0], ny = y + DIRS[k][1];
+          if (!free(nx, ny)) continue;
+          let w = k === dr ? 3 : 2;
+          if (k === 2) w *= L.upW;
+          opts.push([k, w]);
+        }
+        if (!opts.length) return false;
+        let r = Math.random() * opts.reduce((s, o) => s + o[1], 0), k = opts[0][0];
+        for (const o of opts) { r -= o[1]; if (r <= 0) { k = o[0]; break; } }
+        x += DIRS[k][0]; y += DIRS[k][1]; dr = k; steps++;
+        take(x, y); pts.push([x, y]);
+      }
+      nd.pts = pts; nd.x = x; nd.y = y; nd.inDir = dr;
+      // 池の まわり（上下左右）は あけておく（池どうしが くっつかない・まぎれない）
+      if (n === 1) { [0, 1, 2, 3].forEach(k => { if (free(x + DIRS[k][0], y + DIRS[k][1])) take(x + DIRS[k][0], y + DIRS[k][1]); }); return true; }
+      // 分かれ道: 左右の 出口と、まっすぐ 先（まぎらわしいので 道を 通さない）を とっておく
+      const outs = shuffle([(dr + 1) % 4, (dr + 3) % 4]);
+      outs.forEach(k => take(x + DIRS[k][0], y + DIRS[k][1]));
+      if (free(x + DIRS[dr][0], y + DIRS[dr][1])) take(x + DIRS[dr][0], y + DIRS[dr][1]);
+      const opts = [];
+      for (let a = 1; a < n; a++) if (can(a, d - 1) && can(n - a, d - 1)) opts.push(a);
+      if (!opts.length) return false;
+      const w = opts.map(a => 1 / (1 + Math.abs(a - n / 2)));
+      let r = Math.random() * w.reduce((s, v) => s + v, 0), a = opts[0];
+      for (let i = 0; i < opts.length; i++) { r -= w[i]; if (r <= 0) { a = opts[i]; break; } }
+      nd.kids = [];
+      const sizes = [a, n - a];
+      for (let i = 0; i < 2; i++) {
+        const k = outs[i];
+        nd.kids.push(nodes.length);
+        if (!retry(sizes[i], [x, y], [x + DIRS[k][0], y + DIRS[k][1]], k, id, d - 1)) return false;
+      }
+      return true;
+    }
+    // うまく のびなかった 枝は、そこだけ 消して やり直す
+    function retry(...args) {
+      const nl = nodes.length, ll = log.length;
+      for (let i = 0; i < 4; i++) {
+        if (grow(...args)) return true;
+        nodes.length = nl;
+        while (log.length > ll) occ.delete(log.pop());
+      }
+      return false;
+    }
+    if (!retry(L.houses, [hx, -1], [hx, 0], 0, undefined, L.depth)) return null;
+    nodes.forEach(nd => { if (nd.kids) nd.kids.forEach(k => { nodes[k].parent = nd.id; }); });
+    return { nodes, C, R, hx, used: occ.size };
+  }
+  const edgeLen = pts => pts.slice(1).reduce((s, q, i) => s + Math.abs(q[0] - pts[i][0]) + Math.abs(q[1] - pts[i][1]), 0);
+  // 道の のぼり（エレベーター）の 数
+  const upRuns = pts => { let n = 0; for (let i = 1; i < pts.length; i++) if (pts[i][1] < pts[i - 1][1] && !(i > 1 && pts[i - 1][1] < pts[i - 2][1])) n++; return n; };
+  function rateTown(town, L) {
+    const leaves = town.nodes.filter(nd => nd.leaf);
+    const lens = leaves.map(lf => { let s = 0; for (let id = lf.id; id !== undefined; id = town.nodes[id].parent) s += edgeLen(town.nodes[id].pts); return s; });
+    const ups = town.nodes.reduce((s, nd) => s + upRuns(nd.pts), 0);
+    const rows = new Set(leaves.map(lf => lf.y)).size, cols = new Set(leaves.map(lf => lf.x)).size;
+    const ok = Math.max(...lens) <= L.maxLen && ups >= L.ups;
+    const score = Math.min(ups, L.ups + 2) * 2 + rows * 1.2 + cols * .4 + town.used / (town.C * town.R) * 8 - (Math.max(...lens) - Math.min(...lens)) * .15 + Math.random();
+    return { ok, score };
+  }
+  function makeTown(L, aspect) {
+    let { C, R } = gridSize(L, aspect);
+    let best = null, bestAny = null, good = 0;
+    for (let tries = 0; tries < 2500 && good < 20; tries++) {
+      const t = tryTown(L, C, R);
+      if (!t) continue;
+      const r = rateTown(t, L);
+      if (!bestAny || r.score > bestAny.s) bestAny = { t, s: r.score };
+      if (r.ok) { good++; if (!best || r.score > best.s) best = { t, s: r.score }; }
+    }
+    let town = (best || bestAny || {}).t;
+    while (!town) { C++; R++; town = tryTown(L, C, R); }   // 念のため（ふつうは 起きない）
+    const cols = shuffle(COLORS.map((_, i) => i).slice(0, L.houses));
+    let h = 0;
+    town.nodes.forEach(nd => { if (nd.leaf) nd.color = cols[h++]; });
+    return town;
+  }
+
+  // 道の 折れ線（前の分かれ道 → … → この点）。根は 小屋から
+  const edgePts = (town, id) => town.nodes[id].pts;
+
+  // 色 c の池へ 正しく行くときの 通り道: 分かれ道ごとに [番号, 0/1(左右), そこに着くまでの道のり]
+  function routeTo(town, color) {
+    const leaf = town.nodes.find(nd => nd.leaf && nd.color === color);
+    const chain = [];
+    for (let id = leaf.id; id !== undefined; id = town.nodes[id].parent) chain.unshift(id);
+    const out = [];
+    let dist = 0;
+    for (let i = 0; i < chain.length; i++) {
+      dist += edgeLen(edgePts(town, chain[i]));
+      if (i < chain.length - 1) out.push({ j: chain[i], dir: town.nodes[chain[i]].kids.indexOf(chain[i + 1]), at: dist });
+    }
+    return { passes: out, total: dist, leaf: leaf.id };
+  }
+
+  // アヒルの 色の ならび（どの池にも 入る・同じ色が 3回 つづかない）
+  function makeQueue(town, n) {
+    const houses = town.nodes.filter(nd => nd.leaf).map(nd => nd.color);
+    let q;
+    do {
+      q = [];
+      for (let i = 0; i < n; i++) {
+        let c;
+        do { c = pickOne(houses); } while (i >= 2 && q[i - 1] === c && q[i - 2] === c);
+        q.push(c);
+      }
+    } while (houses.some(c => !q.includes(c)));
+    return q;
+  }
+
+  // 公平さ: いま 出してよいか。転がっている アヒルと、同じ分かれ道を「別の向き」で通る 時間が react 秒より 近ければ 待つ
+  // plans: 出したアヒルごとの [{ j, dir, t（通る時刻） }]
+  function canSpawn(town, L, plans, color, now) {
+    const r = routeTo(town, color);
+    for (const p of r.passes) {
+      const t = now + p.at / L.speed;
+      for (const pl of plans) for (const q of pl) if (q.j === p.j && q.dir !== p.dir && Math.abs(q.t - t) < L.react) return null;
+    }
+    return r.passes.map(p => ({ j: p.j, dir: p.dir, t: now + p.at / L.speed }));
+  }
+
+  // ============ 点数 ============
+  // 入った: 100点 ＋ れんぞく（最大+50）→ レベル倍率
+  function answerPoints(combo, level) {
+    return Math.round((100 + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
+  }
+  function starsFor(score, level) {
+    const full = ROUNDS * 150 * LEVELS[level].mult;
+    const ratio = score / full;
+    return ratio >= .85 ? 5 : ratio >= .68 ? 4 : ratio >= .5 ? 3 : ratio >= .3 ? 2 : 1;
+  }
+
+  // ============ 画面切りかえ ============
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+
+  // ============ はじめる画面（小屋から アヒルが 泳いで 水門で 右へ） ============
+  function renderHero() {
+    const sc = $("heroScene");
+    if (!sc) return;
+    const ch = "M0 -.5V.5M-1.6 1.7V.5H1.6V1.7", noId = s => s.replace(/ id="[^"]*"/g, "");
+    sc.innerHTML = `<svg viewBox="-3.2 -1.3 6.4 3.6" aria-hidden="true">` +
+      `<path d="${ch}" fill="none" stroke="${BANK}" stroke-width=".5" stroke-linejoin="round" stroke-linecap="round"/><path d="${ch}" fill="none" stroke="${WATER}" stroke-width=".36" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="M0 .5H1.6V1.7" fill="none" stroke="#e9f8ff" stroke-width=".1" stroke-linejoin="round"/>` +
+      `<g transform="translate(0 -.75)">${noId(hopperSvg())}</g>` +
+      `<g transform="translate(-1.6 1.75)">${noId(cupSvg({ id: 0, color: 1 }))}</g><g transform="translate(1.6 1.75)">${noId(cupSvg({ id: 0, color: 0 }))}</g>` +
+      `<g transform="translate(0 .5)"><circle r=".4" fill="${WATER}" stroke="#fff" stroke-width=".08"/><rect x="-.38" y="-.27" width=".16" height=".54" rx=".05" fill="#7a5236"/></g>` +
+      `<g transform="translate(0 -.45)"><g class="hmb"><g class="bob">${duckSvg(0, .2)}</g></g></g></svg>`;
+  }
+  function renderIntro() {
+    $("introBest").innerHTML = data.best ? `${data.best.toLocaleString()}<small>点</small>` : "--";
+    $("introLevel").textContent = data.level;
+    $("introLevelDesc").textContent = LEVELS[data.level].desc;
+    $("lvDown").disabled = data.level <= 1;
+    $("lvUp").disabled = data.level >= 5;   // レベルは1〜5から自由に選べる
+    const n = data.history.filter(h => h.date === today()).length;
+    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての アヒルの水路です";
+    $("btnSound").textContent = data.sound ? "🔊" : "🔇";
+    requestAnimationFrame(renderHero);
+  }
+  $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
+  $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
+  $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
+  $("btnBackIntro").onclick = () => { location.href = /[?&]d=1\b/.test(location.search) ? "./#today" : "./#list"; };
+  $("btnStart").onclick = () => { audio(); startCountdown(); };
+
+  // ============ タイマー管理 ============
+  let timers = [], clockTimer = 0;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(clockTimer); };
+
+  function startCountdown() {
+    clearTimers();
+    show("countdown");
+    const el = $("countNum");
+    [3, 2, 1].forEach((n, i) => later(() => {
+      el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sfx.count();
+    }, i * 800));
+    later(() => { sfx.go(); startGame(); }, 2400);
+  }
+
+  // ============ ゲーム本体 ============
+  let g = null, raf = 0, lastTs = 0;
+
+  // 時計（ふえていく）: ゲームの時間（一時停止中は 進まない）をそのまま出す
+  function clockRun() {}
+  const qElapsed = () => 0;
+  const fmtTime = t => { const s = Math.floor(t); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  function renderClock() { if (g) $("clock").textContent = fmtTime(g.t); }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function clearTanks() {}
+
+  function setQ(kind, html) {
+    const q = $("qbar");
+    q.className = "qbar" + (kind ? " " + kind : "");
+    q.innerHTML = html;
+    if (kind) q.animate([{ transform: "scale(.9)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+  }
+  const NEUTRAL = "同じ 色の 池へ 帰そう";
+
+  // ---- 座標（ます目 1つ = 1）。小屋は いつも 上 ----
+  const V = (x, y) => [x, y];
+  const f3 = v => +v.toFixed(3);
+  const T = (x, y) => { const [a, b] = V(x, y); return `translate(${f3(a)} ${f3(b)})`; };
+  const markSvg = (ci, fill, k) => `<path d="${MARKS[COLORS[ci].m]}" transform="scale(${k})" fill="${fill}"/>`;
+
+  // ---- 絵（シンプルに: 無地の 芝生・太い 水路・大きな 池） ----
+  // 色を 明るく（k>0）・暗く（k<0）
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return "#" + [n >> 16, n >> 8 & 255, n & 255].map(v => f(v).toString(16).padStart(2, "0")).join(""); };
+  const WATER = "#a6dcf5", BANK = "#3d8cc0", GRASS = "#d3eab8";
+  // アヒル（横から 見た 形。右向き）。r は 体の 大きさ
+  const duckSvg = (ci, r) => {
+    const C = COLORS[ci].c, D = ci === 5 ? "#000" : shade(C, -.45), q = v => f3(v * r), sw = q(.12);
+    const eye = ci === 5 ? "#fff" : "#1d1d1d";
+    return `<path d="M${q(-1.05)} ${q(-.05)}L${q(-1.38)} ${q(-.48)}L${q(-.62)} ${q(-.22)}Z" fill="${C}" stroke="${D}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+      `<ellipse cy="${q(.12)}" rx="${q(1.1)}" ry="${q(.66)}" fill="${C}" stroke="${D}" stroke-width="${sw}"/>` +
+      `<ellipse cx="${q(-.12)}" cy="${q(.08)}" rx="${q(.52)}" ry="${q(.3)}" fill="${D}" opacity=".35"/>` +
+      `<path d="M${q(.9)} ${q(-.72)}L${q(1.42)} ${q(-.56)}L${q(.9)} ${q(-.38)}Z" fill="#f39a1e" stroke="#b5620a" stroke-width="${q(.08)}" stroke-linejoin="round"/>` +
+      `<circle cx="${q(.6)}" cy="${q(-.62)}" r="${q(.44)}" fill="${C}" stroke="${D}" stroke-width="${sw}"/>` +
+      `<circle cx="${q(.72)}" cy="${q(-.7)}" r="${q(.1)}" fill="${eye}"/>`;
+  };
+  function gradDefs() { return ""; }
+  // 池（水の 丸に 色の ふち、まん中に しるし）。#cup<番号> .hs が はねる
+  function cupSvg(nd) {
+    const C = COLORS[nd.color].c, K = COLORS[nd.color].ink || C, D = shade(C, -.35);
+    return `<g id="cup${nd.id}"><g class="hs">` +
+      `<circle r=".44" fill="${WATER}" stroke="${D}" stroke-width=".2"/><circle r=".44" fill="none" stroke="${C}" stroke-width=".13"/>` +
+      `<circle r=".2" fill="#fff" stroke="${K}" stroke-width=".04"/><g>${markSvg(nd.color, K, .13)}</g><g id="c${nd.id}"></g></g></g>`;
+  }
+  // アヒルの 小屋（上の はし）。次に出る アヒルを 3羽 まで 見せる
+  function hopperSvg() {
+    return `<path d="M-.88 -.3L0 -.76L.88 -.3Z" fill="#d9634a" stroke="#9e3f2b" stroke-width=".05" stroke-linejoin="round"/>` +
+      `<rect x="-.72" y="-.32" width="1.44" height=".64" rx=".1" fill="#f6e2b8" stroke="#a87a46" stroke-width=".05"/><g id="hop"></g>`;
+  }
+
+  // ---- 盤を作る ----
+  function buildMap() {
+    const town = g.town, svg = $("mapSvg");
+    const vx = -.62, vy = -2.2, wx = town.C - 1 + .62, wy = town.R - 1 + .62;
+    svg.setAttribute("viewBox", `${f3(vx)} ${f3(vy)} ${f3(wx - vx)} ${f3(wy - vy)}`);
+    const p = [`<rect x="-50" y="-50" width="120" height="120" fill="${GRASS}"/>`];
+    // 水路（土手 → 水）
+    const lines = town.nodes.map(nd => nd.pts.map(q => q.map(f3).join(" ")).join(" L"));
+    for (const [w, c] of [[.5, BANK], [.36, WATER]])
+      lines.forEach(d => p.push(`<path d="M${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`));
+    p.push(`<g id="hl"></g>`);
+    p.push(`<g transform="translate(${town.hx} -1.32)">${hopperSvg()}</g>`);
+    town.nodes.forEach(nd => { if (nd.leaf) p.push(`<g transform="translate(${nd.x} ${nd.y})">${cupSvg(nd)}</g>`); });
+    // 分かれ道の 水門（白い わくが おせる しるし。閉じた方に 門が 立つ）
+    town.nodes.forEach(nd => {
+      if (!nd.kids) return;
+      p.push(`<g transform="translate(${nd.x} ${nd.y})" class="sw" data-j="${nd.id}"><circle r=".6" fill="rgba(0,0,0,0)"/>` +
+        `<circle r=".4" fill="${WATER}" stroke="#fff" stroke-width=".08"/>` +
+        `<g class="arw" id="a${nd.id}"><rect x="-.27" y="-.08" width=".54" height=".16" rx=".05" fill="#7a5236" stroke="#4f331f" stroke-width=".03"/></g></g>`);
+    });
+    p.push(`<g id="bikes"></g><g id="fx"></g>`);
+    svg.innerHTML = p.join("");
+    svg.querySelectorAll(".sw").forEach(el => el.addEventListener("pointerdown", e => { e.preventDefault(); flip(+el.dataset.j); }));
+    g.bikes.forEach(b => { b.el = null; });
+    drawSwitches(true);
+    drawHopper();
+    drawBikes();
+  }
+  // 水門: 閉じた方の 出口に 門を 立て、進む方の 水路を 明るくする
+  function drawSwitches(instant) {
+    const town = g.town, hl = [];
+    town.nodes.forEach(nd => {
+      if (!nd.kids) return;
+      const open = town.nodes[nd.kids[g.sw[nd.id]]], shut = town.nodes[nd.kids[1 - g.sw[nd.id]]];
+      const cx = shut.pts[1][0] - shut.pts[0][0], cy = shut.pts[1][1] - shut.pts[0][1];
+      const a = $("a" + nd.id);
+      a.style.transition = instant ? "none" : "";
+      a.style.transform = `translate(${f3(cx * .3)}px, ${f3(cy * .3)}px) rotate(${cx ? 90 : 0}deg)`;
+      hl.push(open.pts.map(q => q.map(f3).join(" ")).join(" L"));
+    });
+    $("hl").innerHTML = hl.map(d => `<path d="M${d}" fill="none" stroke="#e9f8ff" stroke-width=".1" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  }
+  function flip(j) {
+    if (!g || g.ended || g.phase !== "input") return;
+    g.sw[j] ^= 1;
+    sfx.flip();
+    drawSwitches(false);
+  }
+  function drawCups() {}
+  function drawHopper() {
+    const hop = $("hop");
+    if (!hop) return;
+    const next = g.queue.slice(g.spawned, g.spawned + 3);
+    hop.innerHTML = next.map((c, i) => `<g transform="translate(${f3((i - 1) * .44)} .02)" opacity="${i ? .8 : 1}">${duckSvg(c, .15)}</g>`).join("");
+  }
+
+  // ---- アヒル ----
+  function posOf(b) {
+    let s = b.s;
+    for (let i = 1; i < b.pts.length; i++) {
+      const [x0, y0] = b.pts[i - 1], [x1, y1] = b.pts[i], l = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+      if (s <= l || i === b.pts.length - 1) { const k = l ? Math.min(1, s / l) : 0; return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k]; }
+      s -= l;
+    }
+    return b.pts[b.pts.length - 1];
+  }
+  function drawBikes() {
+    const box = $("bikes");
+    g.bikes.forEach(b => {
+      if (!b.el) { b.el = document.createElementNS("http://www.w3.org/2000/svg", "g"); b.el.innerHTML = `<g class="flipX"><g class="bob">${duckSvg(b.color, .24)}</g></g>`; b.fl = b.el.firstChild; box.appendChild(b.el); b.face = 1; }
+      const [x, y] = posOf(b);
+      // 横に 進むときは その向きを 向く（たて は そのまま）
+      if (b.px !== undefined && Math.abs(x - b.px) > 1e-4) b.face = x > b.px ? 1 : -1;
+      b.px = x;
+      b.el.setAttribute("transform", `translate(${f3(x)} ${f3(y)})`);
+      b.fl.setAttribute("transform", `scale(${b.face} 1)`);
+    });
+  }
+
+  function spawn(plan) {
+    const town = g.town, root = town.nodes[0], color = g.queue[g.spawned++];
+    const pts = edgePts(town, root.id);
+    g.plans.push(plan);
+    g.bikes.push({ color, node: root.id, pts, len: edgeLen(pts), s: 0, dist: 0, el: null });
+    sfx.drop();
+    drawHopper();
+  }
+
+  function step(dt) {
+    const L = LEVELS[g.level], town = g.town;
+    g.t += dt;
+    for (const b of g.bikes.slice()) {
+      b.s += L.speed * dt; b.dist += L.speed * dt;
+      while (b.s >= b.len) {
+        const nd = town.nodes[b.node];
+        if (nd.leaf) { land(b, nd); break; }
+        b.s -= b.len;
+        b.node = nd.kids[g.sw[nd.id]];
+        b.pts = edgePts(town, b.node); b.len = edgeLen(b.pts);
+        sfx.tick2();
+      }
+    }
+    // 次の アヒル（同時に 泳ぐ数・間かく・切りかえが 間に合うかを みて 出す）
+    if (g.spawned < ROUNDS && g.t >= g.nextAt && g.bikes.length < L.cap) {
+      const plan = canSpawn(town, L, g.plans, g.queue[g.spawned], g.t);
+      if (plan) { spawn(plan); g.nextAt = g.t + L.every; }
+    }
+  }
+
+  function land(b, nd) {
+    g.bikes.splice(g.bikes.indexOf(b), 1);
+    if (b.el) b.el.remove();
+    g.done++;
+    const ok = nd.color === b.color, hs = document.querySelector(`#cup${nd.id} .hs`);
+    const [x, y] = V(nd.x, nd.y);
+    const fx = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    fx.setAttribute("transform", `translate(${f3(x)} ${f3(y)})`);
+    if (ok) {
+      g.correct++; g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo);
+      const p = answerPoints(g.combo, g.level);
+      g.score += p;
+      $("liveScore").textContent = g.score.toLocaleString();
+      sfx.cup();
+      g.cupN[nd.id] = (g.cupN[nd.id] || 0) + 1;
+      drawCups();
+      setQ("ok", `⭕ 着いた！ +${p}` + (g.combo >= 2 ? `<small>${g.combo} れんぞく</small>` : ""));
+      fx.innerHTML = `<g class="spark"><circle r=".3" fill="none" stroke="#fff" stroke-width=".06"/><circle r=".18" fill="none" stroke="#fff" stroke-width=".05"/></g>`;
+    } else {
+      // ちがう池 → アヒルが 首を かしげて 出ていく
+      g.combo = 0;
+      sfx.miss();
+      setQ("ng", `あっ、ちがう 池でした`);
+      fx.innerHTML = `<g class="out">${duckSvg(b.color, .24)}</g><g class="pop"><circle cy="-.55" r=".2" fill="#8f8a80" stroke="#fff" stroke-width=".04"/><text y="-.47" text-anchor="middle" font-size=".26" font-weight="900" fill="#fff">?</text></g>`;
+    }
+    g.results.push(ok);
+    if (hs) { hs.classList.remove("ok", "ng"); void hs.getBoundingClientRect(); hs.classList.add(ok ? "ok" : "ng"); }
+    $("fx").appendChild(fx);
+    later(() => fx.remove(), 1200);
+    const mark = g.done;
+    later(() => { if (g && !g.ended && g.done === mark && g.phase === "input") setQ("", NEUTRAL); }, 1500);
+    if (LEVELS[g.level].cap === 1) g.nextAt = g.t + .8;
+    renderProg();
+    if (g.done >= ROUNDS) { g.total = g.t; g.phase = "over"; later(endGame, 1200); }
+  }
+
+  function loop(ts) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.1, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (!g || g.ended || g.phase !== "input") return;
+    step(dt);
+    drawBikes();
+    renderClock();
+  }
+
+  // ---- 画面の大きさに 合わせる ----
+  function fitTown() {
+    const box = $("map");
+    return { W: box.clientWidth || 1, H: box.clientHeight || 1 };
+  }
+  function makeDecor() { return []; }   // かざりは 置かない（見やすさ 優先）
+
+  function startGame() {
+    clearTimers(); stopLoop();
+    const level = data.level, L = LEVELS[level];
+    g = {
+      level, score: 0, correct: 0, combo: 0, maxCombo: 0, results: [], times: [], phase: "", ended: false,
+      total: 0, t: 0, done: 0, spawned: 0, nextAt: 1.2, bikes: [], plans: [], sw: {}, town: null, decor: [], queue: [], cupN: {},
+    };
+    $("liveScore").textContent = "0";
+    setQ("", NEUTRAL);
+    show("game");
+    // 盤を作る（ます目の たて・よこは 画面の形に 合わせる）
+    const { W, H } = fitTown(), town = makeTown(L, H / W);
+    g.town = town;
+    town.nodes.forEach(nd => { if (nd.kids) g.sw[nd.id] = rnd(0, 1); });
+    g.queue = makeQueue(town, ROUNDS);
+    g.decor = makeDecor(town);
+    buildMap();
+    renderProg(); renderClock();
+    later(() => {
+      if (!g || g.ended) return;
+      g.phase = "input";
+      lastTs = performance.now();
+      raf = requestAnimationFrame(loop);
+    }, 300);
+  }
+  // とちゅうで 画面を 回したときは 盤の形は そのまま（ちぢめて まん中に 出す）
+
+  function renderProg() {
+    $("prog").innerHTML = `<span class="pc">● <b>${g ? g.done : 0}</b> / ${ROUNDS}</span>`;
+  }
+  function nextQuestion() {}
+  // ============ 一時停止・やめる ============
+  function pause() {
+    if (!g || g.ended || g.phase !== "input") return;
+    g.phase = "paused"; clockRun(false);
+    $("quitDialog").classList.add("show");
+  }
+  $("btnQuit").onclick = pause;
+  $("btnContinue").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    if (g && g.phase === "paused") { g.phase = "input"; clockRun(true); }
+  };
+  $("btnQuitYes").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    clearTimers(); stopLoop(); clearTanks();
+    if (g) g.ended = true;
+    g = null;
+    renderIntro(); show("intro");
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // ============ 終了 ============
+  function endGame() {
+    g.ended = true; g.phase = "end";
+    clearTimers();
+    sfx.finish();
+    setQ("ok", "🦆 おつかれさまでした！");
+
+    const level = g.level, score = g.score;
+    const stars = starsFor(score, level);
+    const prevBest = data.best;
+    const prev = data.history.length ? data.history[data.history.length - 1] : null;
+    const isBest = score > prevBest;
+    const avg = g.times.length ? g.times.reduce((a, b) => a + b, 0) / g.times.length : 0;
+
+    // レベル自動調整: 16羽 のうち 15羽以上 着いた → 次のレベル / 10羽以下 → 1つ下げる
+    let levelMsg = "";
+    if (g.correct >= ROUNDS - 1 && level < 5) {
+      data.level = level + 1;
+      data.maxLevel = Math.max(data.maxLevel, data.level);
+      levelMsg = `🎉 レベルアップ！ 次は レベル${data.level}（${LEVELS[data.level].desc}）`;
+    } else if (g.correct <= ROUNDS - 6 && level > 1) {
+      data.level = level - 1;
+      levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
+    }
+    data.history.push({ date: today(), score, correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
+    data.history = data.history.slice(-100);
+    if (isBest) data.best = score;
+    save();
+
+    const r = { score, stars, isBest, prevBest, prev, levelMsg, correct: g.correct, total: g.total, avg, maxCombo: g.maxCombo };
+    later(() => renderResult(r), 1600);
+  }
+
+  // ============ 結果 ============
+  const MESSAGES = {
+    5: ["すばらしい！ 水路の 名人です", "おみごと！ いくつも 同時に さばけましたね", "先を 読んで 水門を 動かすのが とても上手です"],
+    4: ["とてもよくできました！", "いい調子ですね！", "ほとんどの アヒルが 池に 帰りました"],
+    3: ["よくできました！", "その調子でいきましょう", "小屋の 次の アヒルを 先に 見ておくと 楽になりますよ"],
+    2: ["おつかれさまでした！ 毎日つづけるのが大事です", "あしたはもっと伸びますよ"],
+    1: ["チャレンジしたことが えらい！", "小屋の 次の アヒルを 見て、先に 水門を 動かして おきましょう"],
+  };
+
+  function renderResult(r) {
+    stopLoop(); clearTanks();
+    show("result");
+    $("resTitle").textContent = r.isBest && r.prevBest > 0 ? "記録更新です！" : "おつかれさまでした！";
+    $("resMsg").textContent = "";
+    $("score").textContent = "0";
+    $("compare").innerHTML = "";
+    $("bestBadge").classList.remove("show");
+    $("dOk").textContent = `${r.correct}/${ROUNDS}`;
+    $("dTotal").textContent = fmtTime(r.total);
+    $("dAvg").textContent = `${ROUNDS - r.correct}`;
+    $("dCombo").textContent = `${r.maxCombo}`;
+    $("levelup").className = "levelup"; $("levelup").textContent = r.levelMsg;
+
+    const starsEl = $("stars");
+    starsEl.innerHTML = "";
+    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.className = "star"; s.textContent = "★"; starsEl.appendChild(s); }
+    renderRank();
+
+    const dur = 1300, t0 = performance.now();
+    let lastTick = 0;
+    const up = () => {
+      const now = performance.now();
+      const p = Math.min(1, (now - t0) / dur);
+      $("score").textContent = Math.round(r.score * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (now - lastTick > 70 && p < 1) { sfx.tick(); lastTick = now; }
+      if (p < 1) later(up, 30); else afterCount();
+    };
+    up();
+
+    function afterCount() {
+      for (let i = 0; i < r.stars; i++) later(() => { starsEl.children[i].classList.add("on"); sfx.star(i); }, 150 + i * 260);
+      later(() => {
+        $("resMsg").textContent = pickOne(MESSAGES[r.stars]);
+        if (r.prev) {
+          const diff = r.score - r.prev.score;
+          $("compare").innerHTML = diff > 0 ? `<span class="up">前回より ＋${diff.toLocaleString()}点 ↑</span>`
+            : diff === 0 ? `<span class="down">前回と おなじ点数</span>`
+            : `<span class="down">前回は ${r.prev.score.toLocaleString()}点</span>`;
+        } else $("compare").innerHTML = `<span class="up">はじめての記録です！</span>`;
+        if (r.isBest && r.prevBest > 0) { $("bestBadge").classList.add("show"); sfx.fanfare(); confetti(); }
+        else if (!r.isBest && r.prevBest > 0) $("compare").innerHTML += `<div style="font-size:.8em;color:#857f73">自己ベストまで あと ${(r.prevBest - r.score + 1).toLocaleString()}点</div>`;
+        if (r.levelMsg) $("levelup").classList.add("show");
+      }, 150 + r.stars * 260 + 150);
+    }
+  }
+
+  function renderRank() {
+    const last = data.history[data.history.length - 1];
+    const sorted = data.history.map((h, i) => ({ ...h, i })).sort((a, b) => b.score - a.score);
+    const myRank = sorted.findIndex(h => h.i === data.history.length - 1) + 1;
+    const medal = ["🥇", "🥈", "🥉", "4位", "5位"];
+    let html = "";
+    for (let k = 0; k < 5; k++) {
+      const h = sorted[k];
+      if (!h) { html += `<li><span>${medal[k]}</span><b>--</b></li>`; continue; }
+      const me = h.i === data.history.length - 1;
+      const [, m, d] = h.date.split("-");
+      html += `<li class="${me ? "me" : ""}"><span>${medal[k]} ${me ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`}</span><b>${h.score.toLocaleString()}</b></li>`;
+    }
+    if (myRank > 5 && last) html += `<li class="me"><span>${myRank}位 今回</span><b>${last.score.toLocaleString()}</b></li>`;
+    $("rank").innerHTML = html;
+  }
+
+  // ============ 点数のうつりかわり（折れ線グラフ・SVG） ============
+  const TREND_N = 10;   // さいきん何回ぶんを線でつなぐか
+  function niceStep(x) {
+    if (!(x > 0)) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function renderTrend(animate) {
+    const svg = $("trendSvg"), NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const hist = data.history.slice(-TREND_N), n = hist.length;
+    const total = data.history.length;
+    $("trendSub").textContent = total ? `これまで ${total >= 100 ? "100回以上" : total + "回"} あそびました` : "";
+    if (!n) { $("trendNote").textContent = ""; return; }
+    const W = Math.max(260, svg.clientWidth || 600), H = Math.max(180, svg.clientHeight || 300);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const big = W >= 560, fs = big ? 19 : 14;
+    const mk = (tag, attrs, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      svg.appendChild(e); return e;
+    };
+    const fade = (e, delay) => { if (animate) { e.classList.add("t-fade"); e.style.animationDelay = delay + "ms"; } return e; };
+
+    // たての目もり（きりのいい数で4〜5本）
+    const best = Math.max(data.best || 0, ...hist.map(h => h.score));
+    let lo = Math.min(...hist.map(h => h.score)), hi = best;
+    const step = niceStep(Math.max(hi - lo, hi * .2, 50) / 4);
+    // 上下に少しすき間をあけて、点が枠のふちに乗らないようにする
+    lo = Math.max(0, Math.floor((lo - step * .4) / step) * step); hi = Math.ceil((hi + step * .4) / step) * step;
+    if (hi <= lo) hi = lo + step;
+    const padL = Math.max(44, fs * .62 * hi.toLocaleString().length + 14), padR = big ? 26 : 16;
+    const padT = fs * 1.9, padB = fs * 3.3;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const Y = v => padT + ph * (1 - (v - lo) / (hi - lo));
+    const gut = Math.min(28, pw * .06);
+    const X = i => n === 1 ? padL + pw / 2 : padL + gut + i * (pw - gut * 2) / (n - 1);
+
+    for (let v = lo; v <= hi + 1e-6; v += step) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(v), y2: Y(v), stroke: "#ece7dc", "stroke-width": 1.5 });
+      mk("text", { x: padL - 8, y: Y(v) + fs * .35, "text-anchor": "end", "font-size": fs * .9, "font-weight": 700, fill: "#9a948b" }, v.toLocaleString());
+    }
+    // 自己ベストの線
+    if (best > 0) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(best), y2: Y(best), stroke: "#e9a614", "stroke-width": 2, "stroke-dasharray": "6 6" });
+      mk("text", { x: W - padR, y: Y(best) - 6, "text-anchor": "end", "font-size": fs * .85, "font-weight": 800, fill: "#c98a0c" }, `自己ベスト ${best.toLocaleString()}`);
+    }
+    // 線の下をうすくぬる
+    const pts = hist.map((h, i) => [X(i), Y(h.score)]);
+    if (n > 1) {
+      const area = mk("path", { d: `M${pts[0][0]},${Y(lo)} ` + pts.map(q => `L${q[0]},${q[1]}`).join(" ") + ` L${pts[n - 1][0]},${Y(lo)} Z`, fill: "rgba(72,163,143,.12)" });
+      fade(area, 500);
+      const line = mk("polyline", { points: pts.map(q => q.join(",")).join(" "), fill: "none", stroke: "#48a38f", "stroke-width": big ? 4 : 3, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      if (animate) {
+        let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        line.style.strokeDasharray = len; line.style.strokeDashoffset = len; line.classList.add("t-line");
+      }
+    }
+    // 点と、下の日付・レベル（せまい画面では1つおきに出す。今回はかならず出す）
+    const gap = n > 1 ? (pw - gut * 2) / (n - 1) : pw;
+    const every = gap < fs * 2.9 ? 2 : 1;
+    hist.forEach((h, i) => {
+      const showX = (n - 1 - i) % every === 0;
+      const now = i === n - 1, [x, y] = pts[i];
+      const [, m, d] = h.date.split("-");
+      const label = now ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`;
+      const delay = n > 1 ? 1100 * i / (n - 1) : 0;
+      fade(mk("circle", { cx: x, cy: y, r: now ? (big ? 11 : 8) : (big ? 6 : 5), fill: now ? "#e0822e" : "#fff", stroke: now ? "#fff" : "#48a38f", "stroke-width": now ? 3 : 2.5 }), delay);
+      if (showX) fade(mk("text", { x, y: H - padB + fs * 1.35, "text-anchor": "middle", "font-size": fs * (now ? 1 : .85), "font-weight": now ? 900 : 700, fill: now ? "#d9822f" : "#857f73" }, label), delay);
+      if (showX && Number.isFinite(h.level)) fade(mk("text", { x, y: H - padB + fs * 2.55, "text-anchor": "middle", "font-size": fs * .75, "font-weight": 700, fill: "#aaa296" }, `Lv${h.level}`), delay);
+      if (now) {
+        // 線と重ならない側に点数を書く（前の点が上なら下か左、そうでなければ上）
+        const r0 = big ? 11 : 8, fromAbove = n > 1 && pts[n - 2][1] < y;
+        let tx = Math.min(Math.max(x, padL + 30), W - padR - 30), ty = y - r0 - 6, anchor = "middle";
+        if (fromAbove) {
+          if (y + r0 + fs * 1.2 < H - padB - 2) ty = y + r0 + fs * 1.1;
+          else { tx = x - r0 - 8; ty = y + fs * .4; anchor = "end"; }
+        } else if (ty - fs < 0) ty = y + r0 + fs * 1.1;
+        fade(mk("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": fs * 1.15, "font-weight": 900, fill: "#d9822f", stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" }, h.score.toLocaleString()), delay + 150);
+      }
+    });
+
+    // ひとこと
+    const note = $("trendNote");
+    while (note.firstChild) note.removeChild(note.firstChild);
+    if (n === 1) note.textContent = "あそぶたびに 点がつながって グラフになります";
+    else {
+      const prev = hist.slice(0, -1), avg = Math.round(prev.reduce((a, h) => a + h.score, 0) / prev.length);
+      note.append(`それまでの${prev.length}回の平均は `);
+      const bEl = document.createElement("b"); bEl.textContent = `${avg.toLocaleString()}点`; note.append(bEl);
+      note.append(hist[n - 1].score >= avg ? "。平均より上です！" : "。つぎは平均こえを めざしましょう");
+    }
+  }
+  let trendResizeT = 0;
+  addEventListener("resize", () => {
+    clearTimeout(trendResizeT);
+    trendResizeT = setTimeout(() => { if ($("trend").classList.contains("active")) renderTrend(false); }, 150);
+  });
+
+  function confetti() {
+    const box = document.createElement("div");
+    box.className = "confetti";
+    const colors = ["#e0822e", "#f2c14e", "#2f7d6d", "#48a38f", "#d8433a", "#3b5bd6", "#e86fa5"];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      p.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      p.style.animationDelay = (Math.random() * .5) + "s";
+      if (Math.random() < .3) { p.style.borderRadius = "50%"; p.style.width = p.style.height = "10px"; }
+      box.appendChild(p);
+    }
+    $("app").appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
+  $("btnNext").onclick = () => { clearTimers(); sfx.tap(); show("trend"); renderTrend(true); };
+  $("btnRetry").onclick = () => { audio(); startCountdown(); };
+  $("btnEnd").onclick = () => { clearTimers(); renderIntro(); show("intro"); };
+
+  renderIntro();
+})();
+</script>
+
+<script>
+  if (/[?&]d=1\b/.test(location.search)) {
+    const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");
+    end.textContent = "次へ ›"; end.className = "big-btn"; retry.className = "sub-btn";
+    end.parentNode.append(end);
+    end.onclick = () => { location.href = "./#next"; };
+  }
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
