@@ -575,6 +575,7 @@
   const $ = id => document.getElementById(id);
   const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ============ 保存データ ============
   const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
@@ -670,6 +671,12 @@
     5: { desc: "名人の倉庫（15〜30こ）", mult: 2.5, n: [15, 30], spec: {
       1: { gw: 4, gd: 4, maxH: 4 }, 2: { gw: 5, gd: 4, maxH: 4 }, 3: { gw: 5, gd: 5, maxH: 5 } } },
   };
+  // 離れた 山に 分けて 積む 問題: count = 8問中 何問 / piles = 山の 数。1問目は いつも 1つの かたまり
+  const SCATTER = { 1: { count: [2, 2], piles: [2, 2] }, 2: { count: [3, 4], piles: [2, 3] }, 3: { count: [3, 4], piles: [2, 3] }, 4: { count: [3, 4], piles: [3, 4] }, 5: { count: [3, 4], piles: [3, 4] } };
+  function makePiles(level) {
+    const sc = SCATTER[level], at = shuffle([1, 2, 3, 4, 5, 6, 7]).slice(0, rnd(...sc.count));
+    return Array.from({ length: ROUNDS }, (_, i) => at.includes(i) ? rnd(...sc.piles) : 1);
+  }
   // qi問目（0〜7）の箱の数のはんい: 1問目から8問目へ まっすぐ増やし、±1のゆらぎをつける
   function boxRange(level, qi) {
     const [lo, hi] = LEVELS[level].n, c = lo + (hi - lo) * qi / (ROUNDS - 1);
@@ -757,7 +764,7 @@
         if (nyr <= .001) continue;
         if (still && has(k.x + nx, k.y + ny, k.z)) continue;
         const nxr = nx * c - ny * sn;
-        if (mode === "id") poly(sideFace(k.x, k.y, z, nx, ny), "#000");
+        if (mode === "id") poly(sideFace(k.x, k.y, z, nx, ny), k.z ? "#000" : `rgb(${10 + k.col * 6},250,120)`);
         else poly(sideFace(k.x, k.y, z, nx, ny), col(.74 - .16 * nxr), stroke);
       }
       if (still && has(k.x, k.y, k.z + 1)) continue;
@@ -779,14 +786,19 @@
     const view = fitView(st, 220, 220, 0);
     render(vctx, 220, 220, st, view, th, "id");
     const d = vctx.getImageData(0, 0, 220, 220).data;
-    const counts = new Array(st.cols.length).fill(0);
+    const counts = new Array(st.cols.length).fill(0), feet = counts.slice();
     for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 1] === 250 && d[i + 2] === 120 && d[i + 3] === 255) {
+        const idx = (d[i] - 10) / 6;   // 床に ついている 箱の 横の面
+        if (Number.isInteger(idx) && idx >= 0 && idx < feet.length) feet[idx]++;
+      }
       if (d[i + 1] === 250 && d[i + 2] === 60 && d[i + 3] === 255) {
         const idx = (d[i] - 10) / 6;
         if (Number.isInteger(idx) && idx >= 0 && idx < counts.length) counts[idx]++;
       }
     }
     const area = view.s * view.s * SIN;
+    st.feet = feet.map(n => n / (view.s * view.s * COS));
     return counts.map(n => n / area);
   }
 
@@ -797,7 +809,22 @@
     st.n = st.cubes.length;
     st.maxH = Math.max(...st.cols.map(c => c.h));
   }
-  function genStruct(level, qi) {
+  // 5×5の 床 ぜんぶを 使って、離れた 山に なる マスを えらぶ（山と 山の 間は ななめも 1マス以上 あける）
+  function scatterCells(piles, k) {
+    const near = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) < 2;
+    const groups = [], all = [];
+    for (let x = 0; x < FLOOR; x++) for (let y = 0; y < FLOOR; y++) all.push([x, y]);
+    for (const c of shuffle(all)) if (groups.length < piles && groups.every(gr => !near(gr[0], c))) groups.push([c]);
+    if (groups.length < piles) return null;
+    for (let n = piles, guard = 0; n < k && guard < 300; guard++) {
+      const gr = pickOne(groups), [x, y] = pickOne(gr), [dx, dy] = pickOne(SIDES), c = [x + dx, y + dy];
+      if (c[0] < 0 || c[1] < 0 || c[0] >= FLOOR || c[1] >= FLOOR) continue;
+      if (gr.some(q => q[0] === c[0] && q[1] === c[1]) || groups.some(o => o !== gr && o.some(q => near(q, c)))) continue;
+      gr.push(c); n++;
+    }
+    return groups.flatMap((gr, i) => gr.map(([x, y]) => [x, y, i]));
+  }
+  function genStruct(level, qi, piles = 1) {
     const sp = LEVELS[level].spec[stageOf(qi)], range = boxRange(level, qi);
     let last = null;
     for (let t = 0; t < 600; t++) {
@@ -807,6 +834,12 @@
       const kMin = Math.ceil(target / sp.maxH * 1.15), kMax = Math.max(kMin, Math.min(sp.gw * sp.gd, Math.floor(target / 1.5)));
       const k = Math.min(sp.gw * sp.gd, rnd(kMin, kMax));
       // つながった形にマスを選ぶ
+      let cols;
+      if (piles > 1) {
+        const cs = scatterCells(piles, Math.max(piles, k));
+        if (!cs || cs.length > target || cs.length * sp.maxH < target) continue;
+        cols = cs.map(([x, y, pile]) => ({ x, y, h: 1, pile }));
+      } else {
       const cells = new Map(); const key = (x, y) => x + "," + y;
       const sx = rnd(0, sp.gw - 1), sy = rnd(0, sp.gd - 1); cells.set(key(sx, sy), [sx, sy]);
       let guard = 0;
@@ -819,7 +852,8 @@
       const cv0 = [...cells.values()], xs = cv0.map(c => c[0]), ys = cv0.map(c => c[1]);
       const center = (lo, hi) => Math.floor((FLOOR - (hi - lo + 1) + rnd(0, 1)) / 2) - lo;
       const offX = center(Math.min(...xs), Math.max(...xs)), offY = center(Math.min(...ys), Math.max(...ys));
-      const cols = cv0.map(([x, y]) => ({ x: x + offX, y: y + offY, h: 1 }));
+      cols = cv0.map(([x, y]) => ({ x: x + offX, y: y + offY, h: 1 }));
+      }
       let sum = cols.length;
       // 半分は「高いところをさらに高く」して、塔や階段ができるようにする
       const pickTall = () => { const w = cols.map(c => c.h * c.h); let r = Math.random() * w.reduce((a, b) => a + b, 0); return cols.find((c, i) => (r -= w[i]) < 0) || cols[0]; };
@@ -839,9 +873,12 @@
       // 最初の向きで「どの列も上の面がしっかり見える」ものだけ使う（見えない箱は、見える箱の下にあるものだけ）
       const front = topVisibility(st, YAW0);
       if (Math.min(...front) < (relax ? .55 : .7)) continue;
+      // 離れた山は、どの山も 床に ついた 箱の 横が 見えること（足もとが かくれると 高さが 分からないので）
+      if (piles > 1 && Array.from({ length: piles }, (_, p) => Math.max(...st.cols.map((c, i) => c.pile === p ? st.feet[i] : 0))).some(v => v < .35)) continue;
       st.fair = true;
       return st;
     }
+    if (piles > 1) return genStruct(level, qi, piles - 1);   // うまく 作れないときは 山を 1つ へらす
     last.fair = false;
     return last;
   }
@@ -963,7 +1000,7 @@
   function startGame() {
     clearTimers(); cleanupField();
     g = {
-      level: data.level, qi: -1, stage: 1, score: 0, correct: 0, miss: 0, combo: 0, maxCombo: 0,
+      level: data.level, piles: makePiles(data.level), qi: -1, stage: 1, score: 0, correct: 0, miss: 0, combo: 0, maxCombo: 0,
       times: [], results: [], phase: "", ended: false, peekLeft: 0, peekUsed: false,
       total: 0, qTime: 0, clockOn: false, clockFrom: 0, baseView: null, spinView: null,
     };
@@ -1013,7 +1050,7 @@
       sfx.stage();
     }
     renderProg();
-    cur = genStruct(g.level, g.qi);
+    cur = genStruct(g.level, g.qi, g.piles[g.qi]);
     cur.hue = HUES[g.qi % HUES.length];
     theta = YAW0;
     sizeCanvas();
