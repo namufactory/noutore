@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f4f1ea">
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
-<title>ぴったり あてはめ</title>
+<title>手がかり推理</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="脳トレ">
@@ -125,7 +125,7 @@
   .shop img, .ghost img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   .badge { display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 900; line-height: 1; border: .09em solid #fff; box-shadow: 0 .08em .16em rgba(0,0,0,.4); }
   .info { min-width: 0; padding: 8px 10px; background: #fff; border-bottom: 3px solid #b9c8d4; color: #1f2c38; }
-  .info .lead { font-size: 17px; font-weight: 800; line-height: 1.45; }
+  .info .lead { word-break: keep-all; font-size: 17px; font-weight: 800; line-height: 1.45; }
   .clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .clues button { width: 100%; text-align: left; border: 1.5px solid #c3d0da; border-radius: 8px; background: #f7fafc; padding: 2px 9px; font-size: 17px; font-weight: 800; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
   .clues li { display: grid; }
@@ -220,6 +220,15 @@
   .floor .tok { background: #fff; } .floor .slot.empty { background: #fffdf6; }
   .vac { width: var(--u); height: var(--th, var(--u)); border-radius: calc(var(--u) * .1); background: repeating-linear-gradient(#7c8b97 0 5px, #697884 5px 10px); display: grid; place-items: center; } .vac i { display: none; }
   .vac small { background: #f3f5f7; color: #43525e; font-size: max(10px, calc(var(--u) * .17)); font-weight: 800; padding: 1px 3px; border-radius: 4px; white-space: nowrap; }
+  /* 予定・値段・ピラミッド */
+  .nm .em { font-style: normal; margin-right: 1px; } .nm .em.big { font-size: 1.35em; line-height: 1; }
+  .day { display: flex; gap: 4px; } .day > div { padding: 4px 4px 6px; border-radius: 10px; background: #ffe9b0; border: 3px solid #d9a530; } .day > .pm { background: #d5e2f5; border-color: #7d9bc8; }
+  .day i { display: block; text-align: center; font-style: normal; font-weight: 900; font-size: max(15px, calc(var(--u) * .26)); line-height: 1.2; margin-bottom: 4px; white-space: nowrap; } .day i small { display: block; font-size: .72em; }
+  .day .tok { background: #fff; } .yotei .fr { height: var(--u); font-size: calc(var(--u) * .66); }
+  @media (max-width: 360px) { .day { gap: 2px; } .day > div { padding: 3px 1px 4px; border-width: 2px; } .day i { font-size: 13.5px; } }
+  .shelf { display: flex; gap: calc(var(--u) * .14); padding: calc(var(--u) * .12); background: #b98349; border: 4px solid #7d5227; border-radius: 10px; } .shelf > div { position: relative; display: grid; justify-items: center; gap: 4px; padding: calc(var(--u) * .06) calc(var(--u) * .06) 2px; border-radius: 10px; background: #fff3d8; }
+  .shelf em { font-style: normal; font-weight: 900; font-size: max(14px, calc(var(--u) * .24)); line-height: 1.2; } .nedan .tok { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); } .nedan .pool .tok { box-shadow: 0 2px 5px rgba(0,0,0,.4); } .nedan .tok.sel { box-shadow: 0 0 0 4px #e08a00; }
+  .pyr { display: grid; justify-items: center; gap: 4px; } .pyr > div { display: flex; gap: 4px; } .pyr > div > .num { background: #ffe9b0; border-radius: calc(var(--u) * .12); box-shadow: inset 0 0 0 2px #c79a3c; } .pyra .tok { background: #fff; } .pyra .tok, .pyra .slot { border-radius: calc(var(--u) * .12); } .pyr .tok { box-shadow: inset 0 0 0 3px #2b7fd0; } .ans .pyr .tok { box-shadow: inset 0 0 0 3px #1f8a4d; } .pyr .tok.sel { box-shadow: 0 0 0 4px #e08a00; } .pyra .num { font-size: calc(var(--u) * .54); }
   .ground { height: calc(var(--u) * .1); margin: 0 -6px; background: #7a8c5a; border-radius: 0 0 6px 6px; }
   /* 丸テーブル */
   .round { position: relative; width: calc(var(--u) * (var(--R) * 2 + 1)); height: calc(var(--u) * var(--R) * 2 + var(--th)); } .round .slot { position: absolute; } .round .tok { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
@@ -400,7 +409,7 @@
     .prog i { width: 24px; height: 24px; }
     .score-pill { height: 58px; font-size: 30px; padding: 0 20px 0 14px; border-radius: 29px; }
     .qbar { font-size: 32px; }
-    .info { padding: 14px 24px; } .info .lead { font-size: 25px; } .clues { gap: 7px; } .clues button { font-size: 24px; padding: 3px 16px; border-radius: 12px; } .k-shima .clues, .k-kumi .clues, .k-heya .clues, .k-maru .clues, .k-mochi .clues { grid-template-columns: 1fr 1fr; } .k-shima .clues button { font-size: 22px; } .k-kumi .clues button, .k-heya .clues button, .k-maru .clues button, .k-mochi .clues button { font-size: 20px; padding: 3px 10px; } .board { margin: 16px 20px; }
+    .info { padding: 14px 24px; } .info .lead { font-size: 25px; } .clues { gap: 7px; } .clues button { font-size: 24px; padding: 3px 16px; border-radius: 12px; } .k-shima .clues, .k-kumi .clues, .k-heya .clues, .k-maru .clues, .k-mochi .clues, .k-yotei .clues, .k-nedan .clues { grid-template-columns: 1fr 1fr; } .k-shima .clues button { font-size: 22px; } .k-kumi .clues button, .k-heya .clues button, .k-maru .clues button, .k-mochi .clues button, .k-yotei .clues button { font-size: 20px; padding: 3px 10px; } .board { margin: 16px 20px; }
     .ctl { padding: 14px 24px calc(env(safe-area-inset-bottom) + 18px); } .acts { gap: 14px; } .acts button { height: 74px; font-size: 24px; border-radius: 16px; } #btnGive { font-size: 34px; }
     .foot { gap: 14px; padding: 14px 24px calc(env(safe-area-inset-bottom) + 18px); } .nextBtn { height: 78px; font-size: 32px; } .foot .sub { height: 78px; font-size: 25px; }
     .res-title { font-size: 38px; margin-top: 14px; }
@@ -431,7 +440,7 @@
     .app { max-width: none; }
     .screen:not(#game) { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
     .shop { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-    .info { border-bottom: none; border-right: 4px solid #b9c8d4; padding: 16px; } .clues { gap: 6px; } .clues button { font-size: 19.5px; padding: 4px 10px; line-height: 1.4; } .k-shima .clues, .k-kumi .clues, .k-heya .clues, .k-maru .clues, .k-mochi .clues { grid-template-columns: 1fr; } .k-shima .clues { gap: 9px; } .k-kumi .clues button, .k-heya .clues button, .k-maru .clues button, .k-mochi .clues button { font-size: 19.5px; padding: 4px 10px; } .info .lead { font-size: 23px; }
+    .info { border-bottom: none; border-right: 4px solid #b9c8d4; padding: 16px; } .clues { gap: 6px; } .clues button { font-size: 19.5px; padding: 4px 10px; line-height: 1.4; } .k-shima .clues, .k-kumi .clues, .k-heya .clues, .k-maru .clues, .k-mochi .clues, .k-yotei .clues, .k-nedan .clues { grid-template-columns: 1fr; } .k-shima .clues { gap: 9px; } .k-kumi .clues button, .k-heya .clues button, .k-maru .clues button, .k-mochi .clues button, .k-yotei .clues button { font-size: 19.5px; padding: 4px 10px; } .info .lead { font-size: 23px; }
     .ctl, .foot { border-top: none; border-right: 4px solid #b9c8d4; padding: 10px 16px calc(env(safe-area-inset-bottom) + 14px); } .acts { grid-template-columns: 1fr 1fr; gap: 10px; } .acts button { height: 58px; font-size: 20px; } #btnGive { grid-column: 1 / 3; height: 70px !important; font-size: 30px; }
     .foot { flex-direction: column; } .foot button { flex: none !important; width: 100%; height: 66px !important; font-size: 24px !important; }
     .board { grid-column: 2; grid-row: 1 / 3; margin: 14px; }
@@ -461,13 +470,13 @@
     </div>
     <div class="hero">
       <div class="scene" id="heroScene"></div>
-      <h2>ぴったり あてはめ</h2>
+      <h2>手がかり推理</h2>
       <span class="chip">論理力</span>
     </div>
     <div class="howto">
       <ol>
         <li>絵の <b>「？」の ところ</b>に、下の こまを 指で 運んで 当てはめます</li>
-        <li><b>島の 名前・組分け・マンション</b>など、9種類から 毎回 6問 出ます</li>
+        <li><b>島の 名前・一日の 予定・くだものの 値段</b>など、12種類から 毎回 6問 出ます</li>
         <li>まちがえても 考え直せます。使い終わった 手がかりは、おすと 線で 消せます</li>
       </ol>
     </div>
@@ -968,13 +977,118 @@
     }
   }
 
-  // 9種類から 6種類。前の 回に 出なかった ものを 先に えらぶ
-  const MAKE = { shima: makeShima, kumi: makeKumi, jun: makeJun, moyo: makeMoyo, heya: makeHeya, maru: makeMaru, mochi: makeMochi, kuda: makeKuda, gokei: makeGokei };
-  const KINDS = Object.keys(MAKE);
-  function makePlan(last) {
-    const old = Array.isArray(last) ? last : [], p = [...shuffle(KINDS.filter(k => !old.includes(k))), ...shuffle(KINDS.filter(k => old.includes(k)))];
-    return shuffle(p.slice(0, ROUNDS));
+  // ============ さらに 追加の 3種類 ============
+  // yotei: 用事の 数 ／ nedan: くだもの n・あまる 数・まとめ買い(many) ／ pyra: 段・空欄・あまる 数・いちばん下の 段の 空欄（base 以上）・引き算と 足し算だけでは 最後まで いけない(deep)
+  const MORE2 = {
+    1: { yotei: { n: 5, max: 5 }, nedan: { n: 3, extra: 1, max: 4, hi: 9 }, pyra: { h: 3, blank: 3, extra: 0, hi: 5, base: 1 } },
+    2: { yotei: { n: 5, max: 5, hard: 1 }, nedan: { n: 4, extra: 0, max: 5, hi: 12 }, pyra: { h: 4, blank: 5, extra: 0, hi: 5, base: 2 } },
+    3: { yotei: { n: 6, max: 6 }, nedan: { n: 4, extra: 1, max: 5, hi: 12, hard: 1 }, pyra: { h: 4, blank: 6, extra: 1, hi: 5, base: 2 } },
+    4: { yotei: { n: 6, max: 6, hard: 1 }, nedan: { n: 5, extra: 1, max: 6, hi: 15, hard: 1 }, pyra: { h: 4, blank: 7, extra: 1, hi: 7, base: 2, deep: 1 } },
+    5: { yotei: { n: 7, max: 7, hard: 1 }, nedan: { n: 5, extra: 2, max: 6, hi: 15, hard: 2 }, pyra: { h: 5, blank: 9, extra: 1, hi: 5, base: 3, deep: 1 } },
+  };
+  for (const k in MORE2) Object.assign(LEVELS[k], MORE2[k]);
+  Object.assign(GOAL, {
+    yotei: () => "一日の 予定を 並べよう",
+    nedan: () => "くだものの 値段は いくら？",
+    pyra: () => "数の ピラミッドを うめよう",
+  });
+  const TODO = [["犬の散歩", "🐕"], ["買い物", "🛒"], ["歯医者", "🦷"], ["洗たく", "👕"], ["読書", "📖"], ["電話", "📞"], ["郵便局", "📮"], ["花の水やり", "🌷"], ["体操", "🤸"], ["美容院", "💇"]];
+  const FRUITS = ["りんご", "バナナ", "ぶどう", "みかん", "キウイ"];
+  const hourOf = h => `${h < 12 ? "午前" : "午後"}${h < 12 ? h : h - 12}時`;
+
+  // ---- 一日の 予定: 時刻の 決まった 空欄に 用事を 入れる。「〜の 2時間あと」は 時刻の 引き算 ----
+  function makeYotei(L) {
+    const n = L.n, all = permsOf(n);
+    for (;;) {
+      const T = shuffle([7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18]).slice(0, n).sort((a, b) => a - b), am = T.filter(t => t < 12).length;
+      if (am < 2 || n - am < 2) continue;
+      const who = shuffle(seq(TODO.length)).slice(0, n), ans = shuffle(seq(n)), nm = t => TODO[who[t]][0], C = [];
+      const add = (type, w, text, f) => C.push({ type, w, text, f });
+      for (let a = 0; a < n; a++) {
+        const p = ans[a], half = T[p] < 12;
+        add("half", 1.5, `${nm(a)}は ${half ? "午前" : "午後"}`, v => T[v[a]] < 12 === half);
+        if (p === 0) add("at", 1, `${nm(a)}は いちばん 先`, v => v[a] === 0);
+        for (let b = 0; b < n; b++) {
+          if (a === b) continue;
+          const d = T[p] - T[ans[b]];
+          if (d > 0 && d < 7) add("after", 5, `${nm(a)}は ${nm(b)}の ${d}時間あと`, v => T[v[a]] - T[v[b]] === d);
+          if (d < 0) add("before", 2, `${nm(a)}は ${nm(b)}より 先`, v => v[a] < v[b]);
+          if (p - ans[b] === 1) add("next", 2, `${nm(b)}の 次の 用事は ${nm(a)}`, v => v[a] - v[b] === 1);
+        }
+      }
+      const list = pickClues(all, C, L.hard ? { half: 1, at: 0, after: 3, before: 2, next: 1 } : { half: 2, at: 1, after: 2, before: 1, next: 2 }, L.max, .8);
+      if (list && list.some(c => c.type === "after") && told(list, seq(n).map(nm))) return withClues({ kind: "yotei", n, T, who, ans, given: [], slots: n }, list);
+    }
   }
+
+  // ---- くだものの 値段: 買い物の 合計から 1つずつの 値段を 見つける。こま = 数、空欄 = くだもの ----
+  function makeNedan(L) {
+    const n = L.n, m = n + L.extra, all = [];
+    // v[数の こま] = くだもの（あまる 数は null）
+    (function f(v, used) { if (used.length === n) { const o = Array(m).fill(null); used.forEach((t, s) => { o[t] = s; }); all.push(o); return; } for (let t = 0; t < m; t++) if (!used.includes(t)) f(v, [...used, t]); })([], []);
+    for (;;) {
+      const num = shuffle(seq(L.hi)).slice(0, m).map(x => x + 1).sort((a, b) => a - b), pick = shuffle(seq(m)).slice(0, n), fr = shuffle(seq(5)).slice(0, n);
+      const ans = Array(m).fill(null); pick.forEach((t, s) => { ans[t] = s; });
+      const nm = s => FRUITS[fr[s]], val = (v, s) => num[v.indexOf(s)], C = [], add = (type, w, text, f) => C.push({ type, w, text, f });
+      const buy = (type, w, list) => { const sum = list.reduce((x, s) => x + val(ans, s), 0); add(type, w, `${list.map(nm).join(" ＋ ")} ＝ ${sum}円`, v => list.reduce((x, s) => x + val(v, s), 0) === sum); };
+      for (let a = 0; a < n; a++) {
+        buy("twin", 1.5, [a, a]);
+        for (let b = 0; b < n; b++) {
+          if (a === b) continue;
+          const d = val(ans, a) - val(ans, b);
+          if (a < b) buy("two", 3, [a, b]);
+          buy("mix", 3, [a, a, b]);
+          if (d > 0) { add("diff", 2, `${nm(a)}は ${nm(b)}より ${d}円 高い`, v => val(v, a) - val(v, b) === d); add("more", 1, `${nm(a)}は ${nm(b)}より 高い`, v => val(v, a) > val(v, b)); }
+          if (d > 0 && d === val(ans, b)) add("diff", 2, `${nm(a)}は ${nm(b)}の 2倍の 値段`, v => val(v, a) === 2 * val(v, b));
+          for (let c = b + 1; c < n; c++) if (a < b) buy("three", 2, [a, b, c]);
+        }
+      }
+      const list = pickClues(all, C, [{ twin: 1, two: 2, mix: 0, diff: 1, more: 1, three: 0 }, { twin: 0, two: 2, mix: 1, diff: 1, more: 1, three: 1 }, { twin: 0, two: 1, mix: 2, diff: 1, more: 1, three: 2 }][L.hard || 0], L.max, .8);
+      if (list && list.length >= n - 1 && seq(n).filter(s => !list.some(c => c.text.includes(nm(s)))).length < (L.extra ? 1 : 2)) return withClues({ kind: "nedan", n: m, m: n, fr, num, ans, given: [], slots: n }, list);
+    }
+  }
+
+  // ---- 数の ピラミッド: 下の 2つを たすと 上の 数 ----
+  function makePyra(L) {
+    const h = L.h, N = h * (h + 1) / 2, row = [], start = y => y * (y + 1) / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x <= y; x++) row.push(y);
+    const trio = seq(start(h - 1)).map(k => [k, k + row[k] + 1, k + row[k] + 2]);
+    for (;;) {
+      const num = Array(N).fill(0);
+      for (let k = N - 1; k >= 0; k--) num[k] = row[k] === h - 1 ? rnd(1, L.hi) : num[k + row[k] + 1] + num[k + row[k] + 2];
+      const hole = shuffle(seq(N)).slice(0, L.blank).sort((a, b) => a - b), right = hole.map(k => num[k]);
+      if (hole.filter(k => row[k] === h - 1).length < L.base) continue;   // 下の 段が ぜんぶ 見えていると、足すだけで できてしまう
+      if (L.deep) {
+        const open = new Set(hole);
+        for (let go = true; go;) { go = false; for (const t of trio) { const u = t.filter(k => open.has(k)); if (u.length === 1) { open.delete(u[0]); go = true; } } }
+        if (!open.size) continue;
+      }
+      const near = trio.filter(t => t.filter(k => hole.includes(k)).length === 1).length;
+      if (h > 3 && near > 2 || new Set(right).size < L.blank * .6) continue;
+      const extra = seq(L.extra).map(() => Math.max(1, pickOne(right) + pickOne([-2, -1, 1, 2]))), tiles = [...right, ...extra], now = num.map((x, k) => hole.includes(k) ? 0 : x); let cnt = 0;
+      (function f(i, bag) {
+        if (cnt > 1) return;
+        if (i === hole.length) { cnt++; return; }
+        const k = hole[i];
+        for (const x of new Set(bag)) { now[k] = x; if (trio.every(([a, b, c]) => !now[a] || !now[b] || !now[c] || now[a] === now[b] + now[c])) { const b = bag.slice(); b.splice(b.indexOf(x), 1); f(i + 1, b); } }
+        now[k] = 0;
+      })(0, tiles);
+      if (cnt !== 1) continue;
+      return { kind: "pyra", free: 1, n: tiles.length, h, row, look: num.map(String), hole, tiles: tiles.sort((x, y) => x - y).map(String), given: [], slots: hole.length, clues: [], fs: [] };
+    }
+  }
+
+  // 12種類から 6種類: 文の 手がかりを 読むもの 4つ ＋ 絵や 数を 見て 考えるもの 2つ。しばらく 出ていない ものほど 出やすい
+  const MAKE = { shima: makeShima, kumi: makeKumi, jun: makeJun, heya: makeHeya, maru: makeMaru, mochi: makeMochi, yotei: makeYotei, nedan: makeNedan,
+    moyo: makeMoyo, kuda: makeKuda, gokei: makeGokei, pyra: makePyra };
+  const KINDS = Object.keys(MAKE), READ = KINDS.slice(0, 8), LOOK = KINDS.slice(8);
+  function makePlan(last) {
+    const old = Array.isArray(last) ? last : [];
+    const pick = (list, n) => list.map(k => [k, (old.includes(k) ? old.indexOf(k) : 12) + Math.random() * 7]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+    return shuffle([...pick(READ, 4), ...pick(LOOK, 2)]);
+  }
+  // 次の 回の ために おぼえておく: 今回の 6種類を 先頭に、新しい 順で 10こ
+  const planMemo = (plan, last) => [...new Set([...plan, ...(Array.isArray(last) ? last : [])])].filter(k => KINDS.includes(k)).slice(0, 10);
   const makeQuestion = (level, kind) => MAKE[kind](LEVELS[level][kind]);
 
   function countMsgOf() { return `手がかりを 読んで、<br><b style="color:#ffd34d">ぴったりの 場所</b>に 当てはめよう`; }
@@ -982,7 +1096,8 @@
   // ============ 点数 ============
   // 1回で 正解: 100点 ＋ はやさ（最大60）＋ ヒントなし 40 ＋ れんぞく（最大+50）／ 考え直して 正解: 70点（減点は しない）→ レベル倍率
   const PAR = { shima: [45, 60, 75, 110, 140], kumi: [35, 45, 55, 80, 110], jun: [35, 50, 65, 85, 110], moyo: [25, 35, 45, 55, 75],
-    heya: [40, 55, 75, 100, 130], maru: [35, 50, 60, 100, 130], mochi: [35, 45, 70, 95, 130], kuda: [30, 40, 50, 80, 100], gokei: [30, 50, 70, 95, 120] };   // この 秒数までなら はやさ 満点
+    heya: [40, 55, 75, 100, 130], maru: [35, 50, 60, 100, 130], mochi: [35, 45, 70, 95, 130], kuda: [30, 40, 50, 80, 100], gokei: [30, 50, 70, 95, 120],
+    yotei: [40, 55, 75, 95, 125], nedan: [35, 55, 80, 110, 140], pyra: [25, 45, 60, 80, 110] };   // この 秒数までなら はやさ 満点
   function answerPoints(t, combo, level, kind, tries, hints) {
     if (tries > 1) return Math.round(70 * LEVELS[level].mult);
     const par = PAR[kind][level - 1], speed = Math.round(60 * Math.max(0, Math.min(1, 1 - (t - par) / (par * 4))));
@@ -1066,7 +1181,7 @@
     $("lvDown").disabled = data.level <= 1;
     $("lvUp").disabled = data.level >= 5;   // レベルは1〜5から自由に選べる
     const n = data.history.filter(h => h.date === today()).length;
-    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての ぴったり あてはめです";
+    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての 手がかり推理です";
     $("btnSound").textContent = data.sound ? "🔊" : "🔇";
     requestAnimationFrame(renderHero);
   }
@@ -1115,7 +1230,7 @@
   }
   const titleQ = () => setQ("", `<small>${g.qi + 1}問目</small>${GOAL[g.q.kind](g.q)}`);
 
-  // ============ 当てはめ（9種類とも 同じ 遊び方） ============
+  // ============ 当てはめ（12種類とも 同じ 遊び方） ============
   // at[こま] = 入っている 空欄の 番号（null = 下に ある）
   const HINTS = 2;
   const isLock = t => g.st.lock.has(t);
@@ -1123,7 +1238,7 @@
   const inSlot = (st, s) => st.at.indexOf(s);
   // 手がかりを 調べるときの 値: 組分けは 組の 番号、ほかは 場所の 番号
   const valOf = (q, st) => q.kind === "kumi" ? st.at.map(s => q.grp[s]) : st.at;
-  const isFull = (q, st) => q.free ? seq(q.slots).every(s => inSlot(st, s) >= 0) : st.at.every(s => s !== null);
+  const isFull = (q, st) => q.free || q.n > q.slots ? seq(q.slots).every(s => inSlot(st, s) >= 0) : st.at.every(s => s !== null);
   const fitsAt = (q, t, s) => q.free ? q.tiles[t] === q.look[q.hole[s]] : q.kind === "kumi" ? q.grp[s] === q.grp[q.ans[t]] : q.ans[t] === s;
   // 裏返しても 同じ 意味に なる 問題（丸テーブル）は、いまの 置き方に いちばん 近い 答えに そろえる
   function align(q, st) {
@@ -1136,13 +1251,16 @@
   const typeOk = (q, t, s) => q.kind !== "mochi" || (t < q.m) === (s < q.m);
   const item = (q, t) => t < q.m ? [hatArt(q.hat[t]), HATS[q.hat[t]]] : [cupArt(q.dr[t - q.m]), DRINKS[q.dr[t - q.m]]];
   const tile = (q, k) => q.kind === "moyo" ? patch(k) : q.kind === "kuda" ? `<span class="fr">${FRUIT[k]}</span>` : `<span class="num">${k}</span>`;
-  const LEAD = { moyo: "たて・よこに くり返す 模様です", kuda: "たても 横も、同じ くだものは 1つずつです", gokei: "右と 下の 数は、横・たての 合計です" };
+  const LEAD = { moyo: "たて・よこに くり返す 模様です", kuda: "たても 横も、同じ くだものは 1つずつです", gokei: "右と 下の 数は、横・たての 合計です",
+    pyra: "となりどうしの 2つを たすと、上の 数に なります" };
   const isRight = (q, st) => align(q, st) || isFull(q, st) && st.at.every((s, t) => s === null || fitsAt(q, t, s));
-  const nameOf = (q, t) => q.kind === "shima" ? "ABCDEFG"[t] : q.free ? "こま" : q.kind === "mochi" ? item(q, t)[1] : NAMES[q.who[t]];
+  const nameOf = (q, t) => q.kind === "shima" ? "ABCDEFG"[t] : q.free ? "こま" : q.kind === "yotei" ? TODO[q.who[t]][0] : q.kind === "nedan" ? q.num[t] + "円" : q.kind === "mochi" ? item(q, t)[1] : NAMES[q.who[t]];
   // 文の中の 名前に 顔・色を つける
   function faced(q, text) {
     if (q.kind === "shima") return text.replace(/[A-G]/g, c => `<span class="nm">${badge("ABCDEFG".indexOf(c))}</span>`);
     if (q.kind === "mochi") for (const t of seq(q.n)) { const [a, n] = item(q, t); text = text.replaceAll(n, `<span class="nm">${a}${n}</span>`); }
+    if (q.kind === "yotei") { for (const i of q.who) text = text.replaceAll(TODO[i][0], `<span class="nm"><i class="em">${TODO[i][1]}</i>${TODO[i][0]}</span>`); return text; }
+    if (q.kind === "nedan") { for (const i of q.fr) text = text.replaceAll(FRUITS[i], `<span class="nm"><i class="em big" role="img" aria-label="${FRUITS[i]}">${FRUIT[i]}</i></span>`); return text; }
     for (const i of q.who) text = text.replaceAll(NAMES[i], `<span class="nm">${face(i)}${NAMES[i]}</span>`);
     return text;
   }
@@ -1155,9 +1273,9 @@
       : `<p class="lead">${LEAD[q.kind]}</p>`;
     $("btnHint").innerHTML = g.hints < HINTS ? `ヒント <small>あと${HINTS - g.hints}</small>` : "答えを見る";
     $("btnGive").disabled = !isFull(q, st);
-    const body = t => q.kind === "shima" ? badge(t) : q.free ? tile(q, q.tiles[t]) : q.kind === "mochi" ? item(q, t)[0] + `<b>${item(q, t)[1]}</b>` : face(q.who[t]) + `<b>${NAMES[q.who[t]].replace(/^(?!お[ば坊])(.+)さん$/, "$1")}</b>`;
+    const body = t => q.kind === "shima" ? badge(t) : q.free ? tile(q, q.tiles[t]) : q.kind === "nedan" ? `<span class="num">${q.num[t]}</span>` : q.kind === "yotei" ? `<span class="fr">${TODO[q.who[t]][1]}</span><b>${TODO[q.who[t]][0]}</b>` : q.kind === "mochi" ? item(q, t)[0] + `<b>${item(q, t)[1]}</b>` : face(q.who[t]) + `<b>${NAMES[q.who[t]].replace(/^(?!お[ば坊])(.+)さん$/, "$1")}</b>`;
     const tok = t => `<button class="tok${st.sel === t ? " sel" : ""}${isLock(t) ? " lock" : ""}" data-t="${t}" aria-label="${nameOf(q, t)}">${body(t)}</button>`;
-    const slot = (s, style = "") => { const t = inSlot(st, s); return `<div class="slot${t < 0 ? " empty" : ""}${check && q.free && !fitsAt(q, t, s) ? " bad" : ""}" data-s="${s}" style="${style}">${t < 0 ? "？" : tok(t)}</div>`; };
+    const slot = (s, style = "") => { const t = inSlot(st, s); return `<div class="slot${t < 0 ? " empty" : ""}${check && !q.clues.length && !fitsAt(q, t, s) ? " bad" : ""}" data-s="${s}" style="${style}">${t < 0 ? "？" : tok(t)}</div>`; };
     let scene;
     if (q.kind === "shima") scene = `<div class="map">${q.art || (q.art = mapArt(q))}${seq(q.n).map(s => slot(s, `left:${(q.X[s] + .5) / 3 * 100}%;top:${(q.Y[s] + .5) / 3 * 100}%`)).join("")}</div>`;
     else if (q.kind === "kumi") scene = `<div class="teams">${q.size.map((n, i) => `<div class="team t${i}" style="width:calc(var(--u) * 2 + 24px)"><i>${TEAMS[i]}</i><div>${seq(q.n).filter(s => q.grp[s] === i).map(s => slot(s)).join("")}</div></div>`).join("")}</div>`;
@@ -1165,6 +1283,9 @@
     else if (q.kind === "heya") scene = aptArt(q, slot);
     else if (q.kind === "maru") { const R = q.n > 6 ? 1.95 : 1.45; scene = `<div class="round" style="--R:${R}"><div class="table"></div>${seq(q.n).map(s => { const a = s / q.n * Math.PI * 2; return slot(s, `left:calc(var(--u) * ${(R + R * Math.sin(a)).toFixed(3)});top:calc(var(--u) * ${(R - R * Math.cos(a)).toFixed(3)})`); }).join("")}</div>`; }
     else if (q.kind === "mochi") scene = `<div class="folk">${seq(q.m).map(i => `<div>${slot(i)}<div class="me">${face(q.who[i])}<b>${NAMES[q.who[i]].replace(/^(?!お[ば坊])(.+)さん$/, "$1")}</b></div>${slot(i + q.m)}</div>`).join("")}</div>`;
+    else if (q.kind === "yotei") scene = `<div class="day">${seq(q.n).map(s => `<div class="${q.T[s] < 12 ? "am" : "pm"}"><i><small>${q.T[s] < 12 ? "午前" : "午後"}</small>${q.T[s] % 12}時</i>${slot(s)}</div>`).join("")}</div>`;
+    else if (q.kind === "nedan") scene = `<div class="shelf">${seq(q.m).map(s => `<div><span class="fr">${FRUIT[q.fr[s]]}</span>${slot(s)}<em>円</em></div>`).join("")}</div>`;
+    else if (q.kind === "pyra") scene = `<div class="pyr">${seq(q.h).map(y => `<div>${seq(y + 1).map(x => { const k = y * (y + 1) / 2 + x; return q.hole.includes(k) ? slot(q.hole.indexOf(k)) : tile(q, q.look[k]); }).join("")}</div>`).join("")}</div>`;
     else {
       const cell = (k, i) => q.hole.includes(i) ? slot(q.hole.indexOf(i)) : tile(q, k), sum = i => `<span class="sum">${q.sum[i]}</span>`;
       const rows = seq(q.h).map(y => seq(q.w).map(x => cell(q.look[y * q.w + x], y * q.w + x)).join("") + (q.sum ? sum(y) : "")).join("");
@@ -1304,7 +1425,7 @@
       results: [], times: [], phase: "", ended: false, total: 0, qTime: 0, clockOn: false, clockFrom: 0,
       q: null, st: null, plan: makePlan(data.last), hints: 0, tries: 0, answered: false,
     };
-    data.last = g.plan; save();
+    data.last = planMemo(g.plan, data.last); save();
     $("liveScore").textContent = "0";
     renderClock();
     $("shop").className = "shop"; ["info", "board", "foot"].forEach(id => { $(id).innerHTML = ""; });
@@ -1407,7 +1528,7 @@
     g.ended = true; g.phase = "end";
     clearTimers();
     sfx.finish();
-    setQ("ok", "🧩 おつかれさまでした！");
+    setQ("ok", "🔍 おつかれさまでした！");
 
     const level = g.level, score = g.score;
     const stars = starsFor(score, level);

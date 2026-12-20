@@ -105,8 +105,8 @@
   .menu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .art { position: absolute; inset: 0; background: linear-gradient(#5b7fb8 74%, #4a6ba0 74%); font-style: normal; }
   .art em {
-    position: absolute; width: 1.65em; height: 1.8em; border-radius: .26em; font-size: 33px; font-style: normal; line-height: 1;
-    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2);
+    position: absolute; width: 1.7em; height: 1.7em; border-radius: .44em; font-size: 33px;
+    display: flex; box-shadow: 0 2px 5px rgba(0,0,0,.2);
   }
   .art em:nth-child(1) { left: 8px; top: 12%; transform: rotate(-9deg); }
   .art em:nth-child(2) { right: 8px; bottom: 12%; transform: rotate(8deg); }
@@ -137,12 +137,21 @@
   .band h2 { font-size: 20px; font-weight: 900; line-height: 1.3; color: var(--deep); margin: 0 4px 5px; white-space: nowrap; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .tile {
-    position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 5px; min-height: 64px; padding: 4px;
-    background: #fff; border: 2px solid var(--deep); border-radius: 13px; box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 66px; padding: 6px;
+    background: #fff; border-radius: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.1), 0 4px 10px rgba(60,40,10,.1);
     color: var(--text); text-decoration: none; transition: transform .1s;
   }
   .tile:active { transform: scale(.96); background: var(--soft); }
-  .tile .pic { flex: none; width: 36px; text-align: center; font-size: 31px; line-height: 1.15; }
+  .tile .pic { flex: none; width: 38px; height: 38px; }
+  /* 種目の 絵。まわりの 余白（padding）ごと 角の まるい 台に なる */
+  .pic svg, .ic svg, .art em svg { position: static; display: block; width: 100%; height: 100%; padding: 10%; border-radius: 26%; }
+  .pic .p, .ic .p, .art .p { fill: var(--p); } .pic .q, .ic .q, .art .q { fill: var(--q); } .pic .s, .ic .s, .art .s { fill: var(--s); } .pic .h, .ic .h, .art .h { fill: var(--h); }
+  .pic .w, .ic .w, .art .w, .pic .in, .ic .in, .art .in, .pic .nw, .ic .nw, .art .nw { fill: #fff; }
+  .pic .k, .ic .k, .art .k { fill: #3a2e28; } .pic .leaf, .ic .leaf, .art .leaf { fill: #5aa463; } .pic .nl, .ic .nl, .art .nl { fill: none; }
+  .pic .l, .ic .l, .art .l { fill: none; stroke: var(--q); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; } .pic .lw, .ic .lw, .art .lw { stroke: #fff; }
+  .pic .pk, .ic .pk, .art .pk { fill: #f49aa5; } .pic .k2, .ic .k2, .art .k2 { fill: #6b4a3a; } .pic .kk, .ic .kk, .art .kk { fill: #3f2a24; }
+  .pic .kl, .ic .kl, .art .kl { fill: none; stroke: #3a2e28; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .pic .big, .ic .big, .art .big { stroke-width: 2.6; }
+  .pic .hnd, .ic .hnd, .art .hnd { fill: none; stroke: var(--q); stroke-width: 6.5; stroke-linecap: round; }
   .tile .nm { min-width: 0; font-size: 17px; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; }
   .tile .fin {
     position: absolute; left: -6px; top: -7px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
@@ -158,10 +167,9 @@
   }
   .game:active { transform: scale(.98); background: #faf8f3; }
   .game .ic {
-    width: 76px; height: 76px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-size: 42px;
+    width: 76px; height: 76px;
   }
-  .game .name { font-size: 28px; font-weight: 900; line-height: 1.2; }
+  .game .name { font-size: 28px; font-weight: 900; line-height: 1.2; word-break: keep-all; }
   .game .chip {
     display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px;
     font-size: 15px; font-weight: 800; color: #fff;
@@ -191,8 +199,9 @@
   /* 小さいiPhone: 名前が2行にならないように少し小さく */
   @media (max-width: 420px) {
     .game { gap: 12px; padding: 14px 14px; min-height: 108px; }
-    .game .ic { width: 60px; height: 60px; font-size: 34px; }
-    .game .name { font-size: 25px; white-space: nowrap; }
+    .game .ic { width: 60px; height: 60px; }
+    .game .name { font-size: 25px; }
+    .tile { gap: 4px; padding: 6px 4px; } .tile .pic { width: 36px; height: 36px; } .tile .nm { font-size: 16.5px; letter-spacing: -.04em; }
     .game .info { font-size: 16px; }
     .game .go { width: 46px; height: 46px; font-size: 24px; }
     .tip { font-size: 16px; padding: 14px; }
@@ -212,12 +221,12 @@
     .three .game .mark { width: 44px; font-size: 15px; }
     .three .game .mark svg { width: 44px; height: 44px; }
     .game { gap: 10px; padding: 12px; min-height: 100px; }
-    .game .ic { width: 52px; height: 52px; font-size: 30px; }
+    .game .ic { width: 52px; height: 52px; }
     .game .name { font-size: 22px; }
     .game .info { font-size: 15px; }
     .game .go { width: 40px; height: 40px; font-size: 22px; }
     .tiles { gap: 6px; } .band { padding: 6px 7px 8px; }
-    .tile { gap: 4px; padding: 4px 3px; } .tile .pic { width: 28px; font-size: 25px; } .tile .nm { font-size: 15px; letter-spacing: -.04em; }
+    .tile { gap: 4px; padding: 4px 3px; } .tile .pic { width: 30px; height: 30px; } .tile .nm { font-size: 15px; letter-spacing: -.04em; }
   }
   /* iPad（縦） */
   @media (min-width: 700px) and (min-height: 741px) {
@@ -251,12 +260,12 @@
     .band { border-radius: 22px; padding: 10px 16px 16px; }
     .band h2 { font-size: 28px; margin: 0 4px 8px; }
     .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: clamp(128px, calc((100vh - 510px) / 4), 168px); padding: 8px 4px; border-width: 3px; border-radius: 18px; }
-    .tile .pic { width: auto; font-size: 58px; }
+    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: clamp(128px, calc((100vh - 510px) / 4), 168px); padding: 8px 4px; border-radius: 18px; }
+    .tile .pic { width: 92px; height: 92px; }
     .tile .nm { font-size: 22px; }
     .tile .fin { width: 42px; height: 42px; font-size: 22px; border-width: 3px; left: auto; right: -8px; top: -9px; }
     .game { min-height: 160px; padding: 22px 26px; gap: 24px; border-radius: 26px; }
-    .game .ic { width: 104px; height: 104px; font-size: 58px; }
+    .game .ic { width: 104px; height: 104px; }
     .game .name { font-size: 38px; }
     .game .chip { font-size: 18px; padding: 4px 16px; }
     .game .info { font-size: 21px; }
@@ -285,7 +294,7 @@
     .bar { padding: 0 0 12px; }
     .lead { font-size: 22px; margin-bottom: 14px; }
     .three .game { min-height: 124px; padding: 12px 22px; }
-    .three .game .ic { width: 84px; height: 84px; font-size: 48px; }
+    .three .game .ic { width: 84px; height: 84px; }
     .three .game .name { font-size: 32px; }
     .three { gap: 14px; }
     .three .game .mark { width: 80px; font-size: 20px; }
@@ -300,8 +309,8 @@
     .band { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; }
     .band h2 { font-size: 27px; margin: 0; text-align: center; white-space: normal; word-break: keep-all; }
     .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 2px; min-height: clamp(104px, calc((100vh - 310px) / 4), 150px); padding: 6px 4px; border-width: 3px; border-radius: 16px; }
-    .tile .pic { width: auto; font-size: 46px; }
+    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 2px; min-height: clamp(104px, calc((100vh - 310px) / 4), 150px); padding: 6px 4px; border-radius: 16px; }
+    .tile .pic { width: 74px; height: 74px; }
     .tile .nm { font-size: 21px; }
     .tile .fin { width: 38px; height: 38px; font-size: 20px; border-width: 3px; left: auto; right: -8px; top: -8px; }
   }
@@ -397,28 +406,61 @@
 <script>
   "use strict";
   const GAMES = [
-    { file: "renzoku-keisan.html", key: "bt.ufo-keisan.v1",   name: "UFO計算", cut: 3,   cat: "計算力",   icon: "🛸", color: "#3b6fd6", tint: "#dfe8fb" },
-    { file: "tsumiki-soko.html",   key: "bt.tsumiki-soko.v1", name: "つみき倉庫", cut: 3, cat: "空間認識", icon: "📦", color: "#d0812f", tint: "#fbe9d4" },
-    { file: "hanabi-junban.html",  key: "bt.hanabi-junban.v1", name: "花火の順番", cut: 3, cat: "記憶力",   icon: "🎆", color: "#8a4fc4", tint: "#ece0f8" },
-    { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cut: 4, cat: "観察力", icon: "🐠", color: "#1f7fb0", tint: "#d9f0fa" },
-    { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cut: 3, cat: "記憶力", icon: "🏪", color: "#b0521f", tint: "#fbe6d4" },
-    { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cut: 3, cat: "論理力", icon: "⚖️", color: "#a8692e", tint: "#f7e7cf" },
-    { file: "tile-hari.html", key: "bt.tile-hari.v1", name: "タイルはり", cut: 3, cat: "空間認識", icon: "🧱", color: "#c0613a", tint: "#fbe4d6" },
-    { file: "hachimitsu.html", key: "bt.hachimitsu.v1", name: "はちみつ集め", cut: 4, cat: "計算力", icon: "🍯", color: "#a8640a", tint: "#fdeec4" },
-    { file: "koneko-michi.html", key: "bt.koneko-michi.v1", name: "子ねこの帰り道", cut: 4, cat: "記憶力", icon: "🐈", color: "#4553a8", tint: "#e0e5fb" },
-    { file: "okurimono.html", key: "bt.okurimono.v1", name: "千代紙の小箱", cut: 4, cat: "空間認識", icon: "🎴", color: "#1f4068", tint: "#e3e9ef" },
-    { file: "coaster.html", key: "bt.coaster.v1", name: "喫茶のコースター", cut: 3, cat: "空間認識", icon: "☕", color: "#8a5a36", tint: "#f5e8d8" },
-    { file: "ahiru.html", key: "bt.ahiru.v1", name: "アヒルの水路", cut: 4, cat: "注意力", icon: "🦆", color: "#2f7fb3", tint: "#dff1fa" },
-    { file: "yaoya.html", key: "bt.yaoya.v1", name: "朝市のおつり", cut: 3, cat: "計算力", icon: "🥬", color: "#2f7a3e", tint: "#e2f3d9" },
-    { file: "cleaning.html", key: "bt.cleaning.v1", name: "クリーニング屋さん", cut: 6, cat: "記憶力", icon: "👔", color: "#0f7c80", tint: "#d8eff0" },
-    { file: "atehame.html", key: "bt.atehame.v1", name: "ぴったりあてはめ", cut: 4, cat: "論理力", icon: "🧩", color: "#0f5f9e", tint: "#dcebf8" },
+    { file: "renzoku-keisan.html", key: "bt.ufo-keisan.v1",   name: "UFO計算", cut: 3,   cat: "計算力",   color: "#3b6fd6", icon: "ufo", ink: "#3b6fd6", accent: "#ffc94d" },
+    { file: "tsumiki-soko.html",   key: "bt.tsumiki-soko.v1", name: "つみき倉庫", cut: 3, cat: "空間認識", color: "#d0812f", icon: "cubes", ink: "#d0812f", accent: "#f2c04a" },
+    { file: "hanabi-junban.html",  key: "bt.hanabi-junban.v1", name: "花火の順番", cut: 3, cat: "記憶力",   color: "#8a4fc4", icon: "hanabi", ink: "#8a4fc4", accent: "#ff9d3d" },
+    { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cut: 4, cat: "観察力", color: "#1f7fb0", icon: "tanks", ink: "#2f8fc4", accent: "#ff8a4a" },
+    { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cut: 3, cat: "記憶力", color: "#b0521f", icon: "tana", ink: "#c2622c", accent: "#f4bd3f" },
+    { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cut: 3, cat: "論理力", color: "#a8692e", icon: "scale", ink: "#a8692e", accent: "#efb43a" },
+    { file: "tile-hari.html", key: "bt.tile-hari.v1", name: "タイルはり", cut: 3, cat: "空間認識", color: "#c0613a", icon: "tile", ink: "#c0613a", accent: "#f3b63f" },
+    { file: "hachimitsu.html", key: "bt.hachimitsu.v1", name: "はちみつ集め", cut: 4, cat: "計算力", color: "#a8640a", icon: "honey", ink: "#b9741a", accent: "#ffc637" },
+    { file: "koneko-michi.html", key: "bt.koneko-michi.v1", name: "子ねこの帰り道", cut: 4, cat: "記憶力", color: "#4553a8", icon: "mike", ink: "#e0708a", accent: "#f2a24a" },
+    { file: "okurimono.html", key: "bt.okurimono.v1", name: "千代紙の小箱", cut: 4, cat: "空間認識", color: "#1f4068", icon: "hana", ink: "#d9435c", accent: "#f2be4e" },
+    { file: "coaster.html", key: "bt.coaster.v1", name: "喫茶のコースター", cut: 3, cat: "空間認識", color: "#8a5a36", icon: "cup", ink: "#8a5a36", accent: "#d9a066" },
+    { file: "ahiru.html", key: "bt.ahiru.v1", name: "アヒルの水路", cut: 4, cat: "注意力", color: "#2f7fb3", icon: "duck", ink: "#f0b429", accent: "#ee7a2f" },
+    { file: "yaoya.html", key: "bt.yaoya.v1", name: "朝市のおつり", cut: 3, cat: "計算力", color: "#2f7a3e", icon: "yaoya", ink: "#2f7a3e", accent: "#f3b93a" },
+    { file: "cleaning.html", key: "bt.cleaning.v1", name: "クリーニング屋さん", cut: 6, cat: "記憶力", color: "#0f7c80", icon: "shirt", ink: "#1b8f94", accent: "#ffb347" },
+    { file: "atehame.html", key: "bt.atehame.v1", name: "手がかり推理", cut: 4, cat: "論理力", color: "#0f5f9e", icon: "glass", ink: "#2a75bd", accent: "#ffb938" },
+    { file: "konpeito.html", key: "bt.konpeito.v1", name: "金平糖のびん詰め", cut: 4, cat: "論理力", color: "#b03a55", icon: "jar", ink: "#d4546f", accent: "#f7c544" },
+    { file: "hotaru.html", key: "bt.hotaru.v1", name: "ほたるの舞", cut: 4, cat: "観察力", color: "#2c6a5a", icon: "hotaru", ink: "#2c6a5a", accent: "#ffd84a" },
   ];
+  // ---- 種目の 絵（64×64の SVG。見本: prototype/icon-mihon.html の A） ----
+  // ink=おもな色 accent=さし色（GAMES）。絵の class: p=おもな色 q=こい色 s=うすい色 h=さし色 w=白 k=黒い点 l=線（lw=色の上の 白い線）
+  const iconSvg = (() => {
+    const P=(d,c)=>`<path class="${c}" d="${d}"/>`,C=(x,y,r,c)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`,E=(x,y,a,b,c,t="")=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" ${t?`transform="${t}"`:""}/>`,R=(x,y,w,h,r,c,t="")=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${t?`transform="${t}"`:""}/>`;
+    const cube=(x,y,a,c="p")=>{const b=a/2;return P(`M${x} ${y}l${a} ${b}l${-a} ${b}l${-a} ${-b}z`,"s")+P(`M${x-a} ${y+b}l${a} ${b}v${a*1.05}l${-a} ${-b}z`,c)+P(`M${x+a} ${y+b}l${-a} ${b}v${a*1.05}l${a} ${-b}z`,"q")};
+    const bump=(x,y,r,c)=>{const p=[];for(let i=0;i<60;i++){const t=i/60*2*Math.PI,k=r*(1+.13*Math.cos(t*9));p.push((x+k*Math.cos(t)).toFixed(1)+" "+(y+k*Math.sin(t)).toFixed(1))}return P(`M${p.join("L")}z`,c)};
+    const mouth=(y)=>P(`M27.5 ${y}q2.2 3 4.5 0q2.3 3 4.5 0`,"kl");
+    const q=(x,y)=>`<g transform="translate(${x} ${y})">${P("M-4.2-4a4.6 4.6 0 1 1 6.6 4.1q-2.4 1.2-2.4 4","l")}${C(0,8.8,1.9,"q")}</g>`;   // ？
+    const fish=(x,y,f)=>`<g transform="translate(${x} ${y}) scale(${f} 1)">${P("M4 0L10.5-4.5V4.5z","h")}${E(0,0,6.5,4.4,"h")}${C(-3,-1,1.1,"k")}</g>`;
+    const ART={
+    ufo:'<rect fill="#1d2f5c" x="4" y="4" width="56" height="56" rx="14"/><path d="M12 12.5Q12 16 15.5 16Q12 16 12 19.5Q12 16 8.5 16Q12 16 12 12.5z" fill="#ffe28a"/><path d="M53 10Q53 13 56 13Q53 13 53 16Q53 13 50 13Q53 13 53 10z" fill="#ffe28a"/><ellipse cx="51" cy="33" rx="1.2" ry="1.2" fill="#fff"/><ellipse cx="11" cy="32" rx="1.2" ry="1.2" fill="#fff"/><path d="M23 29L11 60H53L41 29z" fill="#ffe98a" opacity=".5"/><path d="M27 29L21 60H43L37 29z" fill="#fff3b8" opacity=".5"/><g transform="translate(32 24) scale(.8)"><path d="M-13-3C-13-25 13-25 13-3z" fill="#d6ecfb"/><path d="M-8.5-9Q-7.5-14-3.5-16.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-27 0Q-19 13 0 13Q19 13 27 0z" fill="#2a50a0"/><ellipse cx="0" cy="0" rx="27" ry="8.5" fill="#4a7fe0"/><path d="M-13-4Q0 3 13-4V-2.5Q0 5-13-2.5z" fill="#9fc0f5"/><ellipse cx="-18" cy="3.5" rx="2.8" ry="2.5" fill="#ffc94d"/><ellipse cx="0" cy="7.5" rx="3.2" ry="2.8" fill="#ffc94d"/><ellipse cx="18" cy="3.5" rx="2.8" ry="2.5" fill="#ffc94d"/></g><g transform="translate(23.5 50) rotate(-10)"><rect fill="#e8644f" x="-7" y="-8" width="14" height="16" rx="3.5"/><path d="M-2.6-3.6Q-.8-5.2 1-4.6Q3-3.6 1.8-1.5Q1-.4-.5-.4Q3.2-.2 2.8 2.4Q2 5-.5 4.7Q-2.3 4.5-3 3.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(40.5 46) rotate(10)"><rect fill="#2f9a8a" x="-7" y="-8" width="14" height="16" rx="3.5"/><path d="M-3.4 0H3.4M0-3.4V3.4" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>',
+    honey:P("M14 25H50L53 32V48a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9V32z","p")+P("M11 32H53V40a4.2 4.2 0 0 1-8.4 0a4.2 4.2 0 0 0-8.4 0v6a4.2 4.2 0 0 1-8.4 0v-6a4.2 4.2 0 0 0-8.4 0a4.2 4.2 0 0 1-8.4 0z","h")+R(13,16,38,9,4.5,"s")+P("M40 16L47 5","l")+E(48,5,4.5,3.4,"h","rotate(-55 48 5)"),
+    yaoya:`<g transform="translate(26 29) scale(1.28)"><path fill="#5d3a8c" d="M8-13C17-9 18 4 11 13C4 21-10 20-14 11C-17 3-9-2-4-8C-1-12 3-15 8-13z"/><path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" d="M-8 5C-9 9-6 13-2 14"/><path fill="#3f8a4c" d="M12-8Q4-5-2-10Q3-15 8-17L11-23L14-21L13-16Q17-13 17-7z"/></g><circle fill="#c98a17" cx="46" cy="45" r="12.5"/><circle fill="#f3b93a" cx="46" cy="45" r="10.5"/><path d="M41.24 38.45L46 45L50.76 38.45M46 45V52.14M41.71 45.71H50.29M41.71 49.05H50.29" fill="none" stroke="#8a5a08" stroke-width="2.26" stroke-linecap="round" stroke-linejoin="round"/>`,
+    hanabi:Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,u=Math.sin(a),v=-Math.cos(a),f=i%2?19:26,n=v=>v.toFixed(1);return P(`M${n(32+9*u)} ${n(32+9*v)}L${n(32+(f-5.5)*u)} ${n(32+(f-5.5)*v)}`,"l")+C(n(32+f*u),n(32+f*v),i%2?2.6:3.4,i%2?"p":"h")}).join("")+C(32,32,4.5,"h"),
+    tana:R(8,9,48,48,6,"p")+R(13,14,38,17,2.5,"in")+R(13,36,38,16,2.5,"in")+R(17,19,8,12,2,"h")+C(34,25.5,5.5,"s")+R(43,17,5,14,2,"q")+C(22,46.5,5.5,"q")+R(31,40,7,12,2,"s")+R(41,43,7,9,2,"h"),
+    mike:P("M9 33Q7 14 10 10Q12 8 15 10L28 20z","h")+P("M55 33Q57 14 54 10Q52 8 49 10L36 20z","k2")+E(32,37,26,20.500,"w")+P("M28 16.800Q12 18.500 7.500 30Q6 35 6.200 39Q18 38 24 29Q28 23 28 16.800z","h")+P("M36 16.800Q52 18.500 56.500 30Q58 35 57.800 39Q46 38 40 29Q36 23 36 16.800z","k2")+P("M15 38q4.500-5 9 0M40 38q4.500-5 9 0","kl big")+E(13,46,4,2.6,"pk")+E(51,46,4,2.6,"pk")+P("M29.800 41.500h4.400l-2.200 2.600z","pk")+mouth(46),
+    shirt:P("M32 17v-4a4.5 4.5 0 1 1 4.5-4.5","l")+P("M23 17L9 24L4 37L13 41L16 37V59H48V37L51 41L60 37L55 24L41 17Q32 25 23 17z","p")+P("M23 17L32 26L26 32L19 19z","s")+P("M41 17L32 26L38 32L45 19z","s")+C(32,36,1.8,"k")+C(32,44,1.8,"k")+C(32,52,1.8,"k")+R(38,38,7,7,1.5,"h"),
+    cubes:cube(18,32,13)+cube(45,32,13)+cube(31.5,10,13,"h"),
+    hotaru:'<rect fill="#14304a" x="4" y="4" width="56" height="56" rx="14"/><path d="M4 50Q9 46 8 38Q13 44 14 52Q17 48 22 45Q20 51 21 54H43Q43 48 40 42Q47 46 48 53Q51 49 56 45Q55 50 60 49V46a14 14 0 0 1-14 14H18A14 14 0 0 1 4 46z" fill="#245f52"/><path d="M4 48Q12 51 14 60H18A14 14 0 0 1 4 46zM24 60Q27 53 33 49Q31 55 32 60zM44 60Q47 52 60 47Q60 60 46 60z" fill="#2f7a62"/><path d="M41 19L20 12L11 29L29 40L43 31" fill="none" stroke="#ffe98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><path d="M41 19L20 12L11 29L29 40L43 31" fill="none" stroke="#ffe98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(45 25) rotate(14) scale(.72)"><ellipse cx="0" cy="12" rx="15" ry="15" fill="#ffe66a" opacity=".22"/><ellipse cx="0" cy="12" rx="10.200000000000001" ry="10.200000000000001" fill="#ffec86" opacity=".4"/><ellipse cx="-9" cy="0" rx="10" ry="5" fill="#dceff5" transform="rotate(-32 -9 0)" opacity=".95"/><ellipse cx="9" cy="0" rx="10" ry="5" fill="#dceff5" transform="rotate(32 9 0)" opacity=".95"/><ellipse cx="0" cy="11" rx="7" ry="8.5" fill="#fff07a"/><path d="M-5 9.5Q0 12 5 9.5M-5 13.5Q0 16 5 13.5" fill="none" stroke="#e0b52c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-0.5" rx="6.5" ry="8.5" fill="#3b3540"/><path d="M0-5V7" fill="none" stroke="#5a5262" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-9" rx="5.6" ry="4.6" fill="#e8604c"/><path d="M-2.5-13Q-4-17-7-17.5M2.5-13Q4-17 7-17.5" fill="none" stroke="#3b3540" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>',
+    tile:`<rect class="p" x="6.4" y="6.4" width="12.2" height="12.2" rx="2"/><rect class="p" x="6.4" y="19.4" width="12.2" height="12.2" rx="2"/><rect class="p" x="6.4" y="32.4" width="12.2" height="12.2" rx="2"/><rect class="p" x="19.4" y="32.4" width="12.2" height="12.2" rx="2"/><rect class="p" x="6.4" y="6.4" width="12.2" height="25.2" rx="2"/><rect class="p" x="6.4" y="19.4" width="12.2" height="25.2" rx="2"/><rect class="p" x="6.4" y="32.4" width="25.2" height="12.2" rx="2"/><circle fill="#fff6e4" cx="12.5" cy="12.5" r="2.3"/><circle fill="#fff6e4" cx="12.5" cy="25.5" r="2.3"/><circle fill="#fff6e4" cx="12.5" cy="38.5" r="2.3"/><circle fill="#fff6e4" cx="25.5" cy="38.5" r="2.3"/><rect fill="#3f9c9c" x="19.4" y="6.4" width="12.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="32.4" y="6.4" width="12.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="45.4" y="6.4" width="12.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="32.4" y="19.4" width="12.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="19.4" y="19.4" width="12.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="19.4" y="6.4" width="25.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="32.4" y="6.4" width="25.2" height="12.2" rx="2"/><rect fill="#3f9c9c" x="32.4" y="6.4" width="12.2" height="25.2" rx="2"/><rect fill="#3f9c9c" x="19.4" y="6.4" width="12.2" height="25.2" rx="2"/><circle fill="#fff6e4" cx="25.5" cy="12.5" r="2.3"/><circle fill="#fff6e4" cx="38.5" cy="12.5" r="2.3"/><circle fill="#fff6e4" cx="51.5" cy="12.5" r="2.3"/><circle fill="#fff6e4" cx="38.5" cy="25.5" r="2.3"/><circle fill="#fff6e4" cx="25.5" cy="25.5" r="2.3"/><rect class="h" x="6.4" y="45.4" width="12.2" height="12.2" rx="2"/><rect class="h" x="19.4" y="45.4" width="12.2" height="12.2" rx="2"/><rect class="h" x="32.4" y="45.4" width="12.2" height="12.2" rx="2"/><rect class="h" x="6.4" y="45.4" width="25.2" height="12.2" rx="2"/><rect class="h" x="19.4" y="45.4" width="25.2" height="12.2" rx="2"/><circle fill="#fff6e4" cx="12.5" cy="51.5" r="2.3"/><circle fill="#fff6e4" cx="25.5" cy="51.5" r="2.3"/><circle fill="#fff6e4" cx="38.5" cy="51.5" r="2.3"/><path fill="#fff" stroke="var(--q)" stroke-width="1.8" stroke-dasharray="3.5 3" d="M46 20H57V57H46V45H33V33H46z"/><g transform="translate(5 1) rotate(9 48 42)"><rect fill="#2f5f93" x="45.4" y="19.4" width="12.2" height="12.2" rx="2"/><rect fill="#2f5f93" x="45.4" y="32.4" width="12.2" height="12.2" rx="2"/><rect fill="#2f5f93" x="32.4" y="32.4" width="12.2" height="12.2" rx="2"/><rect fill="#2f5f93" x="45.4" y="45.4" width="12.2" height="12.2" rx="2"/><rect fill="#2f5f93" x="45.4" y="19.4" width="12.2" height="25.2" rx="2"/><rect fill="#2f5f93" x="32.4" y="32.4" width="25.2" height="12.2" rx="2"/><rect fill="#2f5f93" x="45.4" y="32.4" width="12.2" height="25.2" rx="2"/><circle fill="#fff6e4" cx="51.5" cy="25.5" r="2.3"/><circle fill="#fff6e4" cx="51.5" cy="38.5" r="2.3"/><circle fill="#fff6e4" cx="38.5" cy="38.5" r="2.3"/><circle fill="#fff6e4" cx="51.5" cy="51.5" r="2.3"/></g>`,
+    hana:R(13,3,38,58,7,"w")+R(16,6,32,52,5,"p")+C(36,21,9,"w")+P("M16 41Q23 30 31 39Q39 49 48 37V53a5 5 0 0 1-5 5H21a5 5 0 0 1-5-5z","k2")+P("M16 49Q27 41 36 50Q42 55 48 51V53a5 5 0 0 1-5 5H21a5 5 0 0 1-5-5z","kk"),
+    cup:R(8,52,44,7,3.5,"s")+P("M46 29h3a7 7 0 0 1 0 14h-5","l")+P("M11 24H47V36a15 15 0 0 1-15 15H26A15 15 0 0 1 11 36z","p")+E(29,24,18,4.6,"h")+P("M22 14q-4-4 0-8M34 14q-4-4 0-8","l"),
+    tanks:[4,34].map((x,i)=>R(x,12,26,42,5,"w")+P(`M${x} 23q6.5-4 13 0t13 0V49a5 5 0 0 1-5 5H${x+5}a5 5 0 0 1-5-5z`,i?"s":"q")+fish(x+13,i?34:40,i?-1:1)).join("")+C(10,30,1.7,"w")+C(53,44,1.7,"w"),
+    scale:P("M32 12V54","l")+R(20,52,24,7,3.5,"p")+P("M11 24L53 14","l")+P("M11 24L4 38H18zM53 14L46 28H60z","l")+P("M1 38H21a10 8 0 0 1-20 0z","p")+P("M43 28H63a10 8 0 0 1-20 0z","p")+C(11,32.5,5.5,"h")+C(32,12,4,"h"),
+    duck:P("M10 24L2 27Q1 31 9 31z","h")+P("M9 24a12 12 0 0 1 24 0c0 4-1 6-2 9c7 3 15 1 22-6c6 14-1 27-20 27C18 54 8 49 8 41c0-4 2-6 4-8c-2-2-3-5-3-9z","p")+C(17,22,2.4,"k")+P("M27 41q8 6 15-2","l lw")+P("M4 60q5-4 10 0t10 0t10 0t10 0t10 0","l"),
+    glass:P("M42 42L56 56","hnd")+C(28,28,22,"p")+C(28,28,16.500,"w")+`<g transform="translate(28 25.500) scale(1.15)">${q(0,0)}</g>`,
+    jar:P("M17 18H47V22Q55 26 55 34V52a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8V34Q9 26 17 22z","s")+R(14,6,36,12,4,"p")+R(14,13.5,36,4.5,0,"h")+bump(21,50,7.6,"p")+bump(38,51,7.6,"h")+bump(29.5,36,7.6,"w")+bump(45,38,6.8,"p")};
+    const mix = (c, to, r) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - r) + to * r).toString(16).padStart(2, "0")).join("");
+    return g => `<svg viewBox="0 0 64 64" aria-hidden="true" style="--p:${g.ink};--q:${mix(g.ink, 0, .28)};--s:${mix(g.ink, 255, .58)};--h:${g.accent};background:${mix(g.ink, 255, .85)}">${ART[g.icon] || ""}</svg>`;
+  })();
   // 一覧の 帯（上から順）。種目を ふやすときは cats に ある力なら 自動で その帯に 入る
   const BANDS = [
     { title: "計算", cats: ["計算力"], deep: "#2457b8", soft: "#dbe6fb" },
     { title: "記憶", cats: ["記憶力"], deep: "#7a35b5", soft: "#ecdff9" },
     { title: "図形・空間", cats: ["空間認識"], deep: "#a8500f", soft: "#fbe3c8" },
-    { title: "注意・考える", cats: ["注意力", "観察力", "論理力"], deep: "#12695c", soft: "#d0ece5" },
+    { title: "考える", cats: ["論理力"], deep: "#12695c", soft: "#d0ece5" },
+    { title: "注意・観察", cats: ["注意力", "観察力"], deep: "#a52f58", soft: "#f9dde5" },
   ];
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
@@ -584,16 +626,16 @@
   // 一覧ボタンの絵: 種目の絵札
   for (const f of ["tsumiki-soko.html", "futatsu-suiso.html", "renzoku-keisan.html", "hachimitsu.html"]) {
     const g = byFile(f); if (!g) continue;
-    const c = el("em", null, g.icon); c.style.background = g.tint; $("listArt").append(c);
+    const c = el("em"); c.innerHTML = iconSvg(g); $("listArt").append(c);
   }
 
   // ---- 種目のカード ----
   function card(g, href) {
     const a = el("a", "game");
     a.href = href;
-    const ic = el("div", "ic", g.icon); ic.style.background = g.tint;
+    const ic = el("div", "ic"); ic.innerHTML = iconSvg(g);
     const mid = el("div");
-    mid.append(el("div", "name", g.name));
+    const nm = el("div", "name"); nm.append(g.name.slice(0, g.cut), el("wbr"), g.name.slice(g.cut)); mid.append(nm);
     const chip = el("span", "chip", g.cat); chip.style.background = g.color; mid.append(chip);
     a.append(ic, mid);
     a.setAttribute("aria-label", `${g.name}（${g.cat}）`);
@@ -774,7 +816,8 @@
         const a = el("a", "tile"), nm = el("span", "nm"), n = playsOn(g, today);
         a.href = g.file;
         nm.append(g.name.slice(0, g.cut), el("wbr"), g.name.slice(g.cut));
-        a.append(el("span", "pic", g.icon), nm);
+        const pic = el("span", "pic"); pic.innerHTML = iconSvg(g);
+        a.append(pic, nm);
         if (n) a.append(el("span", "fin", "済"));
         a.setAttribute("aria-label", g.name + (n ? "（今日 あそびました）" : ""));
         tiles.append(a);
