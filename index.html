@@ -131,7 +131,23 @@
   .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #235f53; }
   .big.red { background: #cf3f34; box-shadow: 0 4px 0 #96281f; }
 
-  .games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* 脳トレ一覧: 力ごとの 色の帯 ＋ 小さなタイル */
+  .games { display: grid; gap: 10px; }
+  .band { background: var(--soft); border-radius: 16px; padding: 7px 9px 9px; }
+  .band h2 { font-size: 20px; font-weight: 900; line-height: 1.3; color: var(--deep); margin: 0 4px 5px; white-space: nowrap; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile {
+    position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 5px; min-height: 64px; padding: 4px;
+    background: #fff; border: 2px solid var(--deep); border-radius: 13px; box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    color: var(--text); text-decoration: none; transition: transform .1s;
+  }
+  .tile:active { transform: scale(.96); background: var(--soft); }
+  .tile .pic { flex: none; width: 36px; text-align: center; font-size: 31px; line-height: 1.15; }
+  .tile .nm { min-width: 0; font-size: 17px; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; }
+  .tile .fin {
+    position: absolute; left: -6px; top: -7px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+    display: grid; place-items: center; background: #c8372d; color: #fff; font-size: 15px; font-weight: 900; line-height: 1;
+  }
   .game {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
     min-height: 118px; padding: 16px 18px; border-radius: 20px;
@@ -200,6 +216,8 @@
     .game .name { font-size: 22px; }
     .game .info { font-size: 15px; }
     .game .go { width: 40px; height: 40px; font-size: 22px; }
+    .tiles { gap: 6px; } .band { padding: 6px 7px 8px; }
+    .tile { gap: 4px; padding: 4px 3px; } .tile .pic { width: 28px; font-size: 25px; } .tile .nm { font-size: 15px; letter-spacing: -.04em; }
   }
   /* iPad（縦） */
   @media (min-width: 700px) and (min-height: 741px) {
@@ -229,7 +247,14 @@
     .st-month { font-size: 34px; }
     .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 22px; } .st-num b { font-size: 54px; }
     .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
-    .games { gap: 20px; }
+    .games { gap: 16px; }
+    .band { border-radius: 22px; padding: 10px 16px 16px; }
+    .band h2 { font-size: 28px; margin: 0 4px 8px; }
+    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: clamp(128px, calc((100vh - 510px) / 4), 168px); padding: 8px 4px; border-width: 3px; border-radius: 18px; }
+    .tile .pic { width: auto; font-size: 58px; }
+    .tile .nm { font-size: 22px; }
+    .tile .fin { width: 42px; height: 42px; font-size: 22px; border-width: 3px; left: auto; right: -8px; top: -9px; }
     .game { min-height: 160px; padding: 22px 26px; gap: 24px; border-radius: 26px; }
     .game .ic { width: 104px; height: 104px; font-size: 58px; }
     .game .name { font-size: 38px; }
@@ -271,17 +296,14 @@
     .st-nums { grid-template-columns: 1fr; gap: 18px; }
     .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 21px; } .st-num b { font-size: 52px; }
     .big { min-height: 80px; font-size: 30px; margin-top: 18px; }
-    .games { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .games .game {
-      grid-template-columns: 1fr; justify-items: center; text-align: center;
-      min-height: 0; padding: 16px 12px 14px; gap: 8px;
-    }
-    .games .game .ic { width: 72px; height: 72px; font-size: 40px; }
-    .games .game .name { font-size: 26px; white-space: nowrap; }
-    .games .game .chip { font-size: 18px; }
-    .games .game .info { font-size: 18px; }
-    .games .game .go { width: 100%; height: 54px; border-radius: 16px; font-size: 0; }
-    .games .game .go::after { content: "あそぶ ›"; font-size: 24px; }
+    .games { gap: 12px; }
+    .band { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; }
+    .band h2 { font-size: 27px; margin: 0; text-align: center; white-space: normal; word-break: keep-all; }
+    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .tile { flex-direction: column; justify-content: center; text-align: center; gap: 2px; min-height: clamp(104px, calc((100vh - 310px) / 4), 150px); padding: 6px 4px; border-width: 3px; border-radius: 16px; }
+    .tile .pic { width: auto; font-size: 46px; }
+    .tile .nm { font-size: 21px; }
+    .tile .fin { width: 38px; height: 38px; font-size: 20px; border-width: 3px; left: auto; right: -8px; top: -8px; }
   }
 </style>
 </head>
@@ -375,20 +397,28 @@
 <script>
   "use strict";
   const GAMES = [
-    { file: "renzoku-keisan.html", key: "bt.ufo-keisan.v1",   name: "UFO計算",   cat: "計算力",   icon: "🛸", color: "#3b6fd6", tint: "#dfe8fb" },
-    { file: "tsumiki-soko.html",   key: "bt.tsumiki-soko.v1", name: "つみき倉庫", cat: "空間認識", icon: "📦", color: "#d0812f", tint: "#fbe9d4" },
-    { file: "hanabi-junban.html",  key: "bt.hanabi-junban.v1", name: "花火の順番", cat: "記憶力",   icon: "🎆", color: "#8a4fc4", tint: "#ece0f8" },
-    { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cat: "観察力", icon: "🐠", color: "#1f7fb0", tint: "#d9f0fa" },
-    { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cat: "記憶力", icon: "🏪", color: "#b0521f", tint: "#fbe6d4" },
-    { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cat: "論理力", icon: "⚖️", color: "#a8692e", tint: "#f7e7cf" },
-    { file: "tile-hari.html", key: "bt.tile-hari.v1", name: "タイルはり", cat: "空間認識", icon: "🧱", color: "#c0613a", tint: "#fbe4d6" },
-    { file: "hachimitsu.html", key: "bt.hachimitsu.v1", name: "はちみつ集め", cat: "計算力", icon: "🍯", color: "#a8640a", tint: "#fdeec4" },
-    { file: "koneko-michi.html", key: "bt.koneko-michi.v1", name: "子ねこの帰り道", cat: "記憶力", icon: "🐈", color: "#4553a8", tint: "#e0e5fb" },
-    { file: "okurimono.html", key: "bt.okurimono.v1", name: "千代紙の小箱", cat: "空間認識", icon: "🎴", color: "#1f4068", tint: "#e3e9ef" },
-    { file: "coaster.html", key: "bt.coaster.v1", name: "喫茶のコースター", cat: "空間認識", icon: "☕", color: "#8a5a36", tint: "#f5e8d8" },
-    { file: "ahiru.html", key: "bt.ahiru.v1", name: "アヒルの水路", cat: "注意力", icon: "🦆", color: "#2f7fb3", tint: "#dff1fa" },
-    { file: "yaoya.html", key: "bt.yaoya.v1", name: "朝市のおつり", cat: "計算力", icon: "🥬", color: "#2f7a3e", tint: "#e2f3d9" },
-    { file: "cleaning.html", key: "bt.cleaning.v1", name: "クリーニング屋さん", cat: "記憶力", icon: "👔", color: "#0f7c80", tint: "#d8eff0" },
+    { file: "renzoku-keisan.html", key: "bt.ufo-keisan.v1",   name: "UFO計算", cut: 3,   cat: "計算力",   icon: "🛸", color: "#3b6fd6", tint: "#dfe8fb" },
+    { file: "tsumiki-soko.html",   key: "bt.tsumiki-soko.v1", name: "つみき倉庫", cut: 3, cat: "空間認識", icon: "📦", color: "#d0812f", tint: "#fbe9d4" },
+    { file: "hanabi-junban.html",  key: "bt.hanabi-junban.v1", name: "花火の順番", cut: 3, cat: "記憶力",   icon: "🎆", color: "#8a4fc4", tint: "#ece0f8" },
+    { file: "futatsu-suiso.html", key: "bt.futatsu-suiso.v1", name: "ふたつの水そう", cut: 4, cat: "観察力", icon: "🐠", color: "#1f7fb0", tint: "#d9f0fa" },
+    { file: "omise-tana.html", key: "bt.omise-tana.v1", name: "お店のたな", cut: 3, cat: "記憶力", icon: "🏪", color: "#b0521f", tint: "#fbe6d4" },
+    { file: "tenbin.html", key: "bt.tenbin.v1", name: "天びんパズル", cut: 3, cat: "論理力", icon: "⚖️", color: "#a8692e", tint: "#f7e7cf" },
+    { file: "tile-hari.html", key: "bt.tile-hari.v1", name: "タイルはり", cut: 3, cat: "空間認識", icon: "🧱", color: "#c0613a", tint: "#fbe4d6" },
+    { file: "hachimitsu.html", key: "bt.hachimitsu.v1", name: "はちみつ集め", cut: 4, cat: "計算力", icon: "🍯", color: "#a8640a", tint: "#fdeec4" },
+    { file: "koneko-michi.html", key: "bt.koneko-michi.v1", name: "子ねこの帰り道", cut: 4, cat: "記憶力", icon: "🐈", color: "#4553a8", tint: "#e0e5fb" },
+    { file: "okurimono.html", key: "bt.okurimono.v1", name: "千代紙の小箱", cut: 4, cat: "空間認識", icon: "🎴", color: "#1f4068", tint: "#e3e9ef" },
+    { file: "coaster.html", key: "bt.coaster.v1", name: "喫茶のコースター", cut: 3, cat: "空間認識", icon: "☕", color: "#8a5a36", tint: "#f5e8d8" },
+    { file: "ahiru.html", key: "bt.ahiru.v1", name: "アヒルの水路", cut: 4, cat: "注意力", icon: "🦆", color: "#2f7fb3", tint: "#dff1fa" },
+    { file: "yaoya.html", key: "bt.yaoya.v1", name: "朝市のおつり", cut: 3, cat: "計算力", icon: "🥬", color: "#2f7a3e", tint: "#e2f3d9" },
+    { file: "cleaning.html", key: "bt.cleaning.v1", name: "クリーニング屋さん", cut: 6, cat: "記憶力", icon: "👔", color: "#0f7c80", tint: "#d8eff0" },
+    { file: "atehame.html", key: "bt.atehame.v1", name: "ぴったりあてはめ", cut: 4, cat: "論理力", icon: "🧩", color: "#0f5f9e", tint: "#dcebf8" },
+  ];
+  // 一覧の 帯（上から順）。種目を ふやすときは cats に ある力なら 自動で その帯に 入る
+  const BANDS = [
+    { title: "計算", cats: ["計算力"], deep: "#2457b8", soft: "#dbe6fb" },
+    { title: "記憶", cats: ["記憶力"], deep: "#7a35b5", soft: "#ecdff9" },
+    { title: "図形・空間", cats: ["空間認識"], deep: "#a8500f", soft: "#fbe3c8" },
+    { title: "注意・考える", cats: ["注意力", "観察力", "論理力"], deep: "#12695c", soft: "#d0ece5" },
   ];
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
@@ -732,21 +762,26 @@
   // ---- 脳トレ一覧 ----
   function renderList() {
     const list = $("games"); list.textContent = "";
-    for (const g of GAMES) {
-      const { a, mid } = card(g, g.file);
-      const info = el("div", "info");
-      const d = readSave(g.key), n = playsOn(g, today);
-      const best = d && Number.isFinite(d.best) ? d.best : 0;
-      if (n) info.append(el("span", "done", `今日 ${n}回 あそびました ✓`));
-      else info.append(document.createTextNode("今日はまだです"));
-      if (best > 0) {
-        info.append(el("br"), document.createTextNode("自己ベスト "));
-        info.append(el("b", null, best.toLocaleString("ja-JP")));
+    const known = BANDS.flatMap(b => b.cats);
+    BANDS.forEach((b, bi) => {
+      // どの帯にも ない力は、消えてしまわないように 最後の帯へ
+      const games = GAMES.filter(g => b.cats.includes(g.cat) || (bi === BANDS.length - 1 && !known.includes(g.cat)));
+      if (!games.length) return;
+      const band = el("section", "band"), tiles = el("div", "tiles"), h = el("h2");
+      band.style.setProperty("--deep", b.deep); band.style.setProperty("--soft", b.soft);
+      b.title.split("・").forEach((t, k) => { if (k) h.append("・", el("wbr")); h.append(t); });
+      for (const g of games) {
+        const a = el("a", "tile"), nm = el("span", "nm"), n = playsOn(g, today);
+        a.href = g.file;
+        nm.append(g.name.slice(0, g.cut), el("wbr"), g.name.slice(g.cut));
+        a.append(el("span", "pic", g.icon), nm);
+        if (n) a.append(el("span", "fin", "済"));
+        a.setAttribute("aria-label", g.name + (n ? "（今日 あそびました）" : ""));
+        tiles.append(a);
       }
-      mid.append(info);
-      a.append(el("div", "go", "›"));
-      list.append(a);
-    }
+      band.append(h, tiles);
+      list.append(band);
+    });
   }
 
   // ---- 画面の切りかえ（# のうしろで決まる） ----
