@@ -602,11 +602,11 @@
   // n: ステージごとの 曲がり角の数 / cards: ほたるの数 / tail: 光の尾の 長さ（1 = 道ぜんぶ）/ same: みんな 同じ場所から 同時に 飛ぶ
   // turn: 窓ごとの回し方（0 = 回さない・90 = 90°ずつ・60 = 60°ずつ）/ curve: なめらかな道の わりあい / kinds: ちがいの種類 / th: 道すじの ちがいの大きさの 下限 （cth: 曲がり角の とき・cmax: その 上限）/ move: 曲がり角を ずらす 幅
   const LEVELS = {
-    1: { desc: "4匹・道すじが 光って のこる", mult: 1.0, cards: 4, tail: .96, same: 1, n: [4, 4, 5], turn: 0, curve: .3, kinds: ["shape", "corner"], th: .25, cth: .23, cmax: .29, move: .75 },
-    2: { desc: "光の尾が 半分に なる", mult: 1.3, cards: 4, tail: .5, same: 1, n: [4, 4, 5], turn: 0, curve: .3, kinds: ["corner", "corner", "reverse"], th: .16, cth: .22, cmax: .27, move: .7 },
-    3: { desc: "光の尾が 短い・ばらばらに 飛ぶ", mult: 1.6, cards: 4, tail: .25, same: 0, n: [4, 4, 5], turn: 0, curve: .3, kinds: ["corner", "corner", "reverse"], th: .16, cth: .21, cmax: .27, move: .7 },
-    4: { desc: "道すじの 向きも 回る", mult: 2.0, cards: 4, tail: .25, same: 0, n: [4, 5, 5], turn: 90, curve: .3, kinds: ["corner", "corner", "reverse"], th: .14, cth: .18, cmax: .24, move: .6 },
-    5: { desc: "6匹に ふえる・向きも 回る", mult: 2.5, cards: 6, tail: .25, same: 0, n: [4, 5, 5], turn: 60, curve: .3, kinds: ["corner", "corner", "reverse"], th: .14, cth: .18, cmax: .24, move: .6 },
+    1: { desc: "4匹・光の尾が 半分", mult: 1.0, cards: 4, tail: .5, same: 1, n: [4, 4, 5], turn: 0, curve: .3, kinds: ["shape", "corner", "corner", "reverse"], th: .2, cth: .22, cmax: .27, move: .7 },
+    2: { desc: "光の尾が 短い・ばらばらに 飛ぶ", mult: 1.3, cards: 4, tail: .25, same: 0, n: [4, 5, 5], turn: 0, curve: .3, kinds: ["corner", "corner", "reverse"], th: .16, cth: .2, cmax: .26, move: .65 },
+    3: { desc: "道すじの 向きも 回る", mult: 1.6, cards: 4, tail: .25, same: 0, n: [4, 5, 5], turn: 90, curve: .3, kinds: ["corner", "corner", "reverse"], th: .14, cth: .18, cmax: .24, move: .6 },
+    4: { desc: "6匹・光の尾が もっと 短い", mult: 2.0, cards: 6, tail: .17, same: 0, n: [5, 5, 6], turn: 60, curve: .35, kinds: ["corner", "corner", "reverse"], th: .14, cth: .17, cmax: .22, move: .55 },
+    5: { desc: "6匹・光は ほんの 少し", mult: 2.5, cards: 6, tail: .12, same: 0, n: [5, 6, 6], turn: 60, curve: .4, kinds: ["corner", "corner", "reverse"], th: .13, cth: .15, cmax: .2, move: .5 },
   };
   const stageOf = qi => qi < 3 ? 1 : qi < 6 ? 2 : 3;
   const SPEED = .95;               // 飛ぶ速さ（窓の半分の幅を 約1として 1秒に進む長さ）

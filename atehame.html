@@ -688,20 +688,41 @@
 
   // 手がかりの 候補 C から、答えが 1つに 決まる 組み合わせを えらぶ（いらない 手がかりは けずる）
   // all = ありえる 当てはめ方（v[こま] = 場所の 番号）。f(v) は 合っているか
+  // 今の レベル（makeQuestion で 入れる）。strict: 1つだけで こまの 場所が 決まる 手がかりは 使わない ／ depth: つなげて 考える 段数の 下限 ／ more: 手がかりの 数の 上限を ふやす
+  let CUR = {};
+  // 1つの 手がかりだけで、どれかの こまの 場所が 決まって しまうか
+  const direct = (all, next) => next.length && all[0].some((_, t) => next.every(v => v[t] === next[0][t]) && !all.every(v => v[t] === all[0][t]));
+  // 人が 解く 段数: 手がかりを 1つずつ 見て、こまの 入れる 場所を しぼる。1回り = 1段。どれも 決まらず 止まったら（2つ以上を 同時に 考える 必要）9
+  function depthOf(all, fs) {
+    const n = all[0].length; let D = seq(n).map(t => new Set(all.map(v => v[t])));
+    for (let r = 1; r < 9; r++) {
+      const live = all.filter(v => v.every((x, t) => D[t].has(x)));
+      const nd = D.map(s => new Set(s));
+      for (const f of fs) { const S = seq(n).map(() => new Set()); for (const v of live) if (f(v)) v.forEach((x, t) => S[t].add(x)); nd.forEach((s, t) => { for (const x of s) if (!S[t].has(x)) s.delete(x); }); }
+      if (nd.every(s => s.size === 1)) return r;
+      if (nd.every((s, t) => s.size === D[t].size)) return 9;
+      D = nd;
+    }
+    return 9;
+  }
   function pickClues(all, C, cap, max, loose) {
     let cands = all;
+    max += CUR.more || 0;
     const used = {}, pick = [];
     const order = C.map(c => ({ c, k: Math.random() ** (1 / c.w) })).sort((x, y) => y.k - x.k).map(x => x.c);
     for (const c of order) {
       if (cands.length === 1) break;
       if ((used[c.type] || 0) >= (cap[c.type] ?? 3)) continue;
+      // 組分けは「〜は 赤組」が ないと 組の 色が 決まらないので、1つだけ ゆるす
+      if (CUR.strict && !(CUR.strict === "kumi" && c.type === "at" && !used.at) && direct(all, all.filter(c.f))) continue;
       const next = cands.filter(c.f);
       if (next.length > cands.length * loose) continue;     // ほとんど 役に 立たない 手がかりは 使わない
       cands = next; pick.push(c); used[c.type] = (used[c.type] || 0) + 1;
     }
     if (cands.length !== 1) return null;
     for (const c of shuffle(pick)) { const rest = pick.filter(x => x !== c); if (all.filter(v => rest.every(r => r.f(v))).length === 1) pick.splice(pick.indexOf(c), 1); }
-    return pick.length <= max ? shuffle(pick) : null;
+    if (pick.length > max || CUR.depth && depthOf(all, pick.map(c => c.f)) < CUR.depth) return null;
+    return shuffle(pick);
   }
   // 手がかりに 1度も 出てこない こまは 1つまで（のこった 場所に 入るので 分かる）
   const told = (list, names) => list.length > 2 && names.filter(x => !list.some(c => c.text.includes(x))).length < 2;
@@ -987,6 +1008,14 @@
     5: { yotei: { n: 7, max: 7, hard: 1 }, nedan: { n: 5, extra: 2, max: 6, hi: 15, hard: 2 }, pyra: { h: 5, blank: 9, extra: 1, hi: 5, base: 3, deep: 1 } },
   };
   for (const k in MORE2) Object.assign(LEVELS[k], MORE2[k]);
+  // 2026-12-21「レベル5でも 余裕」とのことで 1段ずつ 上げた（新しい 1 = 前の 2 …）。par: 速さの 目安に 使う 前の レベル
+  // 2からは 1つで 決まる 手がかりを 使わない。3からは つなげて 考える 段数の 下限（組分けは 段数を 数えにくいので のぞく）
+  {
+    const o = { ...LEVELS };
+    [[2, { desc: "当てはめる 数が ふえる" }], [3, { desc: "1つでは 決まらない 手がかり", strict: 1 }], [4, { desc: "手がかりを つなげて 考える", strict: 1, depth: 3 }],
+      [5, { desc: "じっくり 考える 難問", strict: 1, depth: 4, more: 1 }], [5, { desc: "名探偵の 難問", strict: 1, depth: 5, more: 1, slow: 1.3 }]]
+      .forEach(([u, x], i) => { LEVELS[i + 1] = { ...o[u], ...x, mult: [1, 1.4, 1.8, 2.3, 3][i], par: u - 1 }; });
+  }
   Object.assign(GOAL, {
     yotei: () => "一日の 予定を 並べよう",
     nedan: () => "くだものの 値段は いくら？",
@@ -1089,7 +1118,7 @@
   }
   // 次の 回の ために おぼえておく: 今回の 6種類を 先頭に、新しい 順で 10こ
   const planMemo = (plan, last) => [...new Set([...plan, ...(Array.isArray(last) ? last : [])])].filter(k => KINDS.includes(k)).slice(0, 10);
-  const makeQuestion = (level, kind) => MAKE[kind](LEVELS[level][kind]);
+  const makeQuestion = (level, kind) => { CUR = kind === "kumi" ? { ...LEVELS[level], depth: 0, more: 0, strict: LEVELS[level].strict && "kumi" } : LEVELS[level]; return MAKE[kind](LEVELS[level][kind]); };
 
   function countMsgOf() { return `手がかりを 読んで、<br><b style="color:#ffd34d">ぴったりの 場所</b>に 当てはめよう`; }
 
@@ -1100,7 +1129,7 @@
     yotei: [40, 55, 75, 95, 125], nedan: [35, 55, 80, 110, 140], pyra: [25, 45, 60, 80, 110] };   // この 秒数までなら はやさ 満点
   function answerPoints(t, combo, level, kind, tries, hints) {
     if (tries > 1) return Math.round(70 * LEVELS[level].mult);
-    const par = PAR[kind][level - 1], speed = Math.round(60 * Math.max(0, Math.min(1, 1 - (t - par) / (par * 4))));
+    const par = PAR[kind][LEVELS[level].par] * (LEVELS[level].slow || 1), speed = Math.round(60 * Math.max(0, Math.min(1, 1 - (t - par) / (par * 4))));
     return Math.round((100 + speed + (hints ? 0 : 40) + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
   }
   function starsFor(score, level) {
@@ -1443,12 +1472,18 @@
     clearInterval(clockTimer);
     clockTimer = setInterval(renderClock, 200);
   }
+  // 次の 問題を 先に 作っておく（作るのに 時間の かかる 種類が あるので、正解の 表示が 出たあとの 待ち時間に）
+  function prepNext() {
+    if (!g || g.ended || g.qi + 1 >= ROUNDS || (g.pre && g.pre.qi === g.qi + 1)) return;
+    g.pre = { qi: g.qi + 1, q: makeQuestion(g.level, g.plan[g.qi + 1]) };
+  }
   function nextQuestion() {
     if (!g || g.ended) return;
     g.qi++;
     if (g.qi >= ROUNDS) return endGame();
     renderProg();
-    g.q = makeQuestion(g.level, g.plan[g.qi]);
+    g.q = g.pre && g.pre.qi === g.qi ? g.pre.q : makeQuestion(g.level, g.plan[g.qi]);
+    g.pre = null;
     g.st = startState(g.q);
     g.hints = 0; g.tries = 0; g.answered = false; g.qTime = 0; g.msgOn = false;
     go();
@@ -1487,6 +1522,7 @@
     render();
     sfx.ok();
     setQ("ok", `⭕ せいかい！ +${p}`);
+    later(prepNext, 120);
     later(nextQuestion, 2200);
   }
   function reveal() {
@@ -1497,6 +1533,7 @@
     sfx.reveal();
     render();
     setQ("", "答えは こちら");
+    later(prepNext, 120);
     $("foot").innerHTML = `<button class="nextBtn" id="nextBtn">${g.qi + 1 >= ROUNDS ? "結果へ" : "つぎへ"} ▶</button>`;
     $("nextBtn").onclick = () => { if (!g || g.ended || g.phase !== "wait") return; g.phase = ""; sfx.tap(); nextQuestion(); };
   }

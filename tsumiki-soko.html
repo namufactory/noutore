@@ -887,7 +887,6 @@
   function makeChoices(ans) {
     let start = ans - rnd(0, 3);
     if (start < 1) start = 1;
-    if (start + 3 > MAX_BOXES) start = MAX_BOXES - 3;   // 箱は最大30こなので、選択肢も30まで
     return [0, 1, 2, 3].map(i => start + i);
   }
 

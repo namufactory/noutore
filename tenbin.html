@@ -748,15 +748,18 @@
       } else {
         a = pickOne([1, 2, 2, 3].filter(x => level >= 4 || x < 3));
         b = a === 1 ? rnd(2, 5) : pickOne([a + 1, a + 2, a * 2 + 1].filter(x => x <= 6 && x % a !== 0));
-        m = a === 1 ? rnd(2, 3) : a * (Math.random() < .5 ? 1 : 2);
-        if (a > 1 && m > 4) m = a;
+        // みほんと 同じ数（m ＝ a）は 聞かない。のせる数は 6こまで
+        m = a === 1 ? rnd(2, 3) : a * pickOne([2, 3].filter(x => a * x <= 6));
       }
-      if (mode === "rev" && a === 1 && b > 3) b = rnd(2, 3);   // のせる数は 6こまで
+      if (mode === "rev") {
+        // ？ こ の A を 2〜3ばいで 聞く（みほんと 同じ数にしない）。のせる数は 6こまで
+        if (a > 1) { a = 2; b = 3; }
+        else if (b > 3) b = rnd(2, 3);
+      }
       const known = { left: Array(a).fill(A), right: Array(b).fill(B), tilt: 0 };
       if (mode === "rev") {
         // ？ こ の A ＝ n こ の B
-        let n = b * (b <= 3 ? rnd(1, 2) : 1);
-        if (n / b * a < 2) n = b * 2;
+        const n = b * pickOne([2, 3].filter(x => b * x <= 6));
         ans = n / b * a;
         ask = { left: null, leftKey: A, right: Array(n).fill(B), tilt: 0, unknown: "left" };
         return {
