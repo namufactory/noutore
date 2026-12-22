@@ -113,15 +113,15 @@
   .prog i.ng { background: #8f9bb0; }
   .score-pill { flex: none; height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; border-radius: 22px; background: rgba(255,255,255,.16); color: #fff; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
-  /* 上: 金庫（暗証番号のダイヤル）と メモ ／ 下: 案内・数字プレート・記号・ボタン（iPad横は 左右） */
+  /* 上: 金庫（ダイヤル）と メモ ／ 下: 案内・数字プレート・記号・ボタン（iPad横は 左右） */
   .table { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .top {
-    --safeW: 132px; --dialD: 86px; --numF: 40px;
+    --safeW: 132px; --dialD: 96px; --numF: 40px;
     position: relative; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 12px; padding: 10px 12px;
     background: linear-gradient(#2c3d5c, #22314c); border-bottom: 5px solid #121c2e;
   }
   /* 金庫: 奥（宝物）と 扉。正解で 扉が 左の ちょうつがいで ひらく */
-  .safe { position: relative; width: var(--safeW); aspect-ratio: 1.05; perspective: 900px; border-radius: 12%; background: linear-gradient(160deg, #33476b, #141e33 60%, #0d1424); box-shadow: 0 6px 0 #0b1220, 0 10px 18px rgba(0,0,0,.35); }
+  .safe { position: relative; flex: none; width: var(--safeW); height: calc(var(--safeW) / 1.05); perspective: 900px; border-radius: 12%; background: linear-gradient(160deg, #33476b, #141e33 60%, #0d1424); box-shadow: 0 6px 0 #0b1220, 0 10px 18px rgba(0,0,0,.35); }
   .vault {
     position: absolute; inset: 7%; border-radius: 9%; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 50% 55%, #fff4c6 0, #f3c75a 28%, #6b4a17 70%, #2a1d0b 100%);
@@ -143,7 +143,7 @@
   .safe.shake { animation: shake .45s; }
   .door .k { font-size: 12px; font-weight: 900; color: #e7d08a; letter-spacing: .08em; margin-bottom: calc(var(--dialD) * .08); line-height: 1.2; }
   .dial {
-    width: var(--dialD); aspect-ratio: 1; border-radius: 50%; padding: 9%; position: relative; z-index: 1;
+    flex: none; width: var(--dialD); height: var(--dialD); border-radius: 50%; padding: calc(var(--dialD) * .09); position: relative; z-index: 1;
     background: #e4e9f1; box-shadow: 0 0 0 3px #c9a23a, 0 4px 8px rgba(0,0,0,.4);
   }
   .dial::before { content: ""; position: absolute; left: 50%; top: -9%; width: 0; height: 0; border: 6px solid transparent; border-top: 9px solid #ffd76a; transform: translateX(-50%); }
@@ -171,7 +171,11 @@
   .stage-tag.pulse { animation: stagePulse 1.6s ease; }
   @keyframes stagePulse { 0%, 100% { transform: scale(1); } 15%, 60% { transform: scale(1.3); color: #b3261e; } }
 
-  .play { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1.3fr) minmax(0, .8fr) auto; gap: 10px; padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px); }
+  .play { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1.3fr) minmax(0, .8fr) auto; gap: 10px; padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px); }
+  /* 問題文: いつも 見える 目標 */
+  .goal { display: flex; align-items: center; justify-content: center; gap: .35em; flex-wrap: wrap; padding: 4px 12px; border-radius: 12px; background: #22314c; color: #fff; font-size: 19px; font-weight: 900; line-height: 1.2; text-align: center; box-shadow: 0 3px 0 #121c2e; }
+  .goal b { color: #ffd76a; font-size: 1.6em; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .goal:empty { display: none; }
   .qbar { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 12px; color: #26324a; font-size: 20px; font-weight: 900; text-align: center; line-height: 1.3; }
   .qbar.ok { background: #1f7d52; color: #fff; } .qbar.ng { background: #9a4a3a; color: #fff; } .qbar.info { background: #fff3d6; color: #7a4a12; }
   .qbar small { font-size: .78em; margin-left: 6px; }
@@ -266,7 +270,7 @@
   }
   .t3 .door .k { color: #f3dc8f; }
   .t3 .handle { width: 9%; height: 42%; }
-  .safe.t4 { aspect-ratio: 1; border-radius: 16%; background: radial-gradient(circle, #0b1220 0 47%, #56627a 47.5% 49%, #2a3550 49.5%), #2a3550; }
+  .safe.t4 { height: var(--safeW); border-radius: 16%; background: radial-gradient(circle, #0b1220 0 47%, #56627a 47.5% 49%, #2a3550 49.5%), #2a3550; }
   .t4 .vault { inset: 5%; border-radius: 50%; }
   .t4 .door {
     inset: 3%; border-radius: 50%;
@@ -574,10 +578,12 @@
     .ops { gap: 10px; } .op { font-size: 38px; }
     .acts { gap: 6px; } .acts button { font-size: 16px; }
     .log .ln { font-size: 18px; } .log { padding-left: 28px; }
-    .top { --safeW: 116px; --dialD: 76px; --numF: 34px; gap: 9px; }
+    .top { --safeW: 116px; --dialD: 84px; --numF: 34px; gap: 9px; }
+    .play .goal { font-size: 15px; padding: 3px 8px; gap: .25em; } .play .goal b { font-size: 1.5em; }
   }
   @media (max-height: 740px) {
-    .top { --safeW: 116px; --dialD: 74px; --numF: 34px; padding: 8px 10px; gap: 8px 10px; }
+    .top { --safeW: 116px; --dialD: 84px; --numF: 34px; padding: 8px 10px; gap: 8px 10px; }
+    .goal { font-size: 17px; padding: 2px 10px; }
     .shelf { --slot: 31px; gap: 4px; padding: 4px 6px 7px; }
     .reveal { gap: 8px; } .rv-ribbon { font-size: 24px; } .rv-pts { font-size: 22px; } .rv-tip { font-size: 15px; }
     .loot { padding: 6px 8px 8px; margin-top: 8px; } .loot-row i { width: 34px; }
@@ -590,7 +596,7 @@
   }
   /* iPad 縦 */
   @media (min-width: 700px) and (min-height: 741px) {
-    .top { --safeW: 250px; --dialD: 160px; --numF: 74px; padding: 22px 28px; gap: 26px; border-bottom-width: 7px; }
+    .top { --safeW: 250px; --dialD: 178px; --numF: 80px; padding: 22px 28px; gap: 26px; border-bottom-width: 7px; }
     .door .k { font-size: 20px; } .dial { box-shadow: 0 0 0 5px #c9a23a, 0 6px 12px rgba(0,0,0,.4); } .dial::before { border-width: 10px; border-top-width: 15px; }
     .door { border-width: 5px; box-shadow: inset 0 0 0 7px #2b4c7e, inset 0 0 0 10px #5d7fb8; }
     .memo { border-radius: 16px; box-shadow: 0 6px 0 #0b1220; } .memo-k { font-size: 20px; padding: 6px 18px 5px 48px; }
@@ -602,6 +608,7 @@
     .loot .k { font-size: 20px; } .loot-row { gap: 10px; } .loot-row i { width: 60px; } .loot-row i.chest { width: 84px; }
     .play { gap: 18px; padding: 20px 28px calc(env(safe-area-inset-bottom) + 24px); }
     .qbar { min-height: 60px; font-size: 30px; border-radius: 16px; }
+    .goal { font-size: 30px; padding: 6px 20px; border-radius: 16px; box-shadow: 0 5px 0 #121c2e; }
     .cards { gap: 22px; } .card { --cardMax: 172px; border-radius: 22px; border-width: 4px; font-size: 104px; box-shadow: 0 8px 0 #a87c1c, inset 0 3px 0 rgba(255,255,255,.7); }
     .card.made { box-shadow: 0 8px 0 #6f7b90, inset 0 3px 0 #fff; } .card.sel { transform: translateY(-16px); box-shadow: 0 16px 0 var(--ink), 0 20px 26px rgba(0,0,0,.2); }
     .card.win { box-shadow: 0 8px 0 #2e9a5e, 0 0 0 12px rgba(46,154,94,.25); } .card.miss { box-shadow: 0 8px 0 #b4552f; }
@@ -614,7 +621,7 @@
   /* iPad 横: 左に 金庫と メモ、右に プレート */
   @media (min-width: 900px) and (orientation: landscape) {
     .table { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); grid-template-rows: minmax(0, 1fr); }
-    .top { --safeW: 250px; --dialD: 160px; --numF: 74px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: stretch; gap: 22px; padding: 24px 24px; border-bottom: none; border-right: 7px solid #121c2e; }
+    .top { --safeW: 250px; --dialD: 178px; --numF: 80px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: stretch; gap: 22px; padding: 24px 24px; border-bottom: none; border-right: 7px solid #121c2e; }
     .safe { align-self: center; }
     .memo, .shelf { justify-self: stretch; }
     .shelf { --slot: 50px; gap: 7px; padding: 7px 10px 11px; }
@@ -625,8 +632,9 @@
     .log { gap: 8px; padding: 10px 18px 10px 46px; justify-content: flex-start; background: linear-gradient(90deg, transparent 31px, #f0b3a8 31px 34px, transparent 34px); }
     .log .ln { font-size: 30px; } .log .full { font-size: 27px; white-space: normal; } .log .hint0 { font-size: 20px; }
     .stage-tag { font-size: 17px; }
-    .play { gap: 16px; padding: 22px 26px calc(env(safe-area-inset-bottom) + 22px); grid-template-rows: auto minmax(0, 1.4fr) minmax(0, .8fr) auto; }
+    .play { gap: 16px; padding: 22px 26px calc(env(safe-area-inset-bottom) + 22px); grid-template-rows: auto auto minmax(0, 1.4fr) minmax(0, .8fr) auto; }
     .qbar { min-height: 58px; font-size: 28px; border-radius: 16px; }
+    .goal { font-size: 28px; padding: 6px 20px; border-radius: 16px; box-shadow: 0 5px 0 #121c2e; }
     .cards { gap: 20px; } .card { --cardMax: 172px; border-radius: 22px; border-width: 4px; font-size: 100px; box-shadow: 0 8px 0 #a87c1c, inset 0 3px 0 rgba(255,255,255,.7); }
     .card.made { box-shadow: 0 8px 0 #6f7b90, inset 0 3px 0 #fff; } .card.sel { transform: translateY(-16px); box-shadow: 0 16px 0 var(--ink), 0 20px 26px rgba(0,0,0,.2); }
     .card.win { box-shadow: 0 8px 0 #2e9a5e, 0 0 0 12px rgba(46,154,94,.25); } .card.miss { box-shadow: 0 8px 0 #b4552f; }
@@ -656,8 +664,8 @@
     </div>
     <div class="howto">
       <ol>
-        <li>金庫の <b>暗証番号</b>を、下の <b>数字プレート</b>で つくります。<b>プレート → 記号 → プレート</b> の じゅんに おすと、計算して 1まいに まとまります（2 ＋ 3 → <b>5</b>）</li>
-        <li><b>ぜんぶの プレート</b>を 使って、さいごの 1まいを <b>暗証番号</b>に すると 金庫が ひらきます。どんな 式でも 正解です。<b>ヒントなし</b>で ひらくと、すてきな 宝物が 出ます</li>
+        <li>金庫の ダイヤルの <b>番号</b>を、下の <b>数字プレート</b>で つくります。<b>プレート → 記号 → プレート</b> の じゅんに おすと、計算して 1まいに まとまります（2 ＋ 3 → <b>5</b>）</li>
+        <li><b>ぜんぶの プレート</b>を 使って、さいごの 1まいを <b>金庫の 番号</b>に すると 金庫が ひらきます。どんな 式でも 正解です。<b>ヒントなし</b>で ひらくと、すてきな 宝物が 出ます</li>
         <li>「戻す」で 1つ前に もどれます。こまったら「ヒント」。時間は 気にせず ゆっくり 考えましょう。全部で<b>8問</b>です</li>
       </ol>
     </div>
@@ -697,12 +705,13 @@
       <div class="top">
         <div class="safe" id="safe">
           <div class="vault"><div class="glow"></div><div class="treasure" id="treasure"></div></div>
-          <div class="door"><div class="bolts"><i></i><i></i><i></i></div><div class="k">暗証番号</div><div class="dial" id="dial"><div class="spokes"><i></i><i></i><i></i></div><div class="ring" id="ring"></div><div class="num" id="goalNum" aria-label="暗証番号"></div></div><div class="handle"></div></div>
+          <div class="door"><div class="bolts"><i></i><i></i><i></i></div><div class="dial" id="dial"><div class="spokes"><i></i><i></i><i></i></div><div class="ring" id="ring"></div><div class="num" id="goalNum" aria-label="金庫の 番号"></div></div><div class="handle"></div></div>
         </div>
         <div class="memo"><div class="memo-k"><span>計算メモ</span><span class="stage-tag" id="stageTag">ステージ1</span></div><div class="log" id="log" aria-live="polite"></div></div>
         <div class="shelf" id="shelf" aria-label="お宝だな"></div>
       </div>
       <div class="play">
+        <div class="goal" id="goalBar"></div>
         <div class="qbar" id="qbar" aria-live="polite"></div>
         <div class="cards" id="cards"></div>
         <div class="ops" id="ops"></div>
@@ -787,19 +796,21 @@
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ============ 保存データ ============
-  const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
+  const defaultSave = () => ({ version: 1, lv: 2, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(STORE_KEY));
       if (!d || d.version !== 1 || !Array.isArray(d.history)) return defaultSave();
       const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || lo));
+      // レベルの 番号を 1つ くり上げた（旧レベル1を なくした）。古い 記録は 1つ 下げて 読む
+      const sh = d.lv === 2 ? 0 : 1;
       return {
-        version: 1,
+        version: 1, lv: 2,
         best: clamp(d.best, 0, 1e7),
-        level: clamp(d.level, 1, 5),
-        maxLevel: clamp(d.maxLevel, 1, 5),
+        level: clamp(d.level - sh, 1, 5),
+        maxLevel: clamp(d.maxLevel - sh, 1, 5),
         sound: d.sound !== false,
-        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100).map(h => sh && Number.isFinite(h.level) ? { ...h, level: Math.max(1, h.level - sh) } : h),
       };
     } catch { return defaultSave(); }
   }
@@ -1085,19 +1096,20 @@
   }
 
   // ============ レベル ============
-  // n: カードの 枚数 / lo,hi: カードの 数 / tgt: 目標の はんい（L1 は 10 だけ）/ ops: 使える 記号
+  // n: カードの 枚数 / lo,hi: カードの 数 / tgt: 目標の はんい / ops: 使える 記号 / tmin: その ステージの 目標の 下限
   // st: ステージごとの 条件（cnt = ちがう式の 数の はんい、need = plus:足し算だけで できる / minus:引き算が いる / mul:×÷が いる / div:÷が いる）
+  // （はじめの レベル1「3つの数で 10」は かんたんすぎたので なくし、1つずつ くり上げて 新しい レベル5を 足した）
   const LEVELS = {
-    1: { desc: "3つの数で 10を つくる", mult: 1.0, n: 3, lo: 1, hi: 9, tgt: [10, 10], ops: "+-", full: 15,
-         st: [{ cnt: [1, 9], need: "plus" }, { cnt: [1, 9], need: "minus" }, { cnt: [1, 9], need: "minus" }] },
-    2: { desc: "3つの数・かけ算も", mult: 1.3, n: 3, lo: 1, hi: 9, tgt: [6, 30], ops: "+-*", full: 20,
+    1: { desc: "3つの数・かけ算も", mult: 1.3, n: 3, lo: 1, hi: 9, tgt: [6, 30], ops: "+-*", full: 20,
          st: [{ cnt: [2, 9] }, { cnt: [1, 4], need: "mul" }, { cnt: [1, 2], need: "mul", tmin: 13 }] },
-    3: { desc: "4つの数・＋−×", mult: 1.6, n: 4, lo: 1, hi: 9, tgt: [10, 30], ops: "+-*", full: 30,
+    2: { desc: "4つの数・＋−×", mult: 1.6, n: 4, lo: 1, hi: 9, tgt: [10, 30], ops: "+-*", full: 30,
          st: [{ cnt: [5, 99] }, { cnt: [2, 5], need: "mul" }, { cnt: [1, 2], need: "mul" }] },
-    4: { desc: "4つの数・わり算も", mult: 2.0, n: 4, lo: 1, hi: 9, tgt: [10, 36], ops: "+-*/", full: 40,
+    3: { desc: "4つの数・わり算も", mult: 2.0, n: 4, lo: 1, hi: 9, tgt: [10, 36], ops: "+-*/", full: 40,
          st: [{ cnt: [4, 99] }, { cnt: [2, 4], need: "mul" }, { cnt: [1, 2], need: "div" }] },
-    5: { desc: "4つの数・むずかしめ", mult: 2.5, n: 4, lo: 1, hi: 9, tgt: [12, 48], ops: "+-*/", full: 50,
+    4: { desc: "4つの数・むずかしめ", mult: 2.5, n: 4, lo: 1, hi: 9, tgt: [12, 48], ops: "+-*/", full: 50,
          st: [{ cnt: [1, 3], need: "mul" }, { cnt: [1, 2], need: "div" }, { cnt: [1, 1], need: "div" }] },
+    5: { desc: "4つの数・大きな 番号", mult: 3.0, n: 4, lo: 2, hi: 9, tgt: [40, 99], ops: "+-*/", full: 60,
+         st: [{ cnt: [1, 2], need: "mul" }, { cnt: [1, 1], need: "mul", tmin: 55 }, { cnt: [1, 1], need: "div", tmin: 45 }] },
   };
   const stageOf = qi => qi < 3 ? 1 : qi < 6 ? 2 : 3;
   const SAMPLE = [2, 3, 5];   // 遊び方の 見本（問題には 出さない）
@@ -1112,7 +1124,7 @@
       const map = reachable(nums, L.ops), cands = [];
       for (const [v, r] of map) {
         if (v < Math.max(L.tgt[0], S.tmin || 0) || v > L.tgt[1]) continue;
-        if (nums.includes(v) && L.n === 3 && level > 1) continue;   // 目標と 同じ カードが あると かんたんすぎる
+        if (nums.includes(v) && L.n === 3) continue;   // 目標と 同じ カードが あると かんたんすぎる
         const c = r.keys.size;
         if (c < S.cnt[0] || c > S.cnt[1]) continue;
         if (S.need === "plus" && !r.plusOnly) continue;
@@ -1135,11 +1147,11 @@
   // カウントダウンの 説明（レベルで かえる）
   function countMsgOf(level) {
     return {
-      1: `3つの数を ぜんぶ 使って<br><b style="color:#ffd34d">10</b> を つくると 金庫が ひらきます`,
-      2: `暗証番号は 毎回 かわります<br>かけ算も 使えます`,
-      3: `数字プレートは 4まい<br>ぜんぶ 使って 暗証番号に しよう`,
-      4: `わり算も 使えます<br>（わりきれるときだけ）`,
-      5: `むずかしめの 問題です<br>あわてず「ヒント」も 使いましょう`,
+      1: `3つの数を ぜんぶ 使って 金庫の 番号に<br>かけ算も 使えます`,
+      2: `数字プレートは 4まい<br>ぜんぶ 使って 金庫の 番号に しよう`,
+      3: `わり算も 使えます<br>（わりきれるときだけ）`,
+      4: `むずかしめの 問題です<br>あわてず「ヒント」も 使いましょう`,
+      5: `大きな 番号の 金庫です<br>かけ算・わり算を うまく 使いましょう`,
     }[level];
   }
 
@@ -1264,7 +1276,7 @@
     $("liveScore").textContent = "0";
     renderClock();
     $("stageTag").textContent = "ステージ1"; $("stageTag").classList.remove("pulse");
-    $("cards").innerHTML = ""; $("log").innerHTML = ""; $("goalNum").textContent = "";
+    $("cards").innerHTML = ""; $("log").innerHTML = ""; $("goalNum").textContent = ""; $("goalBar").textContent = "";
     resetSafe(); $("treasure").innerHTML = ""; hideReveal();
     renderOps();
     clearExpl();
@@ -1308,6 +1320,7 @@
     g.sel = null; g.op = null; g.undo = []; g.log = []; g.hinted = false; g.giveUpArmed = false;
     resetSafe(); hideReveal();
     $("goalNum").innerHTML = [...String(q.target)].map(d => `<span>${d}</span>`).join("");
+    $("goalBar").innerHTML = `ぜんぶの プレートで <b>${q.target}</b> を つくろう`;
     $("cards").style.setProperty("--n", q.nums.length);
     const gn = $("goalNum"); gn.classList.remove("pop"); void gn.offsetWidth; gn.classList.add("pop");
     renderCards(); renderLog();
@@ -1434,7 +1447,7 @@
     const steps = solveSteps(g.cards.map(c => c.v), g.q.target, LEVELS[g.level].ops);
     sfx.reveal();
     if (!steps) {
-      setQ("info", "このままでは 暗証番号に なりません<small>「戻す」を おしましょう</small>");
+      setQ("info", `このままでは ${g.q.target} に なりません<small>「戻す」を おしましょう</small>`);
       $("btnUndo").classList.add("hint");
       return;
     }
@@ -1699,7 +1712,7 @@
   const MESSAGES = {
     5: ["すばらしい！ 金庫あけの 名人です", "おみごと！ ひらめきが さえていますね", "宝物が ざくざく です"],
     4: ["とてもよくできました！", "いい調子ですね！", "お客さんも よろこんでいます"],
-    3: ["よくできました！", "その調子でいきましょう", "暗証番号から 逆に 考えると 見つかりやすいですよ"],
+    3: ["よくできました！", "その調子でいきましょう", "金庫の 番号から 逆に 考えると 見つかりやすいですよ"],
     2: ["おつかれさまでした！ 毎日つづけるのが大事です", "あしたはもっと伸びますよ"],
     1: ["チャレンジしたことが えらい！", "こまったら「ヒント」を 使ってみましょう"],
   };

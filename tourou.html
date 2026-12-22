@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<title>月夜の灯ろう</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="脳トレ">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fff; --line: #e2ddd2; --text: #3a3a3a; --muted: #857f73;
+    --main1: #2f7d6d; --main2: #48a38f;
+    --ink: #33407a;
+    --ok: #2e9a5e; --ng: #d8433a; --gold: #e9a614;
+    --deep: #141a33;
+    --qbarH: 58px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+    overflow: hidden; overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .app { position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-y: auto;
+  }
+  .screen > * { flex-shrink: 0; }
+  .screen.active { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 共通 ---------- */
+  .topbar { position: relative; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .round-btn {
+    position: absolute; left: 0; width: 56px; height: 56px; border-radius: 50%;
+    background: #fff; border: none; font-size: 30px; font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .round-btn.right { left: auto; right: 0; font-size: 24px; }
+  .topbar h1 { font-size: 23px; font-weight: 800; }
+  .big-btn {
+    width: 100%; height: 76px; border: none; border-radius: 18px; color: #fff;
+    font-size: 28px; font-weight: 900; letter-spacing: .05em;
+    background: linear-gradient(135deg, var(--main1), var(--main2));
+    box-shadow: 0 5px 0 #1f5a4e, 0 8px 14px rgba(0,0,0,.15);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f5a4e, 0 3px 6px rgba(0,0,0,.15); }
+  .sub-btn {
+    width: 100%; height: 64px; border-radius: 16px; background: #fff; border: 2px solid var(--line);
+    font-size: 21px; font-weight: 800;
+  }
+  .sub-btn:active { background: #f0ece3; }
+
+  /* ---------- はじめる画面 ---------- */
+  .hero {
+    margin-top: 6px; border-radius: 22px; padding: 10px 18px 16px; text-align: center; color: #fff;
+    background: linear-gradient(#2e3a72, #10162e);
+    box-shadow: 0 6px 16px rgba(20,35,70,.35); position: relative; overflow: hidden;
+  }
+  .hero .scene { position: relative; height: 130px; }
+  .hero .scene svg { display: block; height: 100%; width: 100%; overflow: visible; }
+    .hero h2 { position: relative; z-index: 1; font-size: 34px; font-weight: 900; text-shadow: 0 2px 6px rgba(10,20,45,.6); margin-top: 4px; }
+  .hero .chip { position: relative; z-index: 1; display: inline-block; margin-top: 4px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 12px; }
+  .howto { margin-top: 12px; background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 12px 16px; font-size: 18px; line-height: 1.6; font-weight: 600; }
+  .howto b { color: var(--ink); }
+  .howto ol { padding-left: 1.3em; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px; text-align: center; }
+  .stat .k { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .stat .v { font-size: 26px; font-weight: 900; color: var(--text); margin-top: 2px; }
+  .stat .v small { font-size: 16px; }
+  .level-pick { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+  .level-pick button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #faf8f3; font-size: 22px; font-weight: 900; }
+  .level-pick button:disabled { opacity: .3; }
+  .level-pick .v { min-width: 64px; }
+  .level-desc { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .start-area {
+    margin-top: auto; padding-top: 16px; display: grid; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .today-count { text-align: center; font-size: 15px; color: var(--muted); font-weight: 700; }
+
+  /* ---------- ゲーム（画面 ぜんぶが 夜の 庭） ---------- */
+  #game { padding: 0; background: #0b1030; overflow: hidden; }
+  #scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .veil { position: absolute; inset: 0; z-index: 1; background: #070a20; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .veil.on { opacity: 1; }
+  .hud {
+    position: relative; z-index: 2; flex: none; height: calc(env(safe-area-inset-top) + 60px); padding: env(safe-area-inset-top) 12px 0;
+    display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 1px 4px #05081c;
+  }
+  .hud .quit { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,226,160,.45); background: rgba(8,12,40,.55); color: #fff; font-size: 20px; font-weight: 900; }
+  .clock { flex: none; min-width: 84px; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0 10px; border-radius: 20px; background: rgba(8,12,40,.45); }
+  .prog { flex: 1; }
+  .score-pill { flex: none; height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; border-radius: 22px; border: 1.5px solid rgba(255,226,160,.45); background: rgba(8,12,40,.55); font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  .table { --moon: 62px; position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 2px 12px calc(env(safe-area-inset-bottom) + 10px); }
+  .info { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .info .txt { min-width: 0; flex: 0 1 auto; padding: 7px 14px 8px; border-radius: 16px; color: #fff; background: rgba(8,12,42,.62); box-shadow: 0 0 0 1.5px rgba(255,226,160,.28); }
+  .moon-slot { flex: none; width: var(--moon); height: var(--moon); margin-right: 10px; }
+  .stage-tag { display: block; color: #ffe0a0; font-size: 14px; font-weight: 900; line-height: 1.3; min-height: 1.3em; letter-spacing: .06em; }
+  .stage-tag i { font-style: normal; margin-left: .8em; color: #cdd6f4; }
+  .qbar { display: block; height: var(--qh, 28px); line-height: var(--qh, 28px); font-size: 20px; font-weight: 900; white-space: nowrap; }
+  .qbar b { color: #ffd76a; font-size: 1.35em; line-height: 1; margin: 0 .1em; font-variant-numeric: tabular-nums; }
+  .goal .note { color: #ffe0a0; font-weight: 900; }
+  .qbar.ok { font-size: 23px; color: #ffe9a8; text-shadow: 0 0 14px rgba(255,170,60,.9); }
+  .qbar.r3 { color: #fff0b8; text-shadow: 0 0 10px #ffa62e, 0 0 26px #ff8a1e; }
+  .goal { display: flex; gap: 14px; color: #dbe3fa; font-size: 16px; font-weight: 800; line-height: 24px; height: 24px; white-space: nowrap; }
+  .goal b { color: #ffd76a; font-size: 1.25em; line-height: 1; font-variant-numeric: tabular-nums; } .goal .over b { color: #ffb08a; }
+  .goal .pt { color: #ffe9a8; font-weight: 900; }
+
+  .board { flex: 1 1 auto; min-height: 0; position: relative; margin: 0 -12px; }
+  .lnode { position: absolute; transform: translate(-50%, -50%); padding: 0; border: none; background: none; -webkit-tap-highlight-color: transparent; }
+  .lnode .ring { position: absolute; inset: -4% -8%; border-radius: 40%; border: 4px solid #ffe27a; box-shadow: 0 0 14px #ffb83c, inset 0 0 14px rgba(255,190,70,.7); opacity: 0; pointer-events: none; }
+  .lnode.hint .ring { opacity: 1; animation: hring 1.2s ease-in-out infinite; }
+  @keyframes hring { 50% { transform: scale(1.07); opacity: .55; } }
+  .lnode .badge { position: absolute; left: 50%; top: 40%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; display: grid; place-items: center; background: #d8641e; border: 2px solid #fff; color: #fff; font-size: 20px; font-weight: 900; opacity: 0; pointer-events: none; }
+  .lnode.num .badge { opacity: 1; }
+
+  .acts { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 56px; }
+  .acts button { height: 56px; border-radius: 14px; border: 1.5px solid #c9a35a; background: linear-gradient(#3a2a26, #1f1620); color: #fff1d0; font-size: 18px; font-weight: 800; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,236,190,.3), 0 4px 10px rgba(0,0,0,.45); }
+  .acts button:active:not(:disabled) { transform: translateY(2px); }
+  .acts button:disabled { opacity: .5; }
+  #btnGiveUp.sure { background: linear-gradient(#e8862e, #b9551a); color: #fff; font-size: 14px; white-space: normal; line-height: 1.15; }
+  .nextBtn { flex: none; width: 100%; height: 56px; border-radius: 14px; border: none; color: #fff; font-size: 22px; font-weight: 900; background: #2e9a5e; }
+  .acts .nextBtn { grid-column: 1 / -1; justify-self: center; max-width: 520px; background: linear-gradient(#ffd98a, #f09a34); border-color: #fff0c0; color: #42210a; font-size: 22px; box-shadow: 0 0 22px rgba(255,170,60,.65); animation: nextIn .5s ease; }
+  @keyframes nextIn { from { opacity: 0; transform: translateY(14px); } }
+
+  /* ---- はじめる画面の 絵 ・ 結果画面: 今夜の庭 ---- */
+  #heroScene canvas { display: block; width: 100%; height: 100%; }
+  .niwa { margin-top: 10px; background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 8px 10px 10px; }
+  .niwa .k { font-size: 15px; color: var(--muted); font-weight: 800; }
+  .niwa .k b { color: var(--ink); font-size: 1.35em; margin: 0 2px; }
+  .niwa-pic { margin-top: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .shot { border-radius: 9px; overflow: hidden; opacity: 0; box-shadow: 0 0 0 2px #e9b95c; }
+  .shot canvas { display: block; width: 100%; height: auto; }
+  .shot.miss { box-shadow: 0 0 0 2px #b7bdcc; } .shot.miss canvas { filter: grayscale(.7) brightness(.55); }
+  .niwa-pic.in .shot { animation: shotIn .6s ease forwards; }
+  @keyframes shotIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+  /* ---------- カウントダウン ---------- */
+  #countdown { align-items: center; justify-content: center; background: var(--deep); color: #fff; }
+  .count-num { font-size: 150px; font-weight: 900; color: #ffd36b; text-shadow: 0 0 30px rgba(255,211,107,.45); }
+  .count-num.pop { animation: countPop .8s ease forwards; }
+  @keyframes countPop { 0% { transform: scale(.3); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 45% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
+  .count-msg { font-size: 22px; font-weight: 800; color: #fde3d3; margin-top: 10px; text-align: center; line-height: 1.6; }
+
+  /* ---------- 結果 ---------- */
+  #result { text-align: center; }
+  .res-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .res-msg { font-size: 19px; font-weight: 700; color: var(--muted); margin-top: 8px; min-height: 28px; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin-top: 12px; height: 54px; }
+  .star { font-size: 48px; color: #ddd6c7; transform: scale(.8); transition: transform .2s; }
+  .star.on { color: var(--gold); animation: starIn .45s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 3px 6px rgba(233,166,20,.35); }
+  @keyframes starIn { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .score-box { margin-top: 10px; background: #fff; border-radius: 22px; border: 3px solid var(--line); padding: 14px 10px 12px; position: relative; }
+  .score-box .k { font-size: 17px; font-weight: 800; color: var(--muted); }
+  .score { font-size: 72px; font-weight: 900; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .score small { font-size: 26px; margin-left: 4px; }
+  .best-badge {
+    position: absolute; top: -18px; right: -6px; background: linear-gradient(135deg, #f5c133, #e5872f); color: #fff;
+    font-size: 19px; font-weight: 900; padding: 6px 14px; border-radius: 20px; transform: rotate(8deg) scale(0);
+    box-shadow: 0 4px 10px rgba(229,135,47,.4);
+  }
+  .best-badge.show { animation: badgeIn .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes badgeIn { to { transform: rotate(8deg) scale(1); } }
+  .compare { font-size: 18px; font-weight: 800; margin-top: 4px; min-height: 26px; }
+  .compare .up { color: var(--ok); }
+  .compare .down { color: var(--muted); }
+  .details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .details > div { background: #fff; border-radius: 14px; border: 2px solid var(--line); padding: 8px 2px; }
+  .details .k { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .details .v { font-size: 21px; font-weight: 900; }
+  /* とても細い画面（iPhone の「拡大表示」など 幅320px）: 2つずつ ならべて 横に はみ出さないように */
+  @media (max-width: 360px) {
+    .details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .details > div { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; }
+    .details .k { font-size: 12px; }
+    .details .v { font-size: 18px; white-space: nowrap; }
+    .level-pick { gap: 3px; }
+    .level-pick .v { min-width: 38px; }
+    .stat .v { font-size: 23px; }
+  }
+  .levelup { margin-top: 10px; font-size: 18px; font-weight: 900; color: var(--main1); background: #e3f3ee; border-radius: 14px; padding: 8px; display: none; }
+  .levelup.show { display: block; animation: fadeIn .4s ease; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .box { background: #fff; border-radius: 16px; border: 2px solid var(--line); padding: 10px 12px 8px; }
+  .box .k { font-size: 15px; color: var(--muted); font-weight: 800; text-align: left; }
+  .rank { list-style: none; margin-top: 4px; }
+  .rank li { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank li.me { color: var(--ink); }
+  .rank li b { color: var(--text); }
+  .rank li.me b { color: var(--ink); }
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 90px; margin-top: 6px; }
+  .bars div { flex: 1; max-width: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bars i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: #ddd3ea; transform-origin: bottom; animation: grow .6s ease backwards; }
+  .bars div.now i { background: linear-gradient(180deg, #b07ad8, #7a3fa0); }
+  .bars span { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .res-actions {
+    margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); padding-bottom: 4px;
+    background: linear-gradient(rgba(244,241,234,0), var(--bg) 14px);
+  }
+  .res-actions .big-btn { font-size: 23px; height: 68px; }
+  .res-actions .sub-btn { height: 68px; }
+
+  .lower.one, .res-actions.one { grid-template-columns: 1fr; }
+
+  /* ---------- 点数のうつりかわり ---------- */
+  #trend { text-align: center; }
+  .trend-title { font-size: 30px; font-weight: 900; margin-top: 8px; }
+  .trend-sub { font-size: 18px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .trend-box {
+    flex: 1 1 0; min-height: 230px; margin-top: 12px; display: flex;
+    background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 8px 6px 4px;
+  }
+  .trend-box svg { flex: 1; width: 100%; height: 100%; display: block; overflow: visible; }
+  .trend-note { font-size: 17px; font-weight: 800; color: var(--muted); margin-top: 10px; min-height: 24px; line-height: 1.5; }
+  .trend-note b { color: var(--text); }
+  .t-line { animation: tDraw 1.1s ease-out forwards; }
+  @keyframes tDraw { to { stroke-dashoffset: 0; } }
+  .t-fade { opacity: 0; animation: tFade .35s ease forwards; }
+  @keyframes tFade { to { opacity: 1; } }
+
+  /* ---------- ダイアログ ---------- */
+  .dialog-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .dialog-bg.show { display: flex; animation: fadeIn .2s ease; }
+  .dialog { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 24px 18px 18px; text-align: center; }
+  .dialog p { font-size: 22px; font-weight: 800; line-height: 1.5; }
+  .dialog .row { display: grid; gap: 10px; margin-top: 18px; }
+
+  /* ---------- 紙吹雪 ---------- */
+  .confetti { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+  /* ========== 画面サイズごとの調整（最後に置く） ========== */
+
+  /* 小さい画面（iPhone SE / 8 など 高さ667pt） */
+  /* 細いスマホ（はば500px以下）: 上の帯（時計・進みぐあい・点数）が はみ出さないように つめる */
+  @media (max-width: 500px) {
+    .hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .hud .quit { width: 42px; height: 42px; font-size: 19px; }
+    .clock { min-width: 58px; font-size: 18px; }
+    .prog { gap: 3px; min-width: 0; }
+    .prog i { width: 10px; height: 10px; }
+    .score-pill { padding: 0 10px 0 8px; font-size: 18px; }
+  }
+  @media (max-height: 740px) {
+    :root { --qbarH: 46px; }
+    .topbar { height: 50px; }
+    .round-btn { width: 46px; height: 46px; font-size: 24px; }
+    .round-btn.right { font-size: 20px; }
+    .hud { height: calc(env(safe-area-inset-top) + 50px); }
+    .hud .quit { width: 40px; height: 40px; font-size: 18px; }
+    .clock { font-size: 17px; min-width: 60px; }
+    .prog { gap: 4px; }
+    .prog i { width: 13px; height: 13px; }
+    .score-pill { height: 38px; font-size: 18px; }
+    .stats { margin-top: 8px; }
+    .stat { padding: 6px 10px; }
+    .start-area { padding-top: 8px; gap: 6px; }
+    .big-btn { height: 66px; }
+    .hero .scene { height: 90px; }
+    .hero .scene span { font-size: 32px; }
+    .hero h2 { font-size: 28px; }
+    .howto { padding: 8px 14px; font-size: 15px; margin-top: 8px; }
+    .score { font-size: 58px; }
+    .stars { height: 46px; margin-top: 6px; }
+    .star { font-size: 40px; }
+    .score-box { padding: 8px 10px; }
+    .details, .lower { margin-top: 8px; }
+    .levelup { margin-top: 8px; font-size: 16px; padding: 6px; }
+    .res-title { font-size: 26px; margin-top: 2px; }
+    .rank li { font-size: 14px; padding: 0; }
+    .trend-title { font-size: 26px; margin-top: 2px; }
+    .trend-sub { font-size: 16px; }
+    .trend-note { font-size: 15px; margin-top: 6px; }
+    .trend-box { min-height: 200px; margin-top: 8px; }
+  }
+
+  /* iPad（縦向き・広い画面） */
+  @media (min-width: 700px) and (min-height: 741px) {
+    :root { --qbarH: 76px; }
+    .app { max-width: 720px; }
+    .screen { padding-left: 24px; padding-right: 24px; }
+    #game.screen { padding: 0; }
+    .topbar { height: 80px; }
+    .topbar h1 { font-size: 30px; }
+    .round-btn { width: 66px; height: 66px; font-size: 36px; }
+    .round-btn.right { font-size: 28px; }
+    .big-btn { height: 92px; font-size: 34px; border-radius: 22px; }
+    .sub-btn { height: 80px; font-size: 26px; }
+    .hero .scene { height: 170px; }
+    .hero .scene span { font-size: 58px; }
+    .hero h2 { font-size: 46px; }
+    .hero .chip { font-size: 19px; padding: 4px 16px; }
+    .howto { font-size: 22px; padding: 18px 22px; margin-top: 18px; }
+    .stats { gap: 14px; margin-top: 16px; }
+    .stat .k { font-size: 18px; }
+    .stat .v { font-size: 34px; }
+    .level-pick button { width: 56px; height: 56px; font-size: 28px; }
+    .level-desc, .today-count { font-size: 18px; }
+    .count-num { font-size: 220px; }
+    .count-msg { font-size: 28px; }
+    .hud { height: calc(env(safe-area-inset-top) + 80px); padding-left: 20px; padding-right: 20px; }
+    .hud .quit { width: 62px; height: 62px; font-size: 30px; }
+    .clock { font-size: 30px; min-width: 120px; }
+    .prog { gap: 10px; }
+    .prog i { width: 24px; height: 24px; }
+    .score-pill { height: 58px; font-size: 30px; padding: 0 20px 0 14px; border-radius: 29px; }
+    .res-title { font-size: 38px; margin-top: 14px; }
+    .res-msg { font-size: 23px; }
+    .stars { height: 70px; }
+    .star { font-size: 62px; }
+    .score { font-size: 100px; }
+    .score small { font-size: 34px; }
+    .score-box .k, .compare { font-size: 21px; }
+    .best-badge { font-size: 23px; }
+    .details .k { font-size: 16px; }
+    .details .v { font-size: 30px; }
+    .levelup { font-size: 21px; }
+    .box .k { font-size: 18px; }
+    .rank li { font-size: 20px; }
+    .dialog { max-width: 520px; }
+    .dialog p { font-size: 28px; }
+    .trend-title { font-size: 38px; margin-top: 14px; }
+    .trend-sub { font-size: 22px; }
+    .trend-note { font-size: 21px; }
+    .trend-box { min-height: 360px; margin-top: 18px; border-radius: 24px; padding: 12px 10px 6px; }
+  }
+  @media (min-width: 700px) { .app:has(#game.active) { max-width: none; } }
+
+  /* iPad（横向き） */
+  @media (min-width: 900px) and (orientation: landscape) {
+    :root { --qbarH: 64px; }
+    .app { max-width: none; }
+    .screen:not(#game) { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
+    .res-title { margin-top: 4px; font-size: 34px; }
+    .stars { height: 58px; margin-top: 6px; }
+    .star { font-size: 52px; }
+    .score { font-size: 84px; }
+    .rank li { font-size: 17px; padding: 0; }
+    .hero .scene { height: 110px; }
+    .hero .scene span { font-size: 44px; }
+    .hero h2 { font-size: 38px; }
+    .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
+  }
+  /* ---- ゲーム画面の 大きさ（画面ごと） ---- */
+  @media (max-width: 500px) {
+    .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .acts button { height: 46px; font-size: 17px; }
+  }
+  @media (max-width: 360px) { .table { --moon: 46px; } .qbar { font-size: 17px; } .qbar.ok { font-size: 19px; } .goal { font-size: 14px; } }
+  @media (max-height: 740px) {
+    .table { padding: 0 10px calc(env(safe-area-inset-bottom) + 6px); } .board { margin: 0 -10px; }
+    .info .txt { padding: 4px 12px 5px; } .stage-tag { font-size: 13px; }
+    .acts button { height: 42px; font-size: 16px; }
+    .niwa { padding: 6px 8px 8px; margin-top: 8px; }
+  }
+  /* iPad */
+  @media (min-width: 700px) and (min-height: 741px) {
+    .table { --moon: 124px; --qh: 46px; gap: 8px; padding: 8px 26px calc(env(safe-area-inset-bottom) + 22px); } .board { margin: 0 -26px; }
+    .info .txt { padding: 12px 24px 14px; border-radius: 22px; min-width: 340px; } .moon-slot { margin-right: 26px; }
+    .stage-tag { font-size: 21px; } .qbar { font-size: 32px; } .qbar.ok { font-size: 36px; } .goal { font-size: 25px; gap: 24px; height: 36px; line-height: 36px; }
+    .acts { gap: 14px; min-height: 76px; } .acts button { height: 76px; font-size: 26px; border-radius: 18px; } #btnGiveUp.sure { font-size: 20px; }
+    .nextBtn, .acts .nextBtn { height: 76px; font-size: 30px; border-radius: 18px; }
+    .lnode .badge { width: 56px; height: 56px; margin: -28px; font-size: 32px; border-width: 3px; }
+    .niwa .k { font-size: 20px; } .niwa-pic { gap: 10px; }
+  }
+  @media (min-width: 900px) and (orientation: landscape) {
+    .table { --moon: 104px; gap: 2px; padding: 0 26px calc(env(safe-area-inset-bottom) + 16px); }
+    .info .txt { padding: 8px 22px 10px; }
+    .acts, .acts button, .nextBtn, .acts .nextBtn { height: 68px; min-height: 0; }
+  }
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- はじめる画面 -->
+  <section class="screen active" id="intro">
+    <div class="topbar">
+      <button class="round-btn" aria-label="もどる" id="btnBackIntro">‹</button>
+      <h1>脳トレ</h1>
+      <button class="round-btn right" aria-label="音の切りかえ" id="btnSound">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="scene" id="heroScene"></div>
+      <h2>月夜の灯ろう</h2>
+      <span class="chip">論理力</span>
+    </div>
+    <div class="howto">
+      <ol>
+        <li>灯ろうを <b>おす</b>と、その灯ろうと <b>小道で つながった 灯ろう</b>の 明かりが 入れかわります（ついていれば 消え、消えていれば つきます）</li>
+        <li><b>ぜんぶ ともす</b>と、暗かった 庭が 明るく うかびあがります。<b>「名人なら ○回」</b>と 同じ 回数で ともせたら、名人の 腕まえです</li>
+        <li>「戻す」「はじめから」で 何度でも やり直せます。こまったら「ヒント」。時間は 気にせず ゆっくり 考えましょう。春・夏・秋・冬の 庭を めぐって 全部で<b>8問</b>です</li>
+      </ol>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">自己ベスト</div><div class="v" id="introBest">--</div></div>
+      <div class="stat">
+        <div class="k">レベル</div>
+        <div class="level-pick">
+          <button id="lvDown" aria-label="レベルを下げる">−</button>
+          <div class="v" id="introLevel">1</div>
+          <button id="lvUp" aria-label="レベルを上げる">+</button>
+        </div>
+        <div class="level-desc" id="introLevelDesc"></div>
+      </div>
+    </div>
+    <div class="start-area">
+      <div class="today-count" id="todayCount"></div>
+      <button class="big-btn" id="btnStart">はじめる</button>
+    </div>
+  </section>
+
+  <!-- カウントダウン -->
+  <section class="screen" id="countdown">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-msg" id="countMsg"></div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="screen" id="game">
+    <canvas id="scene" aria-hidden="true"></canvas><div class="veil" id="veil"></div>
+    <div class="hud">
+      <button class="quit" aria-label="一時停止" id="btnQuit">Ⅱ</button>
+      <div class="clock" aria-label="かかった時間">⏱ <span id="clock">0:00</span></div>
+      <div class="prog"></div>
+      <div class="score-pill"><span>⭐</span><span id="liveScore">0</span></div>
+    </div>
+    <div class="table">
+      <div class="info">
+        <div class="txt"><span class="stage-tag" id="stageTag"></span><div class="qbar" id="qbar" aria-live="polite"></div><div class="goal" id="goalBar"></div></div>
+        <div class="moon-slot" id="moonSlot"></div>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="acts" id="acts">
+        <button id="btnUndo">↶ 戻す</button>
+        <button id="btnReset">はじめから</button>
+        <button id="btnHint">ヒント</button>
+        <button id="btnGiveUp">こたえを見る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="result">
+    <div class="res-title" id="resTitle">おつかれさまでした！</div>
+    <div class="stars" id="stars"></div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="score-box">
+      <div class="best-badge" id="bestBadge">自己ベスト更新！</div>
+      <div class="k">今回の点数</div>
+      <div class="score"><span id="score">0</span><small>点</small></div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <div class="details">
+      <div><div class="k">正解</div><div class="v" id="dOk">-</div></div>
+      <div><div class="k">合計の時間</div><div class="v" id="dTotal">-</div></div>
+      <div><div class="k">平均の時間</div><div class="v" id="dAvg">-</div></div>
+      <div><div class="k">最大れんぞく</div><div class="v" id="dCombo">-</div></div>
+    </div>
+    <div class="niwa" id="niwa"><div class="k">今夜の庭 <b id="niwaN">0</b>/8</div><div class="niwa-pic" id="niwaPic"></div></div>
+    <div class="levelup" id="levelup"></div>
+    <div class="lower one">
+      <div class="box"><div class="k">🏆 自分ランキング</div><ol class="rank" id="rank"></ol></div>
+    </div>
+    <div class="res-actions one">
+      <button class="big-btn" id="btnNext">次へ ›</button>
+    </div>
+  </section>
+
+  <!-- 点数のうつりかわり（結果の次の画面） -->
+  <section class="screen" id="trend">
+    <div class="trend-title">点数のうつりかわり</div>
+    <div class="trend-sub" id="trendSub"></div>
+    <div class="trend-box"><svg id="trendSvg" role="img" aria-label="点数のうつりかわりのグラフ"></svg></div>
+    <div class="trend-note" id="trendNote"></div>
+    <div class="res-actions">
+      <button class="sub-btn" id="btnEnd">おわる</button>
+      <button class="big-btn" id="btnRetry">もう一回</button>
+    </div>
+  </section>
+
+  <!-- 一時停止 -->
+  <div class="dialog-bg" id="quitDialog">
+    <div class="dialog">
+      <p>一時停止中<br><span style="font-size:.75em;color:#857f73">やめると 今回の記録は のこりません</span></p>
+      <div class="row">
+        <button class="big-btn" id="btnContinue">つづける</button>
+        <button class="sub-btn" id="btnQuitYes">やめる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const ROUNDS = 8;
+  const STORE_KEY = "bt.tourou.v1";
+  const $ = id => document.getElementById(id);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ============ 保存データ ============
+  const defaultSave = () => ({ version: 1, best: 0, level: 1, maxLevel: 1, sound: true, history: [] });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!d || d.version !== 1 || !Array.isArray(d.history)) return defaultSave();
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || lo));
+      return {
+        version: 1,
+        best: clamp(d.best, 0, 1e7),
+        level: clamp(d.level, 1, 5),
+        maxLevel: clamp(d.maxLevel, 1, 5),
+        sound: d.sound !== false,
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+      };
+    } catch { return defaultSave(); }
+  }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+  let data = load();
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  // ============ 効果音（Web Audio で合成） ============
+  let actx = null, noiseBuf = null;
+  function audio() {
+    if (!data.sound) return null;
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * .8, actx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur = .12, { type = "sine", vol = .22, at = 0, slide = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(vol, t + .01);
+    gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(gn).connect(a.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur = .4, { vol = .3, freq = 900, at = 0 } = {}) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const src = a.createBufferSource(); src.buffer = noiseBuf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
+    const gn = a.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination);
+    src.start(t); src.stop(t + dur);
+  }
+  const sfx = {
+    tap: () => tone(520, .06, { type: "triangle", vol: .1, slide: 1.5 }),
+    ok: () => { tone(660, .1, { type: "triangle", vol: .15 }); tone(988, .14, { type: "triangle", vol: .15, at: .08 }); tone(1319, .22, { type: "triangle", vol: .13, at: .16 }); },
+    bloop: () => tone(260, .18, { type: "sine", vol: .14, slide: 2.4 }),
+    reveal: () => tone(880, .35, { type: "sine", vol: .1, slide: 1.25 }),
+    ng: () => { tone(300, .18, { type: "sawtooth", vol: .07, slide: .7 }); tone(220, .25, { type: "sawtooth", vol: .07, at: .14, slide: .7 }); },
+    stage: () => { tone(440, .25, { type: "sawtooth", vol: .05, slide: 2 }); tone(660, .3, { type: "square", vol: .05, at: .2, slide: 1.5 }); },
+    count: () => tone(587, .14, { type: "square", vol: .08 }),
+    go: () => tone(1175, .3, { type: "square", vol: .09 }),
+    tick: () => tone(1500, .02, { type: "triangle", vol: .04 }),
+    coin: () => { tone(2100, .07, { type: "triangle", vol: .09 }); tone(2800, .12, { type: "sine", vol: .06, at: .04 }); },
+    light: () => { tone(520, .1, { type: "sine", vol: .16, slide: 1.7 }); noise(.05, { vol: .06, freq: 2600 }); tone(1046, .22, { type: "triangle", vol: .05, at: .04 }); },
+    out: () => { noise(.22, { vol: .09, freq: 520 }); tone(330, .14, { type: "sine", vol: .05, slide: .6 }); },
+    travel: () => tone(1900, .03, { type: "sine", vol: .035, slide: 1.3 }),
+    chime: () => [1568, 2093, 2637, 2349, 3136, 2637].forEach((f, i) => { tone(f, .9, { type: "sine", vol: .07, at: i * .12 }); tone(f * 2.01, .4, { type: "sine", vol: .015, at: i * .12 }); }),
+    rank: (r) => {
+      const notes = r === 3 ? [659, 784, 988, 1319, 1568] : r === 2 ? [659, 831, 988, 1319] : [784, 988, 1175];
+      notes.forEach((f, i) => tone(f, .24, { type: "triangle", vol: .13, at: i * .09 }));
+      const end = notes.length * .09;
+      if (r >= 2) { tone(1319, .6, { type: "triangle", vol: .09, at: end }); tone(1661, .6, { type: "triangle", vol: .07, at: end }); }
+      if (r === 3) [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone(f, .12, { type: "sine", vol: .05, at: end + .12 + i * .07 }));
+    },
+    stash: () => { tone(880, .05, { type: "square", vol: .04 }); tone(440, .12, { type: "triangle", vol: .13, at: .01 }); tone(1320, .25, { type: "sine", vol: .05, at: .08 }); },
+    whistle: () => tone(500, .6, { type: "sine", vol: .045, slide: 4 }),
+    boom: () => { noise(.6, { vol: .22, freq: 900 }); tone(90, .3, { type: "sine", vol: .14, slide: .5 }); [0, 1, 2, 3, 4, 5].forEach(i => noise(.03, { vol: .05, freq: 4000, at: .25 + i * .07 + Math.random() * .05 })); },
+    ok2: () => tone(660, .08, { type: "triangle", vol: .1 }),
+    back: () => tone(1300, .08, { type: "triangle", vol: .08, slide: .7 }),
+    star: (i) => tone(784 * Math.pow(1.122, i * 2), .18, { type: "triangle", vol: .16 }),
+    finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { type: "triangle", vol: .15, at: i * .12 })),
+    fanfare: () => [523, 659, 784, 1047].forEach((f, i) => {
+      tone(f, .22, { type: "triangle", vol: .18, at: i * .11 });
+      if (i === 3) { tone(1319, .5, { type: "triangle", vol: .14, at: .44 }); tone(1568, .6, { type: "triangle", vol: .12, at: .44 }); }
+    }),
+  };
+  // ============ 絵の どうぐ（ぜんぶ その場で 描く） ============
+  const TAU = Math.PI * 2, f1 = n => n.toFixed(1);
+  const rngOf = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = R => (R() + R() + R() + R() - 2) / 1.15;
+  function mkCanvas(w, h, k) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const x = c.getContext("2d"); x.scale(k, k); x.lineCap = "round"; x.lineJoin = "round";
+    return [c, x];
+  }
+  const stops = (gr, st) => { st.forEach((c, i) => Array.isArray(c) ? gr.addColorStop(c[0], c[1]) : gr.addColorStop(i / (st.length - 1), c)); return gr; };
+  const lin = (x, x0, y0, x1, y1, ...st) => stops(x.createLinearGradient(x0, y0, x1, y1), st);
+  const rad = (x, cx, cy, r, ...st) => stops(x.createRadialGradient(cx, cy, 0, cx, cy, r), st);
+  const poly = (x, pts, fill) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = fill; x.fill(); };
+  const oval = (x, cx, cy, rx, ry, rot = 0) => { x.beginPath(); x.ellipse(cx, cy, Math.max(.01, rx), Math.max(.01, ry), rot, 0, TAU); };
+  const ell = (x, cx, cy, rx, ry, fill, rot) => { oval(x, cx, cy, rx, ry, rot); x.fillStyle = fill; x.fill(); };
+  const rbox = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+  const P2 = (x, d, fill, stroke, lw) => { const p = new Path2D(d); if (fill) { x.fillStyle = fill; x.fill(p); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(p); } };
+
+  // ============ 石灯ろう ============
+  // 200×300 の 箱。足もとの まん中は (100, 288)。月は 右上に あるので 右の 面が 明るい
+  const STONE = { l: "#565f69", m: "#87919a", r: "#b4bdc4", hi: "#dde4e8", d: "#363d47" };
+  const cylS = (x, a, b) => lin(x, a, 0, b, 0, [0, STONE.d], [.25, STONE.l], [.62, STONE.m], [.85, STONE.r], [1, STONE.m]);
+  const FIRE = (x, cx, cy, r) => rad(x, cx, cy, r, [0, "#fffbe0"], [.35, "#ffe08a"], [.7, "#ffb03c"], [1, "#e8701a"]);
+  function jewel(x, cx, t) {   // 宝珠（いちばん 上の 玉）
+    for (let i = -2; i <= 2; i++) ell(x, cx + i * 7.5, t + 39, 5.4, 6.5, i > 0 ? STONE.r : i ? STONE.l : STONE.m);
+    ell(x, cx, t + 44, 20, 4, STONE.l);
+    P2(x, `M${cx} ${t}C${cx + 3} ${t + 10} ${cx + 17} ${t + 14} ${cx + 16} ${t + 26}C${cx + 15} ${t + 38} ${cx - 15} ${t + 38} ${cx - 16} ${t + 26}C${cx - 17} ${t + 14} ${cx - 3} ${t + 10} ${cx} ${t}Z`, rad(x, cx + 6, t + 20, 26, STONE.hi, STONE.r, STONE.m, STONE.l));
+  }
+  function petals(x, cx, y, w, h, n) {   // 蓮の 花びらの 彫り
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n * 2 - 1, px = cx + Math.sin(t * 1.45) * w, pw = w / n * 1.7 * Math.cos(t * 1.15);
+      P2(x, `M${px - pw} ${y}Q${px - pw} ${y + h * .75} ${px} ${y + h}Q${px + pw} ${y + h * .75} ${px + pw} ${y}Z`, lin(x, px - pw, 0, px + pw, 0, t < -.3 ? STONE.d : STONE.l, t > .1 ? STONE.r : STONE.m), "rgba(30,36,44,.55)", 1);
+    }
+  }
+  function lattice(x, a, b, t, u, lit) {   // 障子の 窓
+    x.fillStyle = lit ? FIRE(x, (a + b) / 2, t + (u - t) * .66, (u - t) * .95) : lin(x, 0, t, 0, u, "#0c1120", "#1b2233"); x.fillRect(a, t, b - a, u - t);
+    x.strokeStyle = lit ? "rgba(120,60,20,.85)" : "#59626c"; x.lineWidth = 2; x.beginPath();
+    for (const f of [1 / 3, 2 / 3]) { x.moveTo(a + (b - a) * f, t); x.lineTo(a + (b - a) * f, u); }
+    x.moveTo(a, (t + u) / 2); x.lineTo(b, (t + u) / 2); x.stroke();
+    x.strokeStyle = "rgba(20,24,32,.8)"; x.lineWidth = 2.4; x.strokeRect(a, t, b - a, u - t);
+  }
+  // 春日灯ろう（背の 高い 六角）
+  function kasuga(x, lit) {
+    poly(x, [[30, 276], [170, 276], [174, 290], [26, 290]], lin(x, 26, 0, 174, 0, STONE.d, STONE.l, STONE.m, STONE.r));
+    poly(x, [[40, 270], [160, 270], [170, 277], [30, 277]], lin(x, 30, 0, 170, 0, STONE.l, STONE.m, STONE.hi));
+    P2(x, "M44 270Q48 250 78 246H122Q152 250 156 270Z", cylS(x, 44, 156)); petals(x, 100, 249, 50, 20, 7);
+    // 竿（節つき）
+    x.fillStyle = cylS(x, 81, 119); x.fillRect(82, 184, 36, 64);
+    for (const [y, h, w] of [[184, 7, 22], [213, 8, 22.5], [241, 7, 23]]) { x.fillStyle = cylS(x, 100 - w, 100 + w); rbox(x, 100 - w, y, w * 2, h, 3); x.fill(); x.fillStyle = "rgba(20,25,34,.45)"; x.fillRect(100 - w + 2, y + h, w * 2 - 4, 1.6); }
+    // 中台
+    P2(x, "M48 174H152Q146 186 120 187H80Q54 186 48 174Z", cylS(x, 48, 152)); petals(x, 100, 173, 44, 14, 7);
+    poly(x, [[42, 163], [158, 163], [152, 175], [48, 175]], lin(x, 42, 0, 158, 0, STONE.d, STONE.l, STONE.m, STONE.hi));
+    poly(x, [[48, 158], [152, 158], [158, 164], [42, 164]], lin(x, 42, 0, 158, 0, STONE.m, STONE.r, STONE.hi));
+    // 火袋（六角の 3つの 面）
+    poly(x, [[52, 106], [70, 108], [70, 160], [52, 158]], lin(x, 52, 0, 70, 0, STONE.d, STONE.l));
+    poly(x, [[130, 108], [148, 106], [148, 158], [130, 160]], lin(x, 130, 0, 148, 0, STONE.m, STONE.hi));
+    poly(x, [[70, 108], [130, 108], [130, 160], [70, 160]], lin(x, 70, 0, 130, 0, STONE.l, STONE.m, STONE.r));
+    lattice(x, 77, 123, 114, 155, lit);
+    for (const [cx, moon] of [[61, 1], [139, 0]]) {   // 横の 面に 月と 日の 窓
+      ell(x, cx, 133, 5.6, 12, lit ? FIRE(x, cx, 134, 13) : "#10151f");
+      if (moon) ell(x, cx - 2.8, 130, 4.2, 9.5, STONE.l);
+      x.strokeStyle = "rgba(20,24,32,.7)"; x.lineWidth = 1.2; oval(x, cx, 133, 5.6, 12); x.stroke();
+    }
+    poly(x, [[52, 105], [148, 105], [148, 112], [130, 114], [70, 114], [52, 112]], "rgba(18,22,32,.55)");
+    // 笠（反りかえった 軒と 蕨手）
+    P2(x, "M80 52Q64 78 14 94Q8 92 9 86Q12 80 18 84Q17 76 8 77Q-1 80 1 92Q3 101 14 102L66 108H134L186 102Q197 101 199 92Q201 80 192 77Q183 76 182 84Q188 80 191 86Q192 92 186 94Q136 78 120 52Z", STONE.m);
+    P2(x, "M80 52Q64 78 14 94L15 97Q50 94 66 99Q80 74 90 52Z", lin(x, 14, 96, 84, 52, STONE.d, STONE.l, STONE.m));
+    P2(x, "M90 52Q80 74 66 99H134Q120 74 110 52Z", lin(x, 66, 99, 122, 52, STONE.l, STONE.m, STONE.r));
+    P2(x, "M110 52Q120 74 134 99Q150 94 185 97L186 94Q136 78 120 52Z", lin(x, 186, 94, 112, 52, STONE.m, STONE.r, STONE.hi));
+    P2(x, "M90 52Q80 74 66 99M110 52Q120 74 134 99", null, "rgba(225,232,238,.55)", 1.8);
+    P2(x, "M14 96Q50 93 66 99H134Q150 93 186 96L185 102L134 108H66L15 102Z", lin(x, 14, 0, 186, 0, STONE.d, STONE.l, STONE.l, STONE.m));
+    P2(x, "M119 53Q136 78 185 94", null, "rgba(238,244,250,.85)", 1.8);
+    jewel(x, 100, 6);
+  }
+  // 雪見灯ろう（笠が 広く、足で ふんばる）
+  function yukimi(x, lit) {
+    P2(x, "M88 226H112Q114 250 108 262H92Q86 250 88 226Z", lin(x, 86, 0, 114, 0, STONE.d, STONE.l));
+    P2(x, "M44 224H72Q56 246 42 290H22Q26 250 44 224Z", lin(x, 22, 0, 72, 0, STONE.d, STONE.m, STONE.l));
+    P2(x, "M128 224H156Q174 250 178 290H158Q144 246 128 224Z", lin(x, 128, 0, 178, 0, STONE.l, STONE.r, STONE.hi, STONE.m));
+    P2(x, "M156 226Q172 250 176 288", null, "rgba(235,242,248,.7)", 1.6);
+    petals(x, 100, 222, 56, 12, 9);
+    poly(x, [[34, 208], [166, 208], [160, 226], [40, 226]], lin(x, 34, 0, 166, 0, STONE.d, STONE.l, STONE.m, STONE.hi));
+    poly(x, [[42, 200], [158, 200], [168, 209], [32, 209]], lin(x, 32, 0, 168, 0, STONE.m, STONE.r, STONE.hi));
+    poly(x, [[48, 148], [70, 150], [70, 202], [48, 200]], lin(x, 48, 0, 70, 0, STONE.d, STONE.l));
+    poly(x, [[130, 150], [152, 148], [152, 200], [130, 202]], lin(x, 130, 0, 152, 0, STONE.m, STONE.hi));
+    poly(x, [[70, 150], [130, 150], [130, 202], [70, 202]], lin(x, 70, 0, 130, 0, STONE.l, STONE.r));
+    lattice(x, 77, 123, 157, 197, lit);
+    for (const a of [53, 135]) { x.fillStyle = lit ? FIRE(x, a + 6, 182, 22) : "#10151f"; x.fillRect(a, 160, 12, 35); x.strokeStyle = lit ? "rgba(120,60,20,.8)" : "#59626c"; x.lineWidth = 1.6; x.beginPath(); x.moveTo(a, 177); x.lineTo(a + 12, 177); x.moveTo(a + 6, 160); x.lineTo(a + 6, 195); x.stroke(); }
+    x.fillStyle = "rgba(18,22,32,.55)"; x.fillRect(48, 146, 104, 10);
+    P2(x, "M84 102Q48 106 4 138Q-2 146 6 149Q54 156 100 156T194 149Q202 146 196 138Q152 106 116 102Z", lin(x, 6, 150, 186, 108, [0, STONE.d], [.35, STONE.l], [.65, STONE.m], [.9, STONE.r], [1, STONE.hi]));
+    P2(x, "M88 102Q70 118 52 148M112 102Q130 118 148 148", null, "rgba(30,36,46,.4)", 2);
+    P2(x, "M90 102Q72 118 55 148M114 102Q132 118 151 147", null, "rgba(230,238,244,.4)", 1.4);
+    P2(x, "M4 140Q50 150 100 150T196 140L195 148Q150 156 100 156T5 148Z", lin(x, 4, 0, 196, 0, STONE.d, STONE.l, STONE.m));
+    P2(x, "M117 103Q154 108 195 138", null, "rgba(240,246,250,.85)", 1.8);
+    jewel(x, 100, 58);
+  }
+  function mapleLeaf(x, cx, cy, r, rot, col) {
+    x.save(); x.translate(cx, cy); x.rotate(rot); x.beginPath();
+    const tip = [1, .92, .7, .42, .42, .7, .92];
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + i * TAU / 7, b = a + TAU / 14; x.lineTo(Math.cos(a) * r * tip[i], Math.sin(a) * r * tip[i]); x.lineTo(Math.cos(b) * r * .34, Math.sin(b) * r * .34); }
+    x.closePath(); x.fillStyle = col; x.fill(); x.restore();
+  }
+  // 1つの 灯ろうの 絵（type 0 春日 / 1 雪見、ついて いるか、季節）
+  function lanternSprite(type, lit, season, k) {
+    const [c, x] = mkCanvas(200, 300, k), R = rngOf(type * 77 + 5);
+    (type ? yukimi : kasuga)(x, lit);
+    x.globalCompositeOperation = "source-atop";
+    const win = (a, b) => type ? (a > 50 && a < 150 && b > 156 && b < 198) : (a > 54 && a < 146 && b > 113 && b < 156);
+    // 石の つぶつぶと しみ
+    for (let i = 0; i < 2600; i++) { const a = R() * 200, b = R() * 300, s = .5 + R() * 1.4; if (win(a, b)) continue; x.fillStyle = R() < .5 ? `rgba(255,255,255,${.05 + R() * .14})` : `rgba(12,18,28,${.06 + R() * .2})`; x.fillRect(a, b, s, s); }
+    for (let i = 0; i < 12; i++) { const a = R() * 200, b = R() * 300; if (!win(a, b)) ell(x, a, b, 4 + R() * 12, 3 + R() * 8, `rgba(${R() < .5 ? "30,38,48" : "215,222,226"},.09)`); }
+    // こけ
+    const moss = (cx, cy, rx, ry, n) => { for (let i = 0; i < n; i++) { const a = cx + gauss(R) * rx, b = cy + gauss(R) * ry; if (!win(a, b)) ell(x, a, b, .8 + R() * 2, .7 + R() * 1.5, ["rgba(74,104,52,.75)", "rgba(104,138,66,.7)", "rgba(52,78,44,.7)"][R() * 3 | 0]); } };
+    if (season !== 3) (type ? [[46, 126, 26, 11, 190], [150, 145, 26, 5, 70], [60, 224, 24, 6, 80], [34, 284, 10, 12, 60], [168, 285, 8, 8, 40]] : [[46, 88, 24, 8, 150], [152, 98, 24, 5, 70], [62, 262, 20, 9, 110], [150, 284, 22, 6, 90], [88, 220, 5, 20, 50]]).forEach(m => moss(...m));
+    if (lit) {   // 火の 明かりが 石を 照らす
+      x.fillStyle = rad(x, 100, type ? 180 : 135, 120, [0, "rgba(255,190,90,.12)"], [.5, "rgba(255,150,60,.34)"], [1, "rgba(255,130,40,0)"]); x.fillRect(0, 0, 200, 300);
+      x.globalCompositeOperation = "lighter";
+      for (const [a, b, y, h] of type ? [[48, 152, 147, 5], [36, 164, 200, 8]] : [[52, 148, 103, 6], [44, 156, 158, 7]]) { x.fillStyle = lin(x, a, 0, b, 0, "rgba(255,170,70,0)", "rgba(255,190,90,.75)", "rgba(255,170,70,0)"); x.save(); x.globalCompositeOperation = "source-atop"; x.fillRect(a, y, b - a, h); x.restore(); }
+    } else {
+      x.fillStyle = "rgba(14,24,66,.38)"; x.fillRect(0, 0, 200, 300);
+      x.fillStyle = lin(x, 60, 200, 200, 40, "rgba(150,180,240,0)", "rgba(170,200,255,.2)"); x.fillRect(0, 0, 200, 300);
+    }
+    x.globalCompositeOperation = "source-over";
+    // 季節の かざり（冬は 雪ぼうし、春は 花びら、秋は もみじ）
+    if (season === 3) {
+      const sn = lit ? ["#fff3dc", "#ffdca8"] : ["#d4e0f8", "#8ea4d2"];
+      const cap = d => P2(x, d, lin(x, 0, 0, 200, 0, sn[1], sn[0], "#fff"));
+      (type ? ["M3 137Q40 104 84 96Q100 92 116 96Q160 104 197 137Q198 143 190 141Q176 138 170 142Q160 146 150 141Q136 137 126 142Q112 147 100 142Q86 138 76 143Q62 146 52 141Q40 137 30 142Q16 145 8 142Q1 142 3 137Z", "M84 78Q84 58 100 54Q116 58 116 78Q108 84 100 80Q92 84 84 78Z", "M30 207Q34 199 46 198H70V203H130V198H154Q166 199 170 207Q160 211 150 208H50Q38 211 30 207Z"]
+        : ["M4 90Q8 82 18 86Q60 72 78 46Q100 40 122 46Q140 72 182 86Q192 82 196 90Q190 98 178 95Q166 91 158 97Q148 100 138 95Q126 90 116 96Q104 101 92 95Q80 90 70 97Q58 101 48 95Q36 90 26 96Q8 98 4 90Z", "M84 24Q86 4 100 1Q114 4 116 24Q108 31 100 27Q92 31 84 24Z", "M40 163Q46 155 56 156H70V160H130V156H144Q154 155 160 163Q150 167 140 164H60Q50 167 40 163Z", "M26 276Q34 266 52 268Q60 262 78 262H122Q140 262 148 268Q166 266 174 276Q160 282 140 278H60Q40 282 26 276Z"]).forEach(cap);
+    } else if (season !== 1) {
+      const cs = season ? ["#e2502c", "#f08a34", "#c62f2a", "#f2b53c"] : ["#ffd9e4", "#ffc2d4", "#fff0f4"];
+      (type ? [[44, 118], [70, 110], [136, 116], [168, 132], [120, 201], [52, 203]] : [[52, 80], [36, 90], [122, 74], [158, 92], [60, 160], [140, 272], [54, 270]]).forEach(([a, b], i) => season ? mapleLeaf(x, a, b, 6, i * 1.3, cs[i % 4]) : ell(x, a, b, 3.6, 2.4, cs[i % 3], i));
+    }
+    return c;
+  }
+
+  // ============ 月（8問で 満ちて いく） ============
+  const MOON_K = [.1, .24, .38, .52, .67, .81, .92, 1];
+  function drawMoon(x, cx, cy, r, k) {
+    x.fillStyle = rad(x, cx, cy, r * 4.6, [0, `rgba(255,244,205,${.2 + k * .34})`], [.24, `rgba(230,232,255,${.1 + k * .18})`], [1, "rgba(190,205,255,0)"]); x.fillRect(cx - r * 5, cy - r * 5, r * 10, r * 10);
+    ell(x, cx, cy, r, r, "rgba(120,136,190,.3)");
+    x.save(); x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false); x.ellipse(cx, cy, Math.max(.01, Math.abs(1 - 2 * k) * r), r, 0, Math.PI / 2, -Math.PI / 2, k < .5); x.closePath(); x.clip();
+    x.fillStyle = rad(x, cx + r * .2, cy - r * .2, r * 1.3, "#fffef4", "#fdf3cf", "#eed99c"); x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    for (const [a, b, s, t] of [[-.32, -.3, .3, .2], [.02, -.42, .2, .16], [-.42, .1, .22, .26], [.3, -.12, .26, .2], [.12, .26, .2, .14], [-.1, .56, .26, .12], [.52, .32, .13, .17]]) ell(x, cx + a * r, cy + b * r, s * r, t * r, "rgba(202,178,116,.3)", a);
+    for (const [a, b] of [[.2, .62], [-.6, -.1], [.45, -.5]]) ell(x, cx + a * r, cy + b * r, r * .06, r * .06, "rgba(255,255,255,.6)");
+    x.restore();
+  }
+
+  // ============ 庭の 草木と 石 ============
+  // 細かい 筆あとを 重ねて 葉の かたまりを 描く
+  function foliage(x, R, cx, cy, rx, ry, cols, n, s) {
+    for (let i = 0; i < n; i++) {
+      const a = R() * TAU, d = Math.sqrt(R()), lt = (Math.cos(a) * .45 - Math.sin(a) * .8) * d * .5 + .5 + (R() - .5) * .35;
+      x.globalAlpha = .75 + R() * .25;
+      ell(x, cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, s * (.6 + R() * .8), s * (.4 + R() * .5), cols[Math.max(0, Math.min(cols.length - 1, lt * cols.length | 0))], R() * 3);
+    }
+    x.globalAlpha = 1;
+  }
+  function branch(x, R, px, py, ang, len, w, dep, tips, col) {
+    const bend = (R() - .5) * .5, mx = px + Math.cos(ang + bend) * len * .55, my = py + Math.sin(ang + bend) * len * .55, ex = px + Math.cos(ang) * len, ey = py + Math.sin(ang) * len;
+    x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(mx, my, ex, ey); x.stroke();
+    x.strokeStyle = "rgba(200,190,190,.2)"; x.lineWidth = w * .22; x.beginPath(); x.moveTo(px + w * .25, py); x.quadraticCurveTo(mx + w * .25, my, ex, ey); x.stroke();
+    if (dep < 3) tips.push([ex, ey]);
+    if (!dep) return;
+    const n = dep > 1 ? 3 : 2;
+    for (let i = 0; i < n; i++) branch(x, R, ex, ey, ang + (i - (n - 1) / 2) * (.62 + R() * .25) + (R() - .5) * .2, len * (.62 + R() * .16), w * .6, dep - 1, tips, col);
+  }
+  const PAL = {
+    sakura: ["#a8567e", "#cf7c9f", "#e9a3bd", "#f8c6d6", "#ffe2ea", "#fff6f8"],
+    momiji: ["#6e1420", "#9c1f24", "#c4302a", "#e0502c", "#f07a34", "#f8a948"],
+    icho: ["#8a5a10", "#b67c18", "#dca028", "#f2c244", "#fbdc72", "#fff0a8"],
+    pine: ["#12301f", "#1d452c", "#2b5e3a", "#3f7a4c", "#5b9a62", "#86bd80"],
+    leaf: ["#173a22", "#245430", "#357440", "#4f9450", "#77b464", "#a8d480"],
+    azalea: ["#1e4a28", "#2e6a38", "#4a8a48", "#c8487a", "#e8709c", "#ff9cbc"],
+    kusa: ["#3a4a20", "#5a6a2a", "#7a8438", "#a8a04c", "#ccc070", "#ece2a4"],
+    tsubaki: ["#0f3020", "#184630", "#24603e", "#347a4c", "#4c9660", "#74b47c"],
+  }, MOSS = ["#2c4a22", "#3f6430", "#5c8440", "#7ea454"], LAWN = ["#3d6a2e", "#5c8a3e", "#7ea84e", "#a4c468"];
+  function tree(x, R, px, py, h, cols, lean, dens) {
+    const tips = [];
+    ell(x, px, py, h * .24, h * .04, "rgba(8,14,20,.4)");
+    branch(x, R, px, py, -Math.PI / 2 + lean, h * .36, h * .07, 3, tips, "#4a3630");
+    tips.sort((a, b) => b[1] - a[1]);
+    for (const [a, b] of tips) foliage(x, R, a, b, h * .13, h * .085, cols, 60 * dens | 0, h * .011);
+  }
+  function pine(x, R, px, py, h, snow, dir = 1) {
+    ell(x, px, py, h * .3, h * .04, "rgba(8,14,20,.4)");
+    const tr = [[0, 0], [.1, -.22], [-.04, -.42], [.1, -.62], [.02, -.84]].map(([a, b]) => [px + a * h * dir, py + b * h]);
+    for (let i = 0; i < 4; i++) { x.strokeStyle = "#4b3428"; x.lineWidth = h * (.075 - i * .015); x.beginPath(); x.moveTo(...tr[i]); x.quadraticCurveTo((tr[i][0] + tr[i + 1][0]) / 2 + h * .03 * (i % 2 ? 1 : -1), (tr[i][1] + tr[i + 1][1]) / 2, ...tr[i + 1]); x.stroke(); }
+    for (const [a, b, w] of [[-.3, -.36, .2], [.36, -.44, .2], [-.24, -.58, .19], [.32, -.7, .18], [-.12, -.8, .18], [.06, -.95, .15]]) {
+      const cx = px + a * h * dir, cy = py + b * h, rx = w * h, ry = w * h * .36, j = tr.reduce((m, t) => Math.abs(t[1] - cy - h * .06) < Math.abs(m[1] - cy - h * .06) ? t : m);
+      x.strokeStyle = "#4b3428"; x.lineWidth = h * .02; x.beginPath(); x.moveTo(...j); x.quadraticCurveTo((j[0] + cx) / 2, cy + ry * 1.4, cx, cy + ry * .4); x.stroke();
+      for (let i = 0; i < 230; i++) {   // 松葉
+        const u = R() * 2 - 1, v = -Math.sqrt(1 - u * u) * R(), qx = cx + u * rx, qy = cy + ry * .35 + v * ry * 1.5, t = -v * .6 + u * .15 + R() * .3, an = -Math.PI / 2 + u * .8 + (R() - .5) * .9, l = h * .032;
+        x.strokeStyle = PAL.pine[Math.max(0, Math.min(5, t * 6 | 0))]; x.lineWidth = Math.max(.6, h * .0045);
+        x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + Math.cos(an) * l, qy + Math.sin(an) * l); x.stroke();
+      }
+      if (snow) for (let i = 0; i < 46; i++) { const u = (R() * 2 - 1) * .92, y = cy + ry * .1 - Math.sqrt(1 - u * u) * ry * (.75 + R() * .5); ell(x, cx + u * rx, y, h * .018 * (1 + R() * .7), h * .011 * (1 + R() * .5), R() < .3 ? "#d3def2" : "#f6faff"); }
+    }
+  }
+  function bush(x, R, px, py, w, h, cols, snow) {
+    ell(x, px, py, w * .55, h * .14, "rgba(8,14,20,.45)");
+    x.save(); x.beginPath(); x.rect(px - w, py - h * 2, w * 2, h * 2 + h * .06); x.clip();
+    ell(x, px, py - h * .3, w * .48, h * .62, cols[0]);
+    foliage(x, R, px, py - h * .36, w * .52, h * .66, cols, Math.min(800, 240 + w * 3 | 0), Math.max(1.4, w * .026));
+    if (snow) {
+      for (let i = 0; i < 60; i++) { const u = (R() * 2 - 1) * .85; ell(x, px + u * w * .5, py - h * .36 - Math.sqrt(1 - u * u) * h * .6 + R() * h * .2, w * .06 * (.6 + R()), h * .06 * (.7 + R()), R() < .3 ? "#cfdcf2" : "#f8fbff"); }
+      for (let i = 0; i < 7; i++) { const a = px + (R() - .5) * w * .8, b = py - h * (.2 + R() * .4), r = w * .035; ell(x, a, b, r, r, "#c8283a"); ell(x, a + r * .2, b - r * .2, r * .55, r * .5, "#ee5a60"); ell(x, a, b, r * .28, r * .28, "#ffd76a"); }
+    }
+    x.restore();
+  }
+  function rock(x, R, px, py, w, h, snow, wet) {
+    ell(x, px, py + h * .02, w * .6, h * .2, "rgba(6,12,20,.45)");
+    const pt = Array.from({ length: 9 }, (_, i) => { const a = Math.PI + i * Math.PI / 8, r = .82 + R() * .28; return [px + Math.cos(a) * w * .5 * r, py + Math.sin(a) * h * r]; });
+    pt.push([px + w * .5, py + h * .1], [px, py + h * .17], [px - w * .5, py + h * .1]);
+    x.save(); poly(x, pt, lin(x, px - w * .5, py, px + w * .4, py - h, "#353d47", "#66707b", "#a3adb6")); x.clip();
+    for (let i = 0; i < 6; i++) { const a = px + (R() - .5) * w, b = py - R() * h; poly(x, [[a, b], [a + w * .22 * R(), b - h * .3], [a + w * .32, b + h * .2], [a + w * .05, b + h * .35]], R() < .5 ? "rgba(255,255,255,.09)" : "rgba(10,16,26,.14)"); }
+    for (let i = 0; i < w * 3; i++) { x.fillStyle = R() < .5 ? "rgba(255,255,255,.13)" : "rgba(8,12,20,.2)"; x.fillRect(px + (R() - .5) * w * 1.1, py - R() * h * 1.1, 1.2, 1.2); }
+    foliage(x, R, px - w * .12, py - h * .78, w * .42, h * .3, MOSS, w * 1.6 | 0, Math.max(1, w * .02));
+    if (snow) for (let i = 0; i < 26; i++) ell(x, px + (R() - .5) * w * .9, py - h * (.75 + R() * .3), w * .13, h * .14, "#f2f7ff");
+    if (wet) { x.fillStyle = "rgba(10,24,40,.5)"; x.fillRect(px - w, py - h * .08, w * 2, h); }
+    x.restore();
+  }
+  function grass(x, R, px, py, w, h, cols, n, ears) {
+    for (let i = 0; i < n; i++) {
+      const a = px + (R() - .5) * w * .5, l = h * (.55 + R() * .5), ex = a + (R() - .5) * w * .9, ey = py - l, d = Math.sign(ex - a) || 1;
+      x.strokeStyle = cols[R() * cols.length | 0]; x.lineWidth = Math.max(.8, h * .012); x.beginPath(); x.moveTo(a, py); x.quadraticCurveTo(a, py - l * .7, ex, ey); x.stroke();
+      if (ears && i % 3 === 0) for (let j = 0; j < 9; j++) { const q = j / 9; x.strokeStyle = j % 2 ? "#f6ecd2" : "#d8c49c"; x.lineWidth = Math.max(.7, h * .009); x.beginPath(); x.moveTo(ex - d * q * h * .03, ey + q * h * .13); x.quadraticCurveTo(ex + d * h * .04, ey + q * h * .13, ex + d * h * .07, ey + q * h * .13 + h * .06); x.stroke(); }
+    }
+  }
+  function iris(x, R, px, py, h) {
+    grass(x, R, px, py, h * .9, h, ["#2c5a34", "#3f7a42", "#5c9a52"], 14);
+    for (let i = 0; i < 4; i++) { const a = px + (i - 1.5) * h * .24, b = py - h * (.75 + R() * .3), s = h * .1; for (const [dx, dy, c] of [[-1, .4, "#5b3fb0"], [1, .4, "#6d50c8"], [0, .9, "#7f64da"], [-.4, -.6, "#8f78e4"], [.4, -.6, "#a692f0"]]) ell(x, a + dx * s, b + dy * s, s * .75, s, c, dx * .7); ell(x, a, b + s * .8, s * .2, s * .5, "#ffe27a"); }
+  }
+  // 五重塔（遠くの 影）
+  function pagoda(x, px, py, h, col, win) {
+    for (let i = 0; i < 5; i++) {
+      const y = py - i * h * .155, w = h * (.21 - i * .022), bh = h * .1;
+      x.fillStyle = col; x.fillRect(px - w * .52, y - bh, w * 1.04, bh);
+      x.fillStyle = win; for (const t of [-.26, 0, .26]) x.fillRect(px + t * w - w * .07, y - bh * .72, w * .14, bh * .42);
+      P2(x, `M${px - w * 1.15} ${y - bh * .95}Q${px - w * .6} ${y - bh * 1.08} ${px - w * .42} ${y - bh * 1.6}H${px + w * .42}Q${px + w * .6} ${y - bh * 1.08} ${px + w * 1.15} ${y - bh * .95}L${px + w * 1.02} ${y - bh * .82}H${px - w * 1.02}Z`, col);
+    }
+    x.fillStyle = col; x.fillRect(px - h * .006, py - h * 1.02, h * .012, h * .22);
+    for (let i = 0; i < 6; i++) ell(x, px, py - h * (.85 + i * .022), h * (.02 - i * .0018), h * .005, col);
+  }
+  // 茶室（障子に 明かり）
+  function teahouse(x, R, px, py, w, snow) {
+    const h = w * .42, wood = "#4e3626";
+    ell(x, px, py + 2, w * .6, w * .05, "rgba(8,14,20,.45)");
+    x.fillStyle = "#7d868e"; x.fillRect(px - w * .5, py - w * .03, w, w * .05);
+    x.fillStyle = "#d8c4a0"; x.fillRect(px - w * .44, py - h, w * .88, h - w * .04);
+    for (const a of [px - w * .3, px - w * .1]) {
+      const b = py - h * .84, c = w * .19, d = h * .7;
+      x.fillStyle = lin(x, 0, b, 0, b + d, "#ffe9b0", "#ffc964"); x.fillRect(a, b, c, d); x.strokeStyle = wood; x.lineWidth = Math.max(.7, w * .006); x.beginPath();
+      for (let i = 1; i < 4; i++) { x.moveTo(a + c * i / 4, b); x.lineTo(a + c * i / 4, b + d); }
+      for (let i = 1; i < 5; i++) { x.moveTo(a, b + d * i / 5); x.lineTo(a + c, b + d * i / 5); }
+      x.stroke(); x.lineWidth = Math.max(1, w * .014); x.strokeRect(a, b, c, d);
+    }
+    ell(x, px + w * .26, py - h * .52, w * .075, w * .075, "#ffd884"); x.strokeStyle = wood; x.lineWidth = w * .012; x.stroke(); x.beginPath(); x.moveTo(px + w * .185, py - h * .52); x.lineTo(px + w * .335, py - h * .52); x.moveTo(px + w * .26, py - h * .7); x.lineTo(px + w * .26, py - h * .34); x.stroke();
+    x.fillStyle = wood; for (const t of [-.44, -.33, .12, .41]) x.fillRect(px + t * w, py - h, w * .025, h - w * .02);
+    x.fillStyle = "#6e4e34"; x.fillRect(px - w * .47, py - w * .075, w * .62, w * .03);
+    P2(x, `M${px - w * .66} ${py - h * .86}Q${px - w * .4} ${py - h * 1.15} ${px - w * .2} ${py - h * 1.78}H${px + w * .2}Q${px + w * .4} ${py - h * 1.15} ${px + w * .66} ${py - h * .86}Q${px} ${py - h * .98} ${px - w * .66} ${py - h * .86}Z`, lin(x, px - w * .5, 0, px + w * .5, 0, snow ? "#b7c6e4" : "#3c3430", snow ? "#f4f8ff" : "#75685c"));
+    if (!snow) for (let i = 0; i < 150; i++) { const u = R() * 2 - 1, v = R(), hw = w * (.2 + .4 * v * v), y = py - h * (1.76 - .84 * v); x.strokeStyle = R() < .5 ? "rgba(20,14,10,.3)" : "rgba(210,190,160,.2)"; x.lineWidth = Math.max(.6, w * .004); x.beginPath(); x.moveTo(px + u * hw, y); x.lineTo(px + u * hw * 1.09, y + h * .1); x.stroke(); }
+    x.fillStyle = snow ? "#ffffff" : "#2c241f"; rbox(x, px - w * .24, py - h * 1.86, w * .48, h * .14, Math.min(3, h * .06)); x.fill();
+  }
+  // 瓦の のった 塀
+  function wall(x, W, y, h, snow) {
+    x.fillStyle = lin(x, 0, y - h, 0, y, "#cdbf9f", "#a8987a"); x.fillRect(0, y - h, W, h);
+    x.fillStyle = "rgba(255,255,255,.45)"; for (let i = 0; i < 3; i++) x.fillRect(0, y - h * (.72 - i * .2), W, h * .035);
+    x.fillStyle = "#5e6872"; x.fillRect(0, y - h * .1, W, h * .12);
+    x.fillStyle = "#6b4a32"; for (let a = 0; a < W; a += h * 2.4) x.fillRect(a, y - h, h * .1, h);
+    x.fillStyle = "rgba(14,16,28,.4)"; x.fillRect(0, y - h, W, h * .14);
+    x.fillStyle = lin(x, 0, y - h * 1.42, 0, y - h * .92, "#6f7a88", "#39424f"); x.fillRect(0, y - h * 1.36, W, h * .42);
+    x.strokeStyle = "rgba(16,20,30,.6)"; x.lineWidth = h * .035; x.beginPath(); for (let a = 0; a < W; a += h * .17) { x.moveTo(a, y - h * 1.36); x.lineTo(a, y - h * .96); } x.stroke();
+    for (let a = h * .085; a < W; a += h * .17) ell(x, a, y - h * .95, h * .065, h * .065, "#8893a0");
+    x.fillStyle = "#4a5462"; x.fillRect(0, y - h * 1.46, W, h * .13); x.fillStyle = "rgba(210,222,240,.5)"; x.fillRect(0, y - h * 1.46, W, h * .03);
+    if (snow) { x.fillStyle = lin(x, 0, y - h * 1.62, 0, y - h * 1.05, "#ffffff", "#c6d4ee"); x.beginPath(); x.moveTo(0, y - h * 1.08); for (let a = 0; a <= W + h; a += h * .5) x.quadraticCurveTo(a + h * .25, y - h * (1 + .06 * Math.sin(a)), a + h * .5, y - h * 1.1); x.lineTo(W + h * 2, y - h * 1.6); x.lineTo(0, y - h * 1.6); x.fill(); }
+  }
+  function redBridge(x, px, py, w) {
+    const at = t => [px + (t - .5) * w, py - Math.sin(t * Math.PI) * w * .2];
+    const band = (o, lw, c) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (let i = 0; i <= 24; i++) { const [a, b] = at(i / 24); x.lineTo(a, b - o); } x.stroke(); };
+    for (const t of [.22, .5, .78]) { const [a, b] = at(t); x.fillStyle = "#5c1a16"; x.fillRect(a - w * .012, b, w * .024, py - b + w * .03); }
+    band(-w * .012, w * .03, "#6a1c18"); band(w * .01, w * .022, "#c8402e");
+    for (let i = 0; i <= 10; i++) { const [a, b] = at(i / 10); x.fillStyle = "#d44a34"; x.fillRect(a - w * .008, b - w * .1, w * .016, w * .1); ell(x, a, b - w * .108, w * .012, w * .014, "#e8c050"); }
+    band(w * .05, w * .01, "#d44a34"); band(w * .085, w * .016, "#ea6248");
+  }
+  // 飛び石
+  function stepStone(x, R, px, py, w, season, moonlit) {
+    const h = w * .5, n = 10, pt = Array.from({ length: n }, (_, i) => { const a = i / n * TAU, r = .88 + R() * .2; return [px + Math.cos(a) * w * .5 * r, py + Math.sin(a) * h * .5 * r]; });
+    const shape = dy => { x.beginPath(); for (let i = 0; i <= n; i++) { const a = pt[i % n], b = pt[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + dy; if (i) x.quadraticCurveTo(a[0], a[1] + dy, mx, my); else x.moveTo(mx, my); } x.closePath(); };
+    ell(x, px, py + h * .3, w * .58, h * .56, "rgba(5,12,22,.4)");
+    if (season === 1) { x.strokeStyle = "rgba(200,225,255,.35)"; x.lineWidth = 1; oval(x, px, py + h * .2, w * .64, h * .66); x.stroke(); }
+    shape(h * .24); x.fillStyle = "#3c444e"; x.fill();
+    shape(0); x.fillStyle = moonlit ? lin(x, px - w * .5, py + h * .4, px + w * .5, py - h * .4, "#58688c", "#9db0d4") : lin(x, px - w * .5, py + h * .4, px + w * .5, py - h * .4, "#848d92", "#d3d6d2"); x.fill();
+    for (let i = 0; i < 16; i++) { x.fillStyle = R() < .5 ? "rgba(255,255,255,.2)" : "rgba(10,16,30,.2)"; x.fillRect(px + (R() - .5) * w * .7, py + (R() - .5) * h * .6, 1.2, 1.2); }
+  }
+
+  // ============ 四季の 庭（1枚の 絵） ============
+  const SEASON = [
+    { name: "春の庭", sky: ["#0d1034", "#2a2660", "#5b4684", "#9a6f98"], night: "#6270b8", hill: ["#4a4378", "#38366a", "#262b52"] },
+    { name: "夏の庭", sky: ["#061430", "#0f2c58", "#1f5078", "#4a8494"], night: "#4a70b4", hill: ["#2f5876", "#22455f", "#163248"] },
+    { name: "秋の庭", sky: ["#0c0f2e", "#231f4e", "#51305c", "#a0564c"], night: "#525a9c", hill: ["#4e3556", "#3b2a4a", "#282140"] },
+    { name: "冬の庭", sky: ["#0a1430", "#1b2d58", "#3d5a88", "#8ca6c8"], night: "#5a6a9a", hill: ["#8ea4c8", "#6c86b2", "#4c6694"] },
+  ];
+  const seasonOf = qi => Math.min(3, qi >> 1);
+  // つくばい（竹の 筧から 水が おちる）
+  function tsukubai(x, R, px, py, w) {
+    rock(x, R, px - w * .42, py + w * .06, w * .42, w * .26); rock(x, R, px + w * .46, py + w * .04, w * .36, w * .2);
+    x.fillStyle = lin(x, px - w * .3, 0, px + w * .3, 0, STONE.d, STONE.l, STONE.r, STONE.m); x.beginPath(); x.moveTo(px - w * .3, py - w * .34); x.quadraticCurveTo(px - w * .36, py, px - w * .24, py + w * .08); x.lineTo(px + w * .24, py + w * .08); x.quadraticCurveTo(px + w * .36, py, px + w * .3, py - w * .34); x.fill();
+    ell(x, px, py - w * .34, w * .3, w * .1, STONE.hi); ell(x, px, py - w * .335, w * .24, w * .072, "#1d4a66"); ell(x, px + w * .05, py - w * .345, w * .11, w * .02, "rgba(235,250,255,.75)");
+    foliage(x, R, px - w * .16, py + w * .02, w * .14, w * .06, MOSS, 60, w * .016);
+    const bam = (a, b, c, d, t) => { x.strokeStyle = "#6f8a3a"; x.lineWidth = t; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.strokeStyle = "#c4da84"; x.lineWidth = t * .3; x.beginPath(); x.moveTo(a, b - t * .2); x.lineTo(c, d - t * .2); x.stroke(); };
+    bam(px - w * .52, py + w * .02, px - w * .52, py - w * .8, w * .07); bam(px - w * .6, py - w * .74, px - w * .08, py - w * .58, w * .06);
+    x.strokeStyle = "rgba(225,245,255,.85)"; x.lineWidth = w * .02; x.beginPath(); x.moveTo(px - w * .07, py - w * .56); x.quadraticCurveTo(px, py - w * .5, px, py - w * .35); x.stroke();
+  }
+  // ししおどし
+  function shishi(x, R, px, py, w) {
+    rock(x, R, px + w * .4, py + w * .05, w * .5, w * .24); rock(x, R, px - w * .5, py + w * .05, w * .36, w * .2);
+    const bam = (a, b, c, d, t) => { x.strokeStyle = "#6c8636"; x.lineWidth = t; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.strokeStyle = "#c9dd88"; x.lineWidth = t * .3; x.beginPath(); x.moveTo(a, b - t * .22); x.lineTo(c, d - t * .22); x.stroke(); };
+    bam(px - w * .12, py, px - w * .12, py - w * .5, w * .05); bam(px + w * .1, py, px + w * .1, py - w * .5, w * .05);
+    bam(px - w * .46, py - w * .1, px + w * .46, py - w * .56, w * .12); ell(x, px + w * .49, py - w * .575, w * .035, w * .06, "#2f4418", -.45);
+    bam(px + w * .62, py, px + w * .62, py - w * .95, w * .06); bam(px + w * .68, py - w * .9, px + w * .4, py - w * .74, w * .05);
+    x.strokeStyle = "rgba(225,245,255,.8)"; x.lineWidth = w * .02; x.beginPath(); x.moveTo(px + w * .4, py - w * .72); x.lineTo(px + w * .43, py - w * .58); x.stroke();
+  }
+  // 雪うさぎ
+  function yukiusagi(x, px, py, w) {
+    ell(x, px, py + w * .04, w * .56, w * .13, "rgba(110,138,196,.45)");
+    x.fillStyle = rad(x, px + w * .1, py - w * .3, w * .6, "#fff", "#f2f6ff", "#b4c6ea"); x.beginPath(); x.ellipse(px, py, w * .5, w * .42, 0, Math.PI, TAU); x.quadraticCurveTo(px + w * .4, py + w * .09, px, py + w * .09); x.quadraticCurveTo(px - w * .4, py + w * .09, px - w * .5, py); x.fill();
+    for (const d of [0, 1]) { x.save(); x.translate(px + w * (.14 + d * .13), py - w * (.38 - d * .06)); x.rotate(-1.05 + d * .3); ell(x, -w * .15, 0, w * .19, w * .065, "#2f7a40"); x.strokeStyle = "#a6d48a"; x.lineWidth = w * .012; x.beginPath(); x.moveTo(-w * .32, 0); x.lineTo(0, 0); x.stroke(); x.restore(); }
+    ell(x, px + w * .35, py - w * .16, w * .035, w * .035, "#d02a3a"); ell(x, px + w * .19, py - w * .13, w * .035, w * .035, "#d02a3a");
+  }
+  // 野の花の むれ
+  function flowers(x, R, px, py, w) {
+    grass(x, R, px, py, w, w * .42, ["#4a7a34", "#6a9a42", "#8ab85a"], 26);
+    for (let i = 0; i < 16; i++) { const a = px + (R() - .5) * w * 1.05, b = py - w * (.12 + R() * .34), r = w * .035, c = ["#ffe26a", "#fff", "#ffa6c4", "#c8a8ff"][i % 4]; for (let j = 0; j < 5; j++) ell(x, a + Math.cos(j * TAU / 5) * r, b + Math.sin(j * TAU / 5) * r * .8, r * .7, r * .6, c); ell(x, a, b, r * .45, r * .4, "#f0a020"); }
+  }
+  // S: { W, H, moon: [x, y, r], skyTop: 山の 見えはじめ, gy: 地面の はじまり, nodes, stones }
+  // → 明かりに 照らされた 庭（day）と、月明かりだけの 庭（night）の 2枚
+  function paintGarden(S, qi, k) {
+    const season = seasonOf(qi), { W, H, gy } = S, sc = SEASON[season], R = rngOf(900 + qi * 131), u = Math.min(W, H * .75) / 400;
+    const [day, x] = mkCanvas(W, H, k), vh = gy - S.skyTop, alt = qi % 2;
+    // --- 空・天の川・月 ---
+    x.fillStyle = lin(x, 0, 0, 0, gy, ...sc.sky); x.fillRect(0, 0, W, gy + 4);
+    x.save(); x.translate(W * .4, gy * .4); x.rotate(-.38);
+    for (let i = 0; i < 9; i++) ell(x, (i - 4) * W * .13, gauss(R) * gy * .04, W * .16, gy * .1, "rgba(190,190,255,.035)");
+    for (let i = 0; i < 700; i++) { const s = R() * 1.2 * Math.sqrt(u); x.fillStyle = `rgba(230,232,255,${R() * .5})`; x.fillRect(gauss(R) * W * .7, gauss(R) * gy * .13, s, s); }
+    x.restore();
+    for (let i = 0; i < 150; i++) { const s = (.4 + R() * R() * 1.7) * Math.sqrt(u); ell(x, R() * W, R() * gy * .8, s, s, `rgba(255,${240 + R() * 15 | 0},${215 + R() * 40 | 0},${.3 + R() * .7})`); }
+    drawMoon(x, ...S.moon, MOON_K[qi]);
+    for (let i = 0; i < 5; i++) { const cx = R() * W, cy = gy * (.35 + R() * .4), w = W * (.12 + R() * .16); for (let j = 0; j < 9; j++) ell(x, cx + gauss(R) * w, cy + gauss(R) * gy * .018, w * (.3 + R() * .4), gy * (.008 + R() * .014), "rgba(225,225,250,.05)"); }
+    // --- 遠くの 山・塔・森 ---
+    const ridge = (y0, amp, f, ph, c0, c1) => { x.beginPath(); x.moveTo(0, gy + 4); for (let a = 0; a <= W + 6; a += 5) x.lineTo(a, y0 - amp * (.5 + .5 * Math.sin(a / W * f + ph)) - amp * .3 * Math.sin(a / W * f * 2.7 + ph * 3) - amp * .05 * Math.sin(a / W * 60 + ph)); x.lineTo(W + 6, gy + 4); x.fillStyle = lin(x, 0, y0 - amp * 1.2, 0, gy, c0, c1); x.fill(); };
+    ridge(gy - vh * .34, vh * .34, 5, qi * 1.7, sc.hill[0], sc.sky[3]);
+    ridge(gy - vh * .2, vh * .22, 7, qi * 2.3 + 2, sc.hill[1], sc.sky[2]);
+    pagoda(x, W * (alt ? .3 : .6), gy - vh * .08, vh * .66, sc.hill[2], "#ffc968");
+    for (let a = -10; a < W + 20; a += 9 * u) foliage(x, R, a, gy - vh * .1 - R() * vh * .06, 13 * u, 10 * u, [sc.hill[2], sc.hill[2], sc.hill[1]], 12, 3 * u);
+
+    // --- 地面 ---
+    const gh = H - gy, persp = y => .35 + .65 * (y - gy) / gh;
+    const scatter = (n, f) => { for (let i = 0; i < n; i++) { const y = gy + Math.pow(R(), .8) * gh; f(R() * W, y, persp(y)); } };
+    if (season === 0) {          // こけと 花びら
+      x.fillStyle = lin(x, 0, gy, 0, H, "#6f8f4c", "#4f7a3a", "#33582a"); x.fillRect(0, gy, W, gh);
+      for (let i = 0; i < 26; i++) { const y = gy + R() * gh, w = (60 + R() * 110) * u * persp(y); ell(x, R() * W, y, w, w * .24, R() < .5 ? "rgba(168,196,92,.2)" : "rgba(26,58,30,.2)"); }
+      scatter(9000, (a, y, p) => { x.fillStyle = ["#3d6a2e", "#5c8a3e", "#7ea84e", "#a4c468", "#2c5226"][R() * 5 | 0]; x.fillRect(a, y, 2.2 * p * u, 1.3 * p * u + .4); });
+      scatter(420, (a, y, p) => { x.strokeStyle = R() < .5 ? "#8ab85a" : "#4a7a34"; x.lineWidth = .9; x.beginPath(); for (let j = -1; j < 2; j++) { x.moveTo(a, y); x.lineTo(a + j * 2.4 * p * u, y - 5 * p * u); } x.stroke(); });
+      scatter(700, (a, y, p) => ell(x, a, y, 2.6 * p * u, 1.5 * p * u, ["#ffd3e0", "#ffbccf", "#fff0f4"][R() * 3 | 0], R() * 3));
+    } else if (season === 1) {   // 池
+      x.fillStyle = lin(x, 0, gy, 0, H, "#7fb0b8", "#3f8496", "#1f5a74", "#123c56"); x.fillRect(0, gy, W, gh);
+      scatter(1100, (a, y, p) => { const l = (10 + R() * 34) * p * u; x.strokeStyle = R() < .55 ? "rgba(225,245,250,.2)" : "rgba(6,40,60,.2)"; x.lineWidth = 1.1 * p; x.beginPath(); x.moveTo(a - l, y); x.quadraticCurveTo(a, y - 2.4 * p * u, a + l, y); x.stroke(); });
+    } else if (season === 2) {   // 白砂の 波もよう
+      x.fillStyle = lin(x, 0, gy, 0, H, "#cfc4b0", "#e6dcc8", "#c9bda6"); x.fillRect(0, gy, W, gh);
+      scatter(9000, (a, y, p) => { x.fillStyle = R() < .5 ? "rgba(255,255,255,.4)" : "rgba(110,96,76,.26)"; x.fillRect(a, y, 1.5 * p * u, 1.1 * p * u); });
+      for (let y = gy + 4; y < H; y += 8.5 * u * persp(y)) for (const [d, c] of [[0, "rgba(120,104,84,.5)"], [2 * u * persp(y), "rgba(255,252,240,.65)"]]) {
+        x.strokeStyle = c; x.lineWidth = 1.5 * u * persp(y); x.beginPath();
+        for (let a = 0; a <= W + 8; a += 8) x.lineTo(a, y + d + Math.sin(a / (62 * u) + y * .012) * 5 * u * persp(y)); x.stroke();
+      }
+    } else {                     // 雪
+      x.fillStyle = lin(x, 0, gy, 0, H, "#d8e4f6", "#eef4fc", "#d4e0f2"); x.fillRect(0, gy, W, gh);
+      for (let i = 0; i < 46; i++) { const y = gy + R() * gh, w = (50 + R() * 120) * u * persp(y), a = R() * W; ell(x, a, y, w, w * .2, "rgba(140,166,212,.2)"); ell(x, a + w * .1, y - w * .05, w * .9, w * .16, "rgba(255,255,255,.5)"); }
+      scatter(1500, (a, y, p) => { x.fillStyle = R() < .6 ? "rgba(255,255,255,.9)" : "rgba(130,158,210,.4)"; x.fillRect(a, y, 1.7 * p * u, 1.2 * p * u); });
+    }
+    // --- 奥の けしき（塀・木・茶室・橋） ---
+    const hw = Math.min(W * .34, vh * .95), shrub = [PAL.azalea, PAL.leaf, PAL.momiji, PAL.tsubaki][season];
+    if (season === 1) {
+      for (let a = -10; a < W + 30; a += 26 * u) bush(x, R, a, gy + 5 * u, 46 * u, (18 + R() * 16) * u, PAL.leaf);
+      teahouse(x, R, W * (alt ? .7 : .22), gy + 4 * u, hw * .86);
+      redBridge(x, W * (alt ? .3 : .66), gy + 12 * u, Math.min(W * .4, vh * 1.3));
+      pine(x, R, W * .95, gy + 10 * u, vh * .95, false, -1);
+      pine(x, R, W * .02, gy + 8 * u, vh * .75, false);
+    } else {
+      const hx = W * (alt ? .8 : .2), wh = Math.min(34 * u, vh * .22);
+      if (season === 0) { tree(x, R, W * (alt ? .1 : .88), gy, vh * .95, PAL.sakura, 0, 1.5); tree(x, R, W * (alt ? .42 : .52), gy, vh * .62, PAL.sakura, .1, 1.1); }
+      if (season === 2) { tree(x, R, W * (alt ? .1 : .9), gy, vh * .95, PAL.momiji, 0, 1.5); tree(x, R, W * (alt ? .44 : .5), gy, vh * .66, PAL.icho, 0, 1.1); }
+      if (season === 3) { pine(x, R, W * (alt ? .12 : .88), gy, vh * .95, true); pine(x, R, W * (alt ? .46 : .5), gy, vh * .6, true, -1); }
+      wall(x, W, gy + 2, wh, season === 3);
+      teahouse(x, R, hx, gy + 8 * u, hw, season === 3);
+      for (let a = 0; a < W + 20; a += 34 * u) if (Math.abs(a - hx) > hw * .62) bush(x, R, a + gauss(R) * 9 * u, gy + (7 + R() * 5) * u, (30 + R() * 20) * u, (13 + R() * 9) * u, shrub, season === 3);
+    }
+    // --- 左右と 手前（灯ろうに かからない ところ） ---
+    const free = (a, y, r) => S.nodes.every(n => Math.abs(n.x - a) > n.h * .4 + r || y - n.y > n.h * .4 + r * .6 || n.y - y > n.h * .3 + r * .4);
+    if (season === 1) {
+      const lily = (a, y, r) => {
+        ell(x, a + 2, y + 2, r, r * .42, "rgba(4,26,40,.4)"); x.beginPath(); x.moveTo(a, y); x.ellipse(a, y, r, r * .42, 0, .35, TAU - .1); x.closePath(); x.fillStyle = lin(x, a - r, y, a + r, y, "#2f7a42", "#7cc062"); x.fill();
+        x.strokeStyle = "rgba(210,240,170,.4)"; x.lineWidth = .8; x.beginPath(); for (let j = 1; j < 6; j++) { x.moveTo(a, y); x.lineTo(a + Math.cos(j) * r * .85, y + Math.sin(j) * r * .34); } x.stroke();
+      };
+      for (let i = 0; i < 44; i++) {
+        const y = gy + (.1 + R() * .88) * gh, a = R() * W, p = persp(y); if (!free(a, y, 30 * p * u) || S.stones.some(s => Math.hypot(s.x - a, (s.y - y) * 1.6) < 44 * p * u)) continue;
+        for (let j = 0; j < 4; j++) lily(a + gauss(R) * 26 * p * u, y + gauss(R) * 11 * p * u, (11 + R() * 6) * p * u);
+        if (i % 2) { const s = 9 * p * u; for (const [dx, dy, c] of [[-1, 0, "#f08cb0"], [1, 0, "#f7a4c0"], [-.6, -.5, "#f9b4cc"], [.6, -.5, "#fdc6d8"], [0, -.7, "#ffdfe8"]]) ell(x, a + dx * s, y - s * .8 + dy * s, s * .42, s * .85, c, dx * .7); ell(x, a, y - s * .7, s * .3, s * .3, "#ffe27a"); }
+      }
+    }
+    for (const [a, y, w] of [[-.01, .24, 58], [1.01, .36, 66], [-.01, .6, 80], [1.01, .72, 86], [.03, .985, 130], [.97, .99, 130]]) {
+      const px = a * W, py = gy + y * gh, d = a < .5 ? 1 : -1;
+      if (y < .9 && !free(px, py, w * .4 * u)) continue;
+      if (season === 2) foliage(x, R, px, py, w * .9 * u, w * .24 * u, MOSS, 500, 2.6 * u);
+      rock(x, R, px + d * w * .1 * u, py, w * .72 * u, w * .46 * u, season === 3, season === 1);
+      if (season === 1) iris(x, R, px + d * w * .42 * u, py + 3 * u, w * .66 * u);
+      else if (season === 2 && y > .5) grass(x, R, px + d * w * .3 * u, py + 6 * u, w * .8 * u, w * .95 * u, PAL.kusa, 34, true);
+      else bush(x, R, px + d * w * .42 * u, py + 8 * u, w * .62 * u, w * .4 * u, shrub, season === 3);
+    }
+    // 灯ろうも 小道も ない 空き地に 見どころを おく
+    const spots = [], maxW = 84 * u;
+    for (let k2 = 0; k2 < 7; k2++) {
+      let best = null;
+      for (let i = 0; i < 260; i++) {
+        const a = W * (.08 + R() * .84), y = gy + (.1 + R() * .74) * gh, p = persp(y); let c = maxW * 1.15 * p;
+        for (const n of S.nodes) { const dy = y - n.y; c = Math.min(c, Math.max(Math.abs(a - n.x) - n.h * .42, dy > 0 ? dy * .95 - n.h * .1 : -dy - n.h * 1.02)); }
+        for (const s of S.stones) c = Math.min(c, Math.hypot(a - s.x, (y - s.y - (y > s.y ? 14 * u : 0)) * 1.25) - s.w * .6);
+        for (const s of spots) c = Math.min(c, Math.hypot(a - s.a, (y - s.y) * 1.3) - s.w * .95);
+        if (!best || c / p > best.c / best.p) best = { a, y, p, c };
+      }
+      if (!best || best.c < 15 * u) break;
+      spots.push({ a: best.a, y: best.y, w: Math.min(maxW * best.p, best.c * .98) });
+    }
+    spots.forEach((s, i) => s.i = i); spots.sort((p, q) => p.y - q.y);
+    for (const { a, y, w, i } of spots) {
+      if (season === 0) i === 0 ? tsukubai(x, R, a, y, w) : i % 2 ? flowers(x, R, a, y, w) : bush(x, R, a, y, w * .95, w * .5, PAL.azalea);
+      else if (season === 1) { if (i === 0) shishi(x, R, a, y, w); else if (i < 3) { rock(x, R, a, y, w * .7, w * .32, false, true); iris(x, R, a + w * .2, y + 2, w * .55); } }
+      else if (season === 2) { if (i === 0) shishi(x, R, a, y, w); else if (i % 2) { for (let j = 4; j > 0; j--) ell(x, a, y, w * (.36 + j * .06), w * (.12 + j * .026), j % 2 ? "#e9dfcc" : "#b7a98f"); foliage(x, R, a, y, w * .38, w * .12, MOSS, 160, w * .02); rock(x, R, a, y, w * .5, w * .42); rock(x, R, a + w * .24, y + w * .05, w * .24, w * .16); } else { grass(x, R, a, y, w * .8, w * .8, PAL.kusa, 26, true); for (let j = 0; j < 12; j++) mapleLeaf(x, a + gauss(R) * w * .5, y + gauss(R) * w * .12, w * .06, R() * 6, PAL.momiji[2 + R() * 4 | 0]); } }
+      else if (i === 0) { yukiusagi(x, a - w * .18, y, w * .56); yukiusagi(x, a + w * .3, y + w * .1, w * .38); } else if (i % 2) bush(x, R, a, y, w * .9, w * .5, PAL.tsubaki, true); else rock(x, R, a, y, w * .6, w * .34, true);
+    }
+    if (season === 2) scatter(300, (a, y, p) => mapleLeaf(x, a, y, 4.6 * p * u + 1, R() * 6, PAL.momiji[1 + R() * 5 | 0]));
+    // --- 灯ろうの 足もと ---
+    for (const n of S.nodes) {
+      const s = n.h, tuft = (rx, ry, dy) => foliage(x, R, n.x, n.y + s * dy, s * rx, s * ry, LAWN, 170, s * .012);
+      if (season === 0) { ell(x, n.x, n.y + s * .02, s * .42, s * .12, "rgba(30,62,28,.55)"); tuft(.4, .1, .02); }
+      if (season === 1) { ell(x, n.x, n.y + s * .05, s * .48, s * .15, "rgba(4,24,38,.5)"); x.strokeStyle = "rgba(220,240,255,.4)"; x.lineWidth = 1.2; oval(x, n.x, n.y + s * .055, s * .5, s * .16); x.stroke(); rock(x, R, n.x, n.y + s * .07, s * .84, s * .15, false, true); tuft(.36, .055, 0); }
+      if (season === 2) { for (let j = 4; j > 0; j--) ell(x, n.x, n.y + s * .02, s * (.34 + j * .055), s * (.1 + j * .024), j % 2 ? "#e9dfcc" : "#b7a98f"); ell(x, n.x, n.y + s * .02, s * .36, s * .1, "#4f7038"); tuft(.35, .09, .02); }
+      if (season === 3) { ell(x, n.x, n.y + s * .03, s * .46, s * .13, "rgba(120,148,204,.45)"); ell(x, n.x, n.y + s * .015, s * .42, s * .11, "#f8fbff"); }
+    }
+    // --- 夜の 1枚: 青く 沈める（空の 上の ほうは そのまま） ---
+    const [night, nx] = mkCanvas(W, H, k);
+    nx.drawImage(day, 0, 0, W, H);
+    nx.globalCompositeOperation = "multiply";
+    nx.fillStyle = lin(nx, 0, S.skyTop, 0, gy, [0, "#fff"], [.75, sc.night], [1, sc.night]); nx.fillRect(0, S.skyTop, W, H);
+    nx.fillStyle = lin(nx, 0, gy, 0, H, "#fff", "#dfe4fb", "#939fd2"); nx.fillRect(0, gy, W, gh);
+    nx.globalCompositeOperation = "lighter";
+    nx.fillStyle = rad(nx, S.moon[0], S.moon[1], Math.max(W, H) * .9, [0, "rgba(150,170,235,.16)"], [1, "rgba(120,140,220,0)"]); nx.fillRect(0, 0, W, H);
+    nx.globalCompositeOperation = "source-over";
+    if (season === 1) for (let i = 0; i < 40; i++) { const t = i / 40, [mx, , mr] = S.moon; ell(nx, mx + gauss(R) * mr * .5, gy + 14 * u + t * gh * .8, mr * (.5 + t * .8) * (.4 + R()), (1.1 + t) * u, `rgba(255,244,205,${(.4 * (1 - t) + .05) * (.4 + MOON_K[qi] * .6)})`); }
+    // 飛び石は 月明かりで いつも 見えるように
+    for (const s of S.stones) { stepStone(x, rngOf(s.seed), s.x, s.y, s.w, season, false); stepStone(nx, rngOf(s.seed), s.x, s.y, s.w, season, true); }
+    // 明るい 方は 火の 色に
+    x.globalCompositeOperation = "multiply"; x.fillStyle = lin(x, 0, S.skyTop, 0, gy, "#fff", "#ffe6c0"); x.fillRect(0, S.skyTop, W, H); x.globalCompositeOperation = "source-over";
+    // 手前の 枝（左上から）
+    const [bc, bx] = mkCanvas(W, gy, k), tips = [], Q = rngOf(50 + qi);
+    branch(bx, Q, -8, S.skyTop * .5, .16, 58 * u, 7 * u, 2, tips, "#2c211f");
+    for (const [a, b] of tips) foliage(bx, Q, a, b, 19 * u, 11 * u, [PAL.sakura, PAL.leaf, PAL.momiji, PAL.pine][season], 70, 2.6 * u);
+    if (season === 3) for (const [a, b] of tips) for (let i = 0; i < 12; i++) ell(bx, a + gauss(Q) * 15 * u, b - (4 + Q() * 6) * u, 4 * u, 2.4 * u, "#f4f8ff");
+    x.drawImage(bc, 0, 0, W, gy);
+    bx.globalCompositeOperation = "source-atop"; bx.fillStyle = "rgba(20,26,76,.45)"; bx.fillRect(0, 0, W, gy);
+    nx.drawImage(bc, 0, 0, W, gy);
+    return { day, night };
+  }
+
+  // ============ 庭を うごかす（明かり・水・花びら・ほたる） ============
+  let glowTile = null;
+  function glowSprite() { if (!glowTile) { const [c, x] = mkCanvas(128, 128, 1); x.fillStyle = rad(x, 64, 64, 64, [0, "rgba(255,214,130,1)"], [.25, "rgba(255,170,70,.45)"], [.6, "rgba(255,130,40,.1)"], [1, "rgba(255,120,30,0)"]); x.fillRect(0, 0, 128, 128); glowTile = c; } return glowTile; }
+  // 場面を つくる。nodes: {x, y, h}（足もとと 高さ）/ edges: つながり
+  function makeScene(S, qi, k) {
+    const season = seasonOf(qi), type = i => season === 1 ? 1 : (S.types ? S.types[i] : (i * 7 + qi) % 3 === 0 ? 1 : 0);
+    S.stones = [];
+    S.edges.forEach(([a, b], e) => {
+      const A = S.nodes[a], B = S.nodes[b], d = Math.hypot(B.x - A.x, B.y - A.y), hm = (A.h + B.h) / 2, n = Math.max(2, Math.round((d - hm * .3) / (hm * .27))), R = rngOf(e * 91 + qi * 7 + 3);
+      for (let i = 0; i < n; i++) { const t = (i + .5) / n * (1 - hm * .5 / d) + hm * .25 / d, h = A.h + (B.h - A.h) * t; S.stones.push({ x: A.x + (B.x - A.x) * t + (R() - .5) * h * .05, y: A.y + (B.y - A.y) * t + (R() - .5) * h * .04, w: h * (.2 + R() * .035), seed: e * 50 + i, e, t }); }
+    });
+    const hm = Math.max(...S.nodes.map(n => n.h)), sk = Math.min(2, hm / 300 * k);
+    const spr = [0, 1].map(t => [lanternSprite(t, false, season, sk), lanternSprite(t, true, season, sk)]);
+    const { day, night } = paintGarden(S, qi, k);
+    // 灯ろうの まわりだけ 照らされた 庭の 切りぬき
+    const pools = S.nodes.map(n => {
+      const r = n.h * 1.05, ry = n.h * .82, X = n.x - r, Y = n.y - n.h * .12 - ry, [c, x] = mkCanvas(r * 2, ry * 2, k);
+      x.drawImage(day, X * k, Y * k, r * 2 * k, ry * 2 * k, 0, 0, r * 2, ry * 2);
+      x.globalCompositeOperation = "destination-in"; x.save(); x.scale(1, ry / r); x.fillStyle = rad(x, r, r, r, [0, "rgba(0,0,0,1)"], [.4, "rgba(0,0,0,.85)"], [.75, "rgba(0,0,0,.3)"], [1, "rgba(0,0,0,0)"]); x.fillRect(0, 0, r * 2, r * 2); x.restore();
+      return { c, X, Y, w: r * 2, h: ry * 2 };
+    });
+    const R = Math.random, koi = season === 1 ? Array.from({ length: 5 }, (_, i) => ({ x: R() * S.W, y: S.gy + (.2 + i * .15) * (S.H - S.gy), a: R() * TAU, s: .7 + R() * .5, c: i % 3 })) : [];
+    return { ...S, qi, season, k, day, night, pools, spr, type, koi, lit: S.nodes.map(() => 0), want: S.nodes.map(() => 0), flash: S.nodes.map(() => 0), dawn: 0, dawnWant: 0, parts: [], waves: [], sparks: [], t: 0, order: S.nodes.map((_, i) => i).sort((a, b) => S.nodes[a].y - S.nodes[b].y) };
+  }
+  // 花びら・もみじ・雪・ほたる・空の 灯ろう
+  function addPart(sc, kind, o = {}) {
+    const R = Math.random, u = Math.min(sc.W, sc.H * .75) / 400;
+    sc.parts.push({ kind, x: R() * sc.W, y: -10, vx: (R() - .7) * 14 * u, vy: (16 + R() * 20) * u, r: (3 + R() * 2.6) * u, a: R() * TAU, va: (R() - .5) * 3, ph: R() * TAU, t: 0, life: 30, ci: R() * 4 | 0, ...o });
+  }
+  function drawScene(x, sc, dt) {
+    const { W, H, nodes, season } = sc, R = Math.random, u = Math.min(W, H * .75) / 400, G = glowSprite();
+    sc.t += dt; const T = sc.t;
+    x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+    x.drawImage(sc.night, 0, 0, W, H);
+    sc.dawn += (sc.dawnWant - sc.dawn) * Math.min(1, dt * 1.6);
+    const fl = i => .93 + .05 * Math.sin(T * 7 + i * 2.1) + .04 * Math.sin(T * 13.7 + i);
+    nodes.forEach((n, i) => { sc.lit[i] += (sc.want[i] - sc.lit[i]) * Math.min(1, dt * (sc.want[i] ? 7 : 9)); sc.flash[i] = Math.max(0, sc.flash[i] - dt * 1.3); });
+    // 照らされた 地面
+    nodes.forEach((n, i) => { if (sc.lit[i] > .01) { const p = sc.pools[i]; x.globalAlpha = Math.min(1, sc.lit[i] * fl(i)); x.drawImage(p.c, p.X, p.Y, p.w, p.h); } });
+    if (sc.dawn > .01) { x.globalAlpha = Math.min(1, sc.dawn * .86); x.drawImage(sc.day, 0, 0, W, H); }
+    x.globalAlpha = 1;
+    // 池の こい
+    for (const f of sc.koi) {
+      f.a += Math.sin(T * .7 + f.s * 9) * dt * .5; f.x += Math.cos(f.a) * 16 * u * dt * f.s; f.y += Math.sin(f.a) * 7 * u * dt * f.s;
+      if (f.x < -40) f.x = W + 30; if (f.x > W + 40) f.x = -30; const lo = sc.gy + (H - sc.gy) * .12; if (f.y < lo || f.y > H) { f.a = -f.a; f.y = Math.max(lo, Math.min(H, f.y)); }
+      const s = 11 * u * f.s, wg = Math.sin(T * 5 + f.s * 20) * .35;
+      x.save(); x.translate(f.x, f.y); x.scale(1, .55); x.rotate(f.a); x.globalAlpha = .5 + .4 * sc.dawn;
+      const c = [["#f4f0e6", "#e8582c"], ["#f08a34", "#fff"], ["#f6d24a", "#f8f0d0"]][f.c];
+      P2(x, `M${-s} 0Q${-s * 1.6} ${-s * .5 + wg * s} ${-s * 2} ${-s * .45 + wg * s * 1.6}L${-s * 1.7} ${wg * s}L${-s * 2} ${s * .45 + wg * s * 1.6}Q${-s * 1.6} ${s * .5 + wg * s} ${-s} 0Z`, c[0]);
+      ell(x, 0, 0, s * 1.3, s * .42, c[0]); ell(x, s * .45, 0, s * .38, s * .3, c[1]); ell(x, -s * .4, s * .05, s * .3, s * .24, c[1]); ell(x, s * .3, -s * .4, s * .3, s * .13, c[0], .6); ell(x, s * .3, s * .4, s * .3, s * .13, c[0], -.6);
+      x.restore();
+    }
+    // 水に うつる 明かり
+    if (season === 1) { x.globalCompositeOperation = "lighter"; nodes.forEach((n, i) => { if (sc.lit[i] < .03) return; for (let j = 0; j < 9; j++) { const w = n.h * (.17 - j * .009) * (.7 + .3 * Math.sin(T * 2.4 + j * 1.9 + i)); ell(x, n.x + Math.sin(T * 1.8 + j * 1.3 + i) * n.h * .025, n.y + n.h * (.17 + j * .042), w, n.h * .011, `rgba(255,176,80,${.42 * sc.lit[i] * (1 - j / 10)})`); } }); x.globalCompositeOperation = "source-over"; }
+    // 両はしが ともった 小道は 石が あたたかく 光る
+    x.globalCompositeOperation = "lighter";
+    for (const s of sc.stones) { const [a, b] = sc.edges[s.e], v = Math.min(sc.lit[a], sc.lit[b]); if (v > .03) ell(x, s.x, s.y, s.w * .44, s.w * .21, `rgba(255,150,50,${.36 * v})`); }
+    // 光の 輪（ぜんぶ ともった とき）
+    sc.waves = sc.waves.filter(w => (w.t += dt) < 1.6);
+    for (const w of sc.waves) { const p = w.t / 1.6, r = Math.max(W, H) * (.1 + p * 1.1), q = [.42, .42, .28, .22][season] * (1 - p); x.save(); x.translate(w.x, w.y); x.scale(1, .5); x.fillStyle = rad(x, 0, 0, r, [0, "rgba(255,200,110,0)"], [.55, "rgba(255,190,100,0)"], [.86, `rgba(255,205,120,${q * .7})`], [.92, `rgba(255,226,160,${q})`], [1, "rgba(255,190,100,0)"]); x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+    // 小道を はしる 光
+    sc.sparks = sc.sparks.filter(s => (s.t += dt) < s.d);
+    for (const s of sc.sparks) for (let j = 0; j < 7; j++) { const p = Math.max(0, s.t / s.d - j * .045), px = s.a.x + (s.b.x - s.a.x) * p, h = s.a.h, py = s.a.y + (s.b.y - s.a.y) * p - Math.abs(Math.sin(p * Math.PI * 3)) * h * .07, r = h * (.2 - j * .024); x.globalAlpha = 1 - j * .13; x.drawImage(G, px - r, py - r, r * 2, r * 2); if (!j) ell(x, px, py, h * .03, h * .03, "#fffbe6"); }
+    x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+    // 灯ろう
+    for (const i of sc.order) {
+      const n = nodes[i], s = n.h / 283, tp = sc.type(i), X = n.x - 100 * s, Y = n.y - 288 * s, L = sc.lit[i], cy = n.y - n.h * (tp ? .39 : .54);
+      if (n.squash > 0) n.squash = Math.max(0, n.squash - dt * 5);
+      const q = 1 - .06 * Math.sin((n.squash || 0) * Math.PI), dh = 300 * s * q, dy = Y + 300 * s - dh;
+      if (L < .99) x.drawImage(sc.spr[tp][0], X, dy, 200 * s, dh);
+      if (L > .01) {
+        x.globalAlpha = L; x.drawImage(sc.spr[tp][1], X, dy, 200 * s, dh);
+        x.globalCompositeOperation = "lighter"; const r = n.h * (.5 + .55 * sc.flash[i]) * fl(i); x.globalAlpha = Math.min(1, L * (.5 + .5 * sc.flash[i])); x.drawImage(G, n.x - r, cy - r, r * 2, r * 2);
+        x.globalAlpha = L * .85; const fh = n.h * .055 * (1 + .16 * Math.sin(T * 9 + i * 3)), fx = n.x + Math.sin(T * 6 + i) * n.h * .004; ell(x, fx, cy + n.h * .015, n.h * .022, fh, "rgba(255,250,210,.9)");
+        x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
+      }
+    }
+    // ただよう もの
+    if (sc.amb !== false && sc.parts.length < 60 && R() < dt * [2.6, 0, 1.6, 9][season]) addPart(sc, ["petal", "", "leaf", "snow"][season]);
+    if (sc.amb !== false && season === 1 && sc.parts.filter(p => p.kind === "fly").length < 9 && R() < dt * 2) addPart(sc, "fly", { y: sc.gy + R() * (H - sc.gy), life: 5 + R() * 4 });
+    sc.parts = sc.parts.filter(p => (p.t += dt) < p.life && (p.y < H + 40 || p.kind === "sky") && p.y > -260);
+    for (const p of sc.parts) {
+      p.a += p.va * dt;
+      if (p.kind === "fly") { p.x += Math.sin(T * .9 + p.ph) * 14 * u * dt; p.y += (Math.cos(T * .7 + p.ph) * 11 - (p.up || 0)) * u * dt; const al = Math.max(0, Math.sin(p.t / p.life * Math.PI)) * (.55 + .45 * Math.sin(T * 3 + p.ph)), r = 11 * u; x.globalCompositeOperation = "lighter"; x.globalAlpha = al * .8; ell(x, p.x, p.y, r, r, rad(x, p.x, p.y, r, "rgba(214,255,120,.7)", "rgba(190,255,90,0)")); x.globalAlpha = al; ell(x, p.x, p.y, 1.7 * u, 1.7 * u, "#fbffd6"); x.globalCompositeOperation = "source-over"; }
+      else if (p.kind === "smoke") { p.x += p.vx * dt; p.y += p.vy * dt; const q = p.t / p.life; x.globalAlpha = .3 * (1 - q); ell(x, p.x, p.y, p.r * (1 + q * 2.4), p.r * (1 + q * 2.4), "#c4cde2"); }
+      else if (p.kind === "ember") { p.x += (p.vx + Math.sin(T * 4 + p.ph) * 10 * u) * dt; p.y += p.vy * dt; x.globalCompositeOperation = "lighter"; x.globalAlpha = 1 - p.t / p.life; ell(x, p.x, p.y, p.r, p.r, "#ffc860"); x.globalCompositeOperation = "source-over"; }
+      else if (p.kind === "sky") {   // 空へ のぼる 紙の 灯ろう
+        p.x += (p.vx + Math.sin(T * .8 + p.ph) * 9 * u) * dt; p.y += p.vy * dt; const w = p.r, h = p.r * 1.3, al = Math.min(1, p.t * 1.5); x.globalAlpha = al * .3; x.globalCompositeOperation = "lighter"; x.drawImage(G, p.x - w * 1.7, p.y - w * 1.6, w * 3.4, w * 3.4); x.globalCompositeOperation = "source-over"; x.globalAlpha = al;
+        x.save(); x.translate(p.x, p.y); x.rotate(Math.sin(T * .9 + p.ph) * .09); P2(x, `M${-w * .42} ${h * .5}L${-w * .5} ${-h * .3}Q${-w * .46} ${-h * .56} 0 ${-h * .58}Q${w * .46} ${-h * .56} ${w * .5} ${-h * .3}L${w * .42} ${h * .5}Z`, lin(x, 0, h * .5, 0, -h * .6, "#fff4be", "#ffb648", "#e06a28")); x.strokeStyle = "rgba(140,60,20,.45)"; x.lineWidth = Math.max(.6, w * .02); x.beginPath(); x.moveTo(-w * .15, h * .5); x.lineTo(-w * .18, -h * .55); x.moveTo(w * .15, h * .5); x.lineTo(w * .18, -h * .55); x.stroke(); ell(x, 0, h * .5, w * .42, w * .07, "#fffbe0"); x.restore();
+      } else {
+        p.x += (p.vx + Math.sin(T * 1.3 + p.ph) * 16 * u) * dt; p.y += p.vy * dt; const al = Math.min(1, p.t * 2, (p.life - p.t) * 2), wob = Math.sin(T * 2.4 + p.ph); x.globalAlpha = al * (p.kind === "snow" ? .9 : .85);
+        if (p.kind === "snow") ell(x, p.x, p.y, p.r * .42, p.r * .42, "#fff");
+        else if (p.kind === "petal") ell(x, p.x, p.y, p.r, p.r * (.35 + .3 * Math.abs(wob)), ["#ffd6e2", "#ffc0d2", "#fff0f4", "#f8aec4"][p.ci], p.a);
+        else { x.save(); x.translate(p.x, p.y); x.scale(1, .45 + .55 * Math.abs(wob)); mapleLeaf(x, 0, 0, p.r * 1.7, p.a, ["#e2502c", "#f08a34", "#c62f2a", "#f2b53c"][p.ci]); x.restore(); }
+      }
+      x.globalAlpha = 1;
+    }
+  }
+
+  // ============ 灯ろうの つながりと 問題づくり ============
+  // 灯ろうを おすと、その灯ろうと 小道で つながった 灯ろうの 明かりが 入れかわる（ついて いれば 消え、消えて いれば つく）
+  // 庭の 形（x, y は 0〜100）。e = 小道（つながり）
+  const grid = (cols, rows, w = 100, h = 100) => {
+    const n = [], e = [], gx = w / (cols + 1), gy = h / (rows + 1);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) n.push([gx * (c + 1), gy * (r + 1)]);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c; if (c < cols - 1) e.push([i, i + 1]); if (r < rows - 1) e.push([i, i + cols]); }
+    return { n, e };
+  };
+  const ring = (k, r, cx = 50, cy = 50, rot = -90) => Array.from({ length: k }, (_, i) => { const a = (rot + i * 360 / k) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const ringEdges = (k, off = 0) => Array.from({ length: k }, (_, i) => [off + i, off + (i + 1) % k]);
+  const LAYOUTS = {
+    path5: { n: [[10, 58], [30, 40], [50, 58], [70, 40], [90, 58]], e: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+    star5: { n: [[50, 50], [50, 16], [84, 50], [50, 84], [16, 50]], e: [[0, 1], [0, 2], [0, 3], [0, 4]] },
+    fork5: { n: [[12, 50], [36, 50], [60, 50], [84, 26], [84, 74]], e: [[0, 1], [1, 2], [2, 3], [2, 4]] },
+    ladder6: grid(3, 2, 100, 80),
+    ring6: { n: ring(6, 36), e: ringEdges(6) },
+    tri6: { n: [[50, 14], [30, 48], [70, 48], [12, 84], [50, 84], [88, 84]], e: [[0, 1], [0, 2], [1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 4], [4, 5]] },
+    grid9: grid(3, 3),
+    ring8c: { n: [[50, 50], ...ring(8, 38)], e: [...ringEdges(8, 1), [0, 1], [0, 3], [0, 5], [0, 7]] },
+    kite9: { n: [[25, 0], [75, 0], [0, 33], [50, 33], [100, 33], [25, 67], [75, 67], [0, 100], [50, 100]], e: [[0, 2], [0, 3], [1, 3], [1, 4], [2, 5], [3, 5], [3, 6], [4, 6], [5, 7], [5, 8], [6, 8]] },
+    grid12: grid(4, 3, 100, 80),
+    lat10: { n: [[17, 0], [50, 0], [83, 0], [0, 50], [33, 50], [67, 50], [100, 50], [17, 100], [50, 100], [83, 100]], e: [[0, 3], [0, 4], [1, 4], [1, 5], [2, 5], [2, 6], [4, 5], [3, 7], [4, 7], [4, 8], [5, 8], [5, 9], [6, 9]] },
+    lat11: { n: [[0, 0], [33, 0], [67, 0], [100, 0], [17, 50], [50, 50], [83, 50], [0, 100], [33, 100], [67, 100], [100, 100]], e: [[0, 4], [1, 4], [1, 5], [2, 5], [2, 6], [3, 6], [4, 7], [4, 8], [5, 8], [5, 9], [6, 9], [6, 10], [1, 2], [7, 8], [9, 10]] },
+    grid16: grid(4, 4),
+    grid15: grid(5, 3, 100, 76),
+    lat13: { n: [[12, 0], [37, 0], [63, 0], [88, 0], [0, 50], [25, 50], [50, 50], [75, 50], [100, 50], [12, 100], [37, 100], [63, 100], [88, 100]], e: [[0, 4], [0, 5], [1, 5], [1, 6], [2, 6], [2, 7], [3, 7], [3, 8], [4, 9], [5, 9], [5, 10], [6, 10], [6, 11], [7, 11], [7, 12], [8, 12], [0, 1], [11, 12]] },
+  };
+  // neighborhood の ビット（自分 ＋ つながった 灯ろう）
+  function pressMasks(L) {
+    const m = L.n.map((_, i) => 1 << i);
+    for (const [a, b] of L.e) { m[a] |= 1 << b; m[b] |= 1 << a; }
+    return m;
+  }
+  // いまの 明かり（state: ついている ビット）から、ぜんぶ ともす いちばん 少ない おし方
+  function bestPresses(masks, state) {
+    const n = masks.length, full = (1 << n) - 1, need = full ^ state;
+    let best = null, bestN = 99;
+    // 少ない 回数から 順に さがす（n は 16 まで）
+    const go = (start, cur, chosen) => {
+      if (chosen.length >= bestN) return;
+      if (cur === need) { best = chosen.slice(); bestN = chosen.length; return; }
+      for (let i = start; i < n; i++) { chosen.push(i); go(i + 1, cur ^ masks[i], chosen); chosen.pop(); }
+    };
+    // 回数を 1つずつ ふやして さがすと はやい
+    for (let k = 0; k <= n && !best; k++) { bestN = k + 1; go(0, 0, []); if (best) break; }
+    return best;
+  }
+  const popcount = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+
+  // ============ レベル ============
+  // lay: 出る 庭の 形 / par: ステージごとの 名人の 回数（いちばん 少ない おし方）/ full: はやさが 満点の 秒数
+  const LEVELS = {
+    1: { desc: "5つの 灯ろう", mult: 1.0, lay: ["path5", "star5", "fork5"], par: [2, 2, 3], full: 20 },
+    2: { desc: "6つの 灯ろう", mult: 1.3, lay: ["ladder6", "ring6", "tri6"], par: [2, 3, 3], full: 25 },
+    3: { desc: "9つの 灯ろう", mult: 1.6, lay: ["grid9", "ring8c", "kite9"], par: [3, 3, 4], full: 35 },
+    4: { desc: "10〜12の 灯ろう", mult: 2.0, lay: ["grid12", "lat10", "lat11"], par: [3, 4, 5], full: 45 },
+    5: { desc: "13〜16の 灯ろう", mult: 2.5, lay: ["grid16", "grid15", "lat13"], par: [4, 5, 6], full: 60 },
+  };
+  const stageOf = qi => qi < 3 ? 1 : qi < 6 ? 2 : 3;
+  // 形を すこし ゆらして（左右・上下 反転も）同じ 庭に 見えないように
+  function placeLayout(key) {
+    const L = LAYOUTS[key], fx = Math.random() < .5, fy = key.startsWith("tri") ? false : Math.random() < .5;
+    const n = L.n.map(([x, y]) => [fx ? 100 - x : x, fy ? 100 - y : y].map(v => v + (Math.random() - .5) * 4));
+    return { key, n, e: L.e };
+  }
+  function makeQuestion(level, qi, used) {
+    const Lv = LEVELS[level], par = Lv.par[stageOf(qi) - 1];
+    const prevKey = used.length ? used[used.length - 1].key : null;
+    const keys = Lv.lay.filter(k => k !== prevKey);
+    for (let t = 0; t < 400; t++) {
+      const lay = placeLayout(pickOne(keys)), masks = pressMasks(lay), n = lay.n.length, full = (1 << n) - 1;
+      // ぜんぶ ついた ところから par か所 おして 消す → いちばん 少ない おし方が ちょうど par の ものだけ
+      const picks = shuffle([...Array(n).keys()]).slice(0, par);
+      let st = full; for (const i of picks) st ^= masks[i];
+      if (st === full || popcount(st) === n) continue;
+      if (used.some(u => u.key === lay.key && u.st === st)) continue;
+      const sol = bestPresses(masks, st);
+      if (!sol || sol.length !== par) continue;
+      return { lay, masks, start: st, par, stage: stageOf(qi) };
+    }
+    return null;
+  }
+
+  // カウントダウンの 説明（レベルで かえる）
+  function countMsgOf(level) {
+    return {
+      1: `灯ろうを おすと、小道で つながった<br>となりの 明かりも 入れかわります`,
+      2: `灯ろうが 6つに なりました<br>名人の 回数で ともせるかな`,
+      3: `9つの 灯ろうです<br>おす前に よく 見てみましょう`,
+      4: `大きな 庭です<br>こまったら「ヒント」を 使いましょう`,
+      5: `とても 大きな 庭です<br>あわてず ゆっくり 考えましょう`,
+    }[level];
+  }
+
+  // ============ 点数 ============
+  // 正解: 100点 ＋ はやさ（レベルごとの 秒数以内なら100、そこから 60秒で0）＋ ヒントなし 30 ＋ 名人の 回数 30 ＋ れんぞく（最大+50）→ レベル倍率
+  function answerPoints(t, combo, level, noHint, best) {
+    const speed = Math.round(100 * Math.max(0, Math.min(1, 1 - (t - LEVELS[level].full) / 60)));
+    return Math.round((100 + speed + (noHint ? 30 : 0) + (best ? 30 : 0) + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
+  }
+  function starsFor(score, level) {
+    const full = ROUNDS * 290 * LEVELS[level].mult;
+    const ratio = score / full;
+    return ratio >= .85 ? 5 : ratio >= .68 ? 4 : ratio >= .5 ? 3 : ratio >= .3 ? 2 : 1;
+  }
+
+  // ============ 画面切りかえ ============
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+
+  // ============ はじめる画面（日がわりで 四季の 庭） ============
+  function renderHero() {
+    const el = $("heroScene");
+    if (!el || el.querySelector("canvas")) return;
+    const W = el.clientWidth || 300, H = el.clientHeight || 120, k = Math.min(2, devicePixelRatio || 1), h = H * .56;
+    const sc = makeScene({ W, H, gy: H * .5, skyTop: H * .06, moon: [W * .86, H * .24, H * .12], nodes: [.24, .5, .76].map((t, i) => ({ x: W * t, y: H * (i === 1 ? .95 : .88), h })), edges: [[0, 1], [1, 2]] }, new Date().getDate() % 4 * 2 + 1, k);
+    sc.lit = [1, 1, 1]; sc.want = [1, 1, 1];
+    const [c, x] = mkCanvas(W, H, k); drawScene(x, sc, .04);
+    el.innerHTML = ""; el.append(c);
+  }
+  function renderIntro() {
+    $("introBest").innerHTML = data.best ? `${data.best.toLocaleString()}<small>点</small>` : "--";
+    $("introLevel").textContent = data.level;
+    $("introLevelDesc").textContent = LEVELS[data.level].desc;
+    $("lvDown").disabled = data.level <= 1;
+    $("lvUp").disabled = data.level >= 5;   // レベルは1〜5から自由に選べる
+    const n = data.history.filter(h => h.date === today()).length;
+    $("todayCount").textContent = n ? `今日は ${n}回 あそびました` : "今日はじめての 月夜の灯ろうです";
+    $("btnSound").textContent = data.sound ? "🔊" : "🔇";
+    requestAnimationFrame(renderHero);
+  }
+  $("lvDown").onclick = () => { if (data.level > 1) { data.level--; save(); renderIntro(); sfx.tap(); } };
+  $("lvUp").onclick = () => { if (data.level < 5) { data.level++; save(); renderIntro(); sfx.tap(); } };
+  $("btnSound").onclick = () => { data.sound = !data.sound; save(); renderIntro(); sfx.tap(); };
+  $("btnBackIntro").onclick = () => { location.href = /[?&]d=1\b/.test(location.search) ? "./#today" : "./#list"; };
+  $("btnStart").onclick = () => { audio(); startCountdown(); };
+
+  // ============ タイマー管理 ============
+  let timers = [], clockTimer = 0;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(clockTimer); };
+
+  function startCountdown() {
+    clearTimers();
+    $("countMsg").innerHTML = countMsgOf(data.level);
+    show("countdown");
+    const el = $("countNum");
+    [3, 2, 1].forEach((n, i) => later(() => {
+      el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sfx.count();
+    }, i * 800));
+    later(() => { sfx.go(); startGame(); }, 2400);
+  }
+
+  // ============ ゲーム本体 ============
+  let g = null;
+
+  // 時計（ふえていく）: 問題が出てから ぜんぶ ともるまで。一時停止中と 答えのあとは 止まる
+  function clockRun(on) {
+    const now = performance.now();
+    if (on && !g.clockOn) { g.clockOn = true; g.clockFrom = now; }
+    else if (!on && g.clockOn) { g.clockOn = false; g.qTime += (now - g.clockFrom) / 1000; }
+  }
+  const qElapsed = () => g.qTime + (g.clockOn ? (performance.now() - g.clockFrom) / 1000 : 0);
+  const fmtTime = t => { const s = Math.floor(t); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  function renderClock() { if (g) $("clock").textContent = fmtTime(g.total + qElapsed()); }
+
+  function setQ(kind, html) {
+    const q = $("qbar");
+    q.className = "qbar" + (kind ? " " + kind : "");
+    // 小さい 字は 下の 行に（枠の 高さを かえない）
+    const m = /^(.*?)<small>(.*)<\/small>$/.exec(html);
+    q.innerHTML = m ? m[1] : html;
+    if (m) $("goalBar").innerHTML = `<span class="note">${m[2]}</span>`;
+    if (kind) q.animate([{ transform: "scale(.94)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+  }
+  const darkCount = () => g.q.lay.n.length - popcount(g.state);
+  // ふだんの 案内
+  function guide() {
+    if (!g || g.phase !== "input") return;
+    if (!g.hinted && g.undo.length >= g.q.par * 2 + 3) setQ("info", `あと <b>${darkCount()}</b>つ 「ヒント」も どうぞ`);
+    else setQ("", `消えている 灯ろう <b>${darkCount()}</b>つ`);
+  }
+  function renderGoal() {
+    const m = g.undo.length;
+    $("goalBar").innerHTML = `<span>名人なら <b>${g.q.par}</b>回</span><span class="${m > g.q.par ? "over" : ""}">おした <b>${m}</b>回</span>`;
+  }
+
+  function startGame() {
+    clearTimers();
+    g = {
+      level: data.level, qi: -1, stage: 1, score: 0, correct: 0, combo: 0, maxCombo: 0,
+      results: [], times: [], phase: "", ended: false, total: 0, qTime: 0, clockOn: false, clockFrom: 0,
+      q: null, state: 0, undo: [], used: [], hinted: false, clean: 0, garden: [], lastTap: -1,
+    };
+    $("liveScore").textContent = "0";
+    renderClock();
+    $("stageTag").textContent = ""; $("goalBar").textContent = ""; $("board").innerHTML = "";
+    scene = null; $("veil").classList.add("on"); restoreActs();
+    setQ("", "");
+    show("game");
+    later(nextQuestion, 60);
+  }
+
+  // ---- 夜の 庭の 絵と 動き ----
+  let scene = null, rafOn = false, lastT = 0, rsT = 0;
+  function tick(now) {
+    if (!scene || !$("game").classList.contains("active")) { rafOn = false; return; }
+    requestAnimationFrame(tick);
+    const dt = (now - lastT) / 1000;
+    if (dt < .02) return;
+    lastT = now;
+    const c = $("scene"), x = c.getContext("2d");
+    x.setTransform(scene.k, 0, 0, scene.k, 0, 0);
+    drawScene(x, scene, Math.min(.12, dt));
+  }
+  function runScene() { if (!rafOn) { rafOn = true; lastT = performance.now(); requestAnimationFrame(tick); } }
+  addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => {
+    if (!g || !g.q || !scene || !$("game").classList.contains("active")) return;
+    const old = scene; buildBoard(); scene.lit = old.lit; scene.dawn = old.dawn; scene.dawnWant = old.dawnWant; scene.amb = old.amb;
+    marks();
+  }, 150); });
+
+  function nextQuestion() {
+    if (!g || g.ended) return;
+    g.qi++;
+    if (g.qi >= ROUNDS) return endGame();
+    g.phase = "build";
+    // 幕が おりて いる あいだに つぎの 庭を 描く
+    $("veil").classList.add("on");
+    later(openGarden, g.qi ? 420 : 30);
+  }
+  function openGarden() {
+    if (!g || g.ended) return;
+    const q = g.q = makeQuestion(g.level, g.qi, g.used);
+    g.used.push({ key: q.lay.key, st: q.start });
+    g.state = q.start; g.undo = []; g.hinted = false; g.giveUpArmed = false; g.lastTap = -1; g.hintAt = -1; g.nums = null;
+    restoreActs();
+    $("stageTag").innerHTML = `${SEASON[seasonOf(g.qi)].name}<i>${g.qi + 1} / ${ROUNDS}</i>`;
+    setQ("", "\u00a0"); renderGoal();
+    buildBoard();
+    $("veil").classList.remove("on");
+    if (g.qi % 2 === 0 && g.qi) sfx.stage(); else sfx.bloop();
+    g.phase = "input";
+    renderActs();
+    guide();
+    g.qTime = 0;
+    clockRun(true);
+    clearInterval(clockTimer);
+    clockTimer = setInterval(renderClock, 200);
+  }
+
+  // ---- 灯ろうの 置き場所を きめて、庭を 描く ----
+  function placeNodes(L, x0, x1, y0, y1, cap) {
+    const n = L.n.length, xs = L.n.map(p => p[0]), ys = L.n.map(p => p[1]), ax = Math.min(...xs), bw = Math.max(...xs) - ax, ay = Math.min(...ys), bh = Math.max(...ys) - ay;
+    let S = cap, out;
+    for (; S > 34; S *= .97) {
+      let kx = (x1 - x0 - S * .74) / bw, ky = (y1 - y0 - S * 1.02) / bh;
+      kx = Math.min(kx, ky * 2.1); ky = Math.min(ky, kx * 2.1);   // のびすぎない ように
+      const ox = (x0 + x1) / 2 - bw * kx / 2, slack = (y1 - y0 - S * 1.02) - bh * ky, oy = y0 + S + slack * .45;
+      out = L.n.map(([a, b]) => { const v = bh ? (b - ay) / bh : 0, y = oy + (b - ay) * ky, x = ox + (a - ax) * kx, p = .9 + .1 * v; return { x: (x0 + x1) / 2 + (x - (x0 + x1) / 2) * p, y, h: S * p }; });
+      let ok = true;
+      for (let i = 0; i < n && ok; i++) for (let j = i + 1; j < n; j++) { const dx = Math.abs(out[i].x - out[j].x), dy = Math.abs(out[i].y - out[j].y); if (dx < S * .76 && dy < S * 1.3) { ok = false; break; } }
+      if (ok) break;
+    }
+    return out;
+  }
+  function buildBoard() {
+    const L = g.q.lay, box = $("game").getBoundingClientRect(), bd = $("board").getBoundingClientRect(), ms = $("moonSlot").getBoundingClientRect();
+    const W = box.width, H = box.height, top = bd.top - box.top, vh = Math.max(66, Math.min(230, bd.height * .25)), gy = top + vh * .82;
+    const mg = Math.max(4, W * .03), cap = Math.min(bd.height * .36, W * .34, 250);
+    let nodes = placeNodes(L, mg, W - mg, gy - vh * .32, bd.bottom - box.top - 8, cap);
+    const k = Math.min(2, devicePixelRatio || 1), c = $("scene");
+    c.width = Math.round(W * k); c.height = Math.round(H * k);
+    // まえの 庭の 絵を かたづける（iPadの メモリーの ため）
+    if (scene) [scene.day, scene.night, ...scene.pools.map(p => p.c), ...scene.spr.flat()].forEach(o => { o.width = o.height = 1; });
+    scene = makeScene({ W, H, gy, skyTop: gy - vh, moon: [ms.left - box.left + ms.width / 2, ms.top - box.top + ms.height / 2, ms.width / 2], nodes, edges: L.e }, Math.min(ROUNDS - 1, g.qi), k);
+    scene.lit = nodes.map((_, i) => g.state >> i & 1);
+    const oy = bd.top - box.top, ox = bd.left - box.left;
+    $("board").innerHTML = nodes.map((n, i) => `<button class="lnode" data-i="${i}" aria-label="灯ろう ${i + 1}" style="left:${f1(n.x - ox)}px;top:${f1(n.y - oy - n.h * .48)}px;width:${f1(n.h * .74)}px;height:${f1(n.h * 1.1)}px"><i class="ring"></i><b class="badge"></b></button>`).join("");
+    updateLanterns();
+    const x = c.getContext("2d"); x.setTransform(k, 0, 0, k, 0, 0); drawScene(x, scene, 0);
+    runScene();
+  }
+  // 灯ろうの あいだを おしても、いちばん 近い 灯ろうに とどく
+  $("board").addEventListener("click", e => {
+    if (!g || !scene) return;
+    const b = e.target.closest(".lnode");
+    if (b) return tapLantern(+b.dataset.i);
+    const r = $("game").getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    let m = -1, md = 1e9;
+    scene.nodes.forEach((n, i) => { const d = Math.hypot(n.x - px, n.y - n.h * .45 - py) / n.h; if (d < md) { md = d; m = i; } });
+    if (md < .85) tapLantern(m);
+  });
+  const nodeEl = i => $("board").querySelector(`.lnode[data-i="${i}"]`);
+  // 明かりの つき・きえを 絵に つたえる（火の粉と けむり）
+  function updateLanterns() {
+    const u = Math.min(scene.W, scene.H * .75) / 400;
+    scene.nodes.forEach((n, i) => {
+      const on = g.state >> i & 1, was = scene.want[i]; scene.want[i] = on;
+      nodeEl(i).setAttribute("aria-pressed", !!on);
+      if (on === was || !scene.t) return;
+      const y = n.y - n.h * .55;
+      if (on) { scene.flash[i] = .5; for (let k = 0; k < 6; k++) addPart(scene, "ember", { x: n.x + (Math.random() - .5) * n.h * .3, y, vx: (Math.random() - .5) * 26 * u, vy: -(18 + Math.random() * 30) * u, r: (.8 + Math.random()) * u, life: .8 + Math.random() * .6 }); }
+      else for (let k = 0; k < 4; k++) addPart(scene, "smoke", { x: n.x + (Math.random() - .5) * n.h * .16, y, vx: (Math.random() - .5) * 8 * u, vy: -(14 + Math.random() * 12) * u, r: n.h * .035, life: 1 + Math.random() * .5 });
+    });
+  }
+  // ヒントの 輪と こたえの 番号
+  function marks() {
+    $("board").querySelectorAll(".lnode").forEach((e, i) => { e.classList.toggle("hint", g.hintAt === i); const k = g.nums ? g.nums[i] : 0; e.classList.toggle("num", !!k); e.querySelector(".badge").textContent = k || ""; });
+  }
+  function clearMarks() { g.hintAt = -1; g.nums = null; marks(); }
+
+  // 灯ろうを おす: 自分は すぐ、つながった 灯ろうへは 光が 飛び石を はずんで いって 入れかわる
+  const RUN = 380;
+  function press(i) {
+    const L = g.q.lay, N = scene.nodes;
+    g.state ^= 1 << i; N[i].squash = 1;
+    updateLanterns();
+    if (g.state >> i & 1) sfx.light(); else sfx.out();
+    const nb = L.e.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]);
+    nb.forEach(j => scene.sparks.push({ a: N[i], b: N[j], t: 0, d: RUN / 1000 }));
+    if (nb.length) sfx.travel();
+    later(() => {
+      if (!g || g.ended) return;
+      for (const j of nb) g.state ^= 1 << j;
+      updateLanterns();
+      if (nb.length) { const on = nb.filter(j => g.state >> j & 1).length; if (on >= nb.length - on) tone(784, .12, { type: "sine", vol: .06, slide: 1.3 }); else noise(.12, { vol: .05, freq: 600 }); }
+    }, RUN);
+  }
+  function tapLantern(i) {
+    if (!g || g.phase !== "input") return;
+    disarmGiveUp(); clearMarks();
+    g.undo.push(g.state);
+    g.lastTap = i;
+    g.phase = "moving";
+    press(i);
+    renderGoal();
+    later(() => {
+      if (!g || g.ended) return;
+      g.phase = "input";
+      renderActs();
+      if (g.state === (1 << g.q.lay.n.length) - 1) return win();
+      guide();
+    }, RUN + 40);
+  }
+
+  function renderActs() {
+    const inp = g.phase === "input";
+    $("btnUndo").disabled = !g.undo.length || !inp;
+    $("btnReset").disabled = !g.undo.length || !inp;
+    $("btnHint").disabled = !inp;
+    $("btnGiveUp").disabled = !inp;
+    $("btnGiveUp").classList.toggle("sure", !!g.giveUpArmed);
+    $("btnGiveUp").textContent = g.giveUpArmed ? "もう一度 おすと こたえ" : "こたえを見る";
+  }
+  function disarmGiveUp() { if (g.giveUpArmed) { g.giveUpArmed = false; renderActs(); } }
+
+  $("btnUndo").onclick = () => {
+    if (!g || g.phase !== "input" || !g.undo.length) return;
+    disarmGiveUp(); clearMarks();
+    g.state = g.undo.pop();
+    sfx.back();
+    updateLanterns(); renderGoal(); renderActs(); guide();
+  };
+  $("btnReset").onclick = () => {
+    if (!g || g.phase !== "input" || !g.undo.length) return;
+    disarmGiveUp(); clearMarks();
+    g.state = g.q.start; g.undo = [];
+    sfx.back();
+    updateLanterns(); renderGoal(); renderActs(); guide();
+  };
+  $("btnHint").onclick = () => {
+    if (!g || g.phase !== "input") return;
+    disarmGiveUp(); clearMarks();
+    const sol = bestPresses(g.q.masks, g.state);
+    if (!sol || !sol.length) return;
+    g.hinted = true;
+    sfx.reveal();
+    g.hintAt = sol[0]; marks();
+    setQ("info", `光る 輪の 灯ろうを どうぞ<small>あと ${sol.length}回で ともせます</small>`);
+  };
+  $("btnGiveUp").onclick = () => {
+    if (!g || g.phase !== "input") return;
+    // まちがえて おさないよう、2回 おしたら こたえを 出す
+    if (!g.giveUpArmed) {
+      g.giveUpArmed = true; renderActs(); sfx.tap();
+      clearTimeout(g.armT); g.armT = later(() => { if (g && g.giveUpArmed) { g.giveUpArmed = false; renderActs(); } }, 3500);
+      return;
+    }
+    giveUp();
+  };
+
+  function finishTime() {
+    clockRun(false); clearInterval(clockTimer);
+    const t = qElapsed(); g.total += t; g.qTime = 0; g.times.push(t); renderClock();
+    return t;
+  }
+
+  // ---- ぜんぶ ともった: 庭じゅうが 明るく なり、季節の ものが 舞う ----
+  function lightShow(from, rank) {
+    const sc = scene, N = sc.nodes, F = N[Math.max(0, from)], u = Math.min(sc.W, sc.H * .75) / 400, rnd = Math.random;
+    N.forEach((n, i) => later(() => { if (scene === sc) { sc.flash[i] = 1; n.squash = .6; } }, 150 + Math.hypot(n.x - F.x, n.y - F.y) * 1.1));
+    for (let k = 0; k < (rank === 3 ? 3 : 1); k++) later(() => { if (scene === sc) sc.waves.push({ x: F.x, y: F.y - F.h * .3, t: 0 }); }, 200 + k * 420);
+    later(() => { if (scene === sc) sc.dawnWant = 1; }, 350);
+    const n = [0, 26, 70, 150][rank], kind = ["petal", "fly", "leaf", "snow"][sc.season];
+    for (let i = 0; i < n; i++) later(() => {
+      if (scene !== sc) return;
+      if (kind === "fly") addPart(sc, "fly", { x: rnd() * sc.W, y: sc.gy + rnd() * (sc.H - sc.gy), up: 26 + rnd() * 30, life: 4 + rnd() * 4 });
+      else { const left = rnd() < .5; addPart(sc, kind, { x: left ? -20 : rnd() * sc.W * 1.2, y: left ? rnd() * sc.H * .7 : -20, vx: (30 + rnd() * 70) * u, vy: (20 + rnd() * 46) * u, r: (3 + rnd() * 4) * u, life: 9 }); }
+    }, 400 + rnd() * 2600);
+    if (rank === 3) for (let i = 0; i < 90; i++) later(() => { if (scene === sc) { const q = N[rnd() * N.length | 0]; addPart(sc, "ember", { x: q.x + (rnd() - .5) * q.h * .5, y: q.y - q.h * .6, vx: (rnd() - .5) * 40 * u, vy: -(40 + rnd() * 80) * u, r: (1 + rnd() * 1.6) * u, life: 1.6 + rnd() * 1.4 }); } }, 300 + rnd() * 2200);
+    sfx.chime();
+  }
+  // 結果画面の ための 小さな 写し
+  function snap() {
+    const [c, x] = mkCanvas(240, 200, 1), sc = scene, w = Math.min(sc.W, (sc.H - sc.skyTop) * 1.2), h = w / 1.2, mid = sc.nodes.reduce((s, n) => s + n.y - n.h * .5, 0) / sc.nodes.length;
+    const y = Math.max(sc.skyTop, Math.min(sc.H - h, mid - h / 2));
+    // 光の 輪や 舞う ものは 入れずに、明るい 庭だけを うつす
+    const keep = [sc.waves, sc.parts, sc.dawn, sc.sparks], big = $("scene").getContext("2d");
+    sc.waves = []; sc.parts = []; sc.sparks = []; sc.dawn = 1;
+    big.setTransform(sc.k, 0, 0, sc.k, 0, 0); drawScene(big, sc, 0);
+    [sc.waves, sc.parts, sc.dawn, sc.sparks] = keep;
+    x.drawImage($("scene"), (sc.W - w) / 2 * sc.k, y * sc.k, w * sc.k, h * sc.k, 0, 0, 240, 200);
+    return c;
+  }
+  const PRAISE = { 1: "ともりました", 2: "おみごと！", 3: "名人の 腕まえ！" };
+  function win() {
+    g.phase = "feedback";
+    const t = finishTime();
+    g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo); g.correct++;
+    if (!g.hinted) g.clean++;
+    const best = g.undo.length <= g.q.par;
+    const p = answerPoints(t, g.combo, g.level, !g.hinted, best && !g.hinted);
+    g.score += p;
+    $("liveScore").textContent = g.score.toLocaleString();
+    g.results[g.qi] = true; renderActs();
+    // 舞う 量の 段階: ヒントあり 1 / ヒントなし 2 / ヒントなしで 名人の 回数 3
+    const rank = g.hinted ? 1 : best ? 3 : 2;
+    setQ("ok r" + rank, PRAISE[rank]);
+    $("goalBar").innerHTML = `<span class="pt">＋<b>${p}</b>点</span>`;
+    lightShow(g.lastTap, rank);
+    later(() => sfx.rank(rank), 700);
+    later(() => { if (g && !g.ended) { g.garden[g.qi] = snap(); nextButton(); } }, 2300);
+  }
+  // 「つぎの庭へ」
+  function nextButton() {
+    const acts = $("acts");
+    [...acts.children].forEach(b => b.hidden = true);
+    const nb = document.createElement("button"); nb.className = "nextBtn"; nb.id = "nextBtn"; nb.textContent = g.qi + 1 >= ROUNDS ? "結果へ ▶" : "つぎの庭へ ▶";
+    acts.append(nb);
+    g.phase = "wait";
+    nb.addEventListener("click", () => {
+      if (!g || (g.ended && !g.after) || g.phase !== "wait") return;
+      sfx.tap(); nb.remove(); g.phase = "";
+      if (g.after) { const f = g.after; g.after = null; f(); } else nextQuestion();
+    });
+  }
+
+  // 全問正解の ごほうび: 満月の 空へ 紙の 灯ろうが つぎつぎ のぼる
+  function skyLanterns(done) {
+    const sc = scene, u = Math.min(sc.W, sc.H * .75) / 400, rnd = Math.random;
+    restoreActs(); [...$("acts").children].forEach(b => b.hidden = true);
+    setQ("ok r3", "全問正解！"); $("goalBar").innerHTML = "<span>満月の 空へ 灯ろうを とばそう</span>";
+    sc.dawnWant = 0; sc.amb = false; sfx.stage();
+    // まず 庭の 灯ろうから 1つずつ、つづいて 町じゅうから
+    sc.nodes.forEach((n, i) => later(() => { if (scene === sc) { sc.flash[i] = 1; addPart(sc, "sky", { x: n.x, y: n.y - n.h * .8, vx: (rnd() - .5) * 10 * u, vy: -(46 + rnd() * 26) * u, r: n.h * .2, life: 40 }); sfx.travel(); } }, 300 + i * 130));
+    for (let i = 0; i < 80; i++) later(() => {
+      if (scene !== sc) return;
+      const z = Math.pow(rnd(), 1.6), r = (7 + z * 25) * u;
+      addPart(sc, "sky", { x: rnd() * sc.W, y: sc.H + r * 1.6, vx: (rnd() - .4) * 12 * u, vy: -(56 + z * 70) * u, r, life: 40 });
+      sc.parts.sort((a, b) => (a.kind === "sky" ? a.r : 0) - (b.kind === "sky" ? b.r : 0));
+      if (i % 9 === 0) sfx.travel();
+    }, 900 + i * 95);
+    later(sfx.chime, 1200); later(sfx.chime, 3400);
+    later(() => { if (!g) return; g.after = done; nextButton(); }, 6500);
+  }
+
+  // 結果画面の「今夜の庭」: 8つの 庭の 写し
+  function renderGarden(r) {
+    const el = $("niwaPic"); el.classList.remove("in"); el.innerHTML = "";
+    r.garden.forEach((c, i) => { if (!c) return; const f = document.createElement("div"); f.className = "shot" + (r.miss[i] ? " miss" : ""); f.style.animationDelay = i * .12 + "s"; f.append(c); el.append(f); });
+    $("niwaN").textContent = r.miss.filter(m => !m).length;
+  }
+  function showGarden() { $("niwaPic").classList.add("in"); }
+
+  // こたえを 見せる: 番号の じゅんに 自動で おす
+  function giveUp() {
+    g.phase = "demo"; g.giveUpArmed = false;
+    finishTime();
+    clearMarks();
+    g.combo = 0;
+    g.results[g.qi] = false; renderActs();
+    sfx.reveal();
+    // はじめの 形に もどしてから 見せる
+    g.state = g.q.start; g.undo = []; updateLanterns(); renderGoal();
+    const sol = bestPresses(g.q.masks, g.state);
+    g.nums = {}; sol.forEach((i, k) => g.nums[i] = k + 1); marks();
+    setQ("info", `番号の じゅんに おします<small>ぜんぶで ${sol.length}回</small>`);
+    sol.forEach((i, k) => later(() => {
+      if (!g || g.ended) return;
+      delete g.nums[i]; marks();
+      g.undo.push(g.state); press(i); renderGoal();
+    }, 1100 + k * 1000));
+    later(() => {
+      if (!g || g.ended) return;
+      lightShow(sol[sol.length - 1], 1);
+      setQ("info", "こうすれば ともります");
+      later(() => { if (g && !g.ended) { g.garden[g.qi] = snap(); nextButton(); } }, 1700);
+    }, 1100 + sol.length * 1000 + 300);
+  }
+  function restoreActs() {
+    const acts = $("acts");
+    const nb = $("nextBtn"); if (nb) nb.remove();
+    [...acts.children].forEach(b => b.hidden = false);
+  }
+
+  // ============ 一時停止・やめる ============
+  function pause() {
+    if (!g || g.ended || (g.phase !== "input" && g.phase !== "wait")) return;
+    g.resumeTo = g.phase; g.phase = "paused"; clockRun(false);
+    $("quitDialog").classList.add("show");
+  }
+  $("btnQuit").onclick = pause;
+  $("btnContinue").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    if (g && g.phase === "paused") { g.phase = g.resumeTo || "input"; if (g.phase === "input") clockRun(true); }
+  };
+  $("btnQuitYes").onclick = () => {
+    $("quitDialog").classList.remove("show");
+    clearTimers();
+    if (g) g.ended = true;
+    g = null;
+    renderIntro(); show("intro");
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // ============ 終了 ============
+  function endGame() {
+    g.ended = true; g.phase = "end";
+    clearTimers();
+    sfx.finish();
+    setQ("ok", "おつかれさまでした！");
+
+    const level = g.level, score = g.score;
+    const stars = starsFor(score, level);
+    const prevBest = data.best;
+    const prev = data.history.length ? data.history[data.history.length - 1] : null;
+    const isBest = score > prevBest;
+    const avg = g.times.length ? g.times.reduce((a, b) => a + b, 0) / g.times.length : 0;
+
+    // レベル自動調整: 8問ぜんぶ正解（ヒントは 2問まで）→ 次のレベル / 半分以下 → 1つ下げる
+    let levelMsg = "";
+    if (g.correct === ROUNDS && g.clean >= ROUNDS - 2 && level < 5) {
+      data.level = level + 1;
+      data.maxLevel = Math.max(data.maxLevel, data.level);
+      levelMsg = `🎉 レベルアップ！ 次は レベル${data.level}（${LEVELS[data.level].desc}）`;
+    } else if (g.correct <= ROUNDS / 2 && level > 1) {
+      data.level = level - 1;
+      levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
+    }
+    data.history.push({ date: today(), score, correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
+    data.history = data.history.slice(-100);
+    if (isBest) data.best = score;
+    save();
+
+    const r = { score, stars, isBest, prevBest, prev, levelMsg, correct: g.correct, total: g.total, avg, maxCombo: g.maxCombo, garden: g.garden.slice(), miss: g.results.map(x => x === false), perfect: g.correct === ROUNDS };
+    if (g.correct === ROUNDS) later(() => skyLanterns(() => renderResult(r)), 900);
+    else later(() => renderResult(r), 1600);
+  }
+
+  // ============ 結果 ============
+  const MESSAGES = {
+    5: ["すばらしい！ 庭じゅうが かがやいています", "おみごと！ 先を 読む力が さえていますね", "月も 見とれる 腕まえです"],
+    4: ["とてもよくできました！", "いい調子ですね！", "庭が どんどん にぎやかに なりますね"],
+    3: ["よくできました！", "その調子でいきましょう", "おす前に、消えている 灯ろうの まわりを 見ると 楽ですよ"],
+    2: ["おつかれさまでした！ 毎日つづけるのが大事です", "あしたはもっと伸びますよ"],
+    1: ["チャレンジしたことが えらい！", "こまったら「ヒント」を 使ってみましょう"],
+  };
+
+  function renderResult(r) {
+    show("result");
+    $("resTitle").textContent = r.isBest && r.prevBest > 0 ? "記録更新です！" : "おつかれさまでした！";
+    $("resMsg").textContent = "";
+    $("score").textContent = "0";
+    $("compare").innerHTML = "";
+    $("bestBadge").classList.remove("show");
+    $("dOk").textContent = `${r.correct}/${ROUNDS}`;
+    $("dTotal").textContent = fmtTime(r.total);
+    $("dAvg").textContent = r.avg ? `${r.avg.toFixed(1)}秒` : "--";
+    $("dCombo").textContent = `${r.maxCombo}`;
+    $("levelup").className = "levelup"; $("levelup").textContent = r.levelMsg;
+
+    const starsEl = $("stars");
+    starsEl.innerHTML = "";
+    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.className = "star"; s.textContent = "★"; starsEl.appendChild(s); }
+    renderRank();
+    renderGarden(r);
+
+    const dur = 1300, t0 = performance.now();
+    let lastTick = 0;
+    const up = () => {
+      const now = performance.now();
+      const p = Math.min(1, (now - t0) / dur);
+      $("score").textContent = Math.round(r.score * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (now - lastTick > 70 && p < 1) { sfx.tick(); lastTick = now; }
+      if (p < 1) later(up, 30); else afterCount();
+    };
+    up();
+
+    function afterCount() {
+      for (let i = 0; i < r.stars; i++) later(() => { starsEl.children[i].classList.add("on"); sfx.star(i); }, 150 + i * 260);
+      later(() => {
+        $("resMsg").textContent = pickOne(MESSAGES[r.stars]);
+        if (r.prev) {
+          const diff = r.score - r.prev.score;
+          $("compare").innerHTML = diff > 0 ? `<span class="up">前回より ＋${diff.toLocaleString()}点 ↑</span>`
+            : diff === 0 ? `<span class="down">前回と おなじ点数</span>`
+            : `<span class="down">前回は ${r.prev.score.toLocaleString()}点</span>`;
+        } else $("compare").innerHTML = `<span class="up">はじめての記録です！</span>`;
+        if (r.isBest && r.prevBest > 0) { $("bestBadge").classList.add("show"); sfx.fanfare(); confetti(); }
+        else if (!r.isBest && r.prevBest > 0) $("compare").innerHTML += `<div style="font-size:.8em;color:#857f73">自己ベストまで あと ${(r.prevBest - r.score + 1).toLocaleString()}点</div>`;
+        if (r.levelMsg) $("levelup").classList.add("show");
+        showGarden();
+      }, 150 + r.stars * 260 + 150);
+    }
+  }
+
+  function renderRank() {
+    const last = data.history[data.history.length - 1];
+    const sorted = data.history.map((h, i) => ({ ...h, i })).sort((a, b) => b.score - a.score);
+    const myRank = sorted.findIndex(h => h.i === data.history.length - 1) + 1;
+    const medal = ["🥇", "🥈", "🥉", "4位", "5位"];
+    let html = "";
+    for (let k = 0; k < 5; k++) {
+      const h = sorted[k];
+      if (!h) { html += `<li><span>${medal[k]}</span><b>--</b></li>`; continue; }
+      const me = h.i === data.history.length - 1;
+      const [, m, d] = h.date.split("-");
+      html += `<li class="${me ? "me" : ""}"><span>${medal[k]} ${me ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`}</span><b>${h.score.toLocaleString()}</b></li>`;
+    }
+    if (myRank > 5 && last) html += `<li class="me"><span>${myRank}位 今回</span><b>${last.score.toLocaleString()}</b></li>`;
+    $("rank").innerHTML = html;
+  }
+
+  // ============ 点数のうつりかわり（折れ線グラフ・SVG） ============
+  const TREND_N = 10;   // さいきん何回ぶんを線でつなぐか
+  function niceStep(x) {
+    if (!(x > 0)) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function renderTrend(animate) {
+    const svg = $("trendSvg"), NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const hist = data.history.slice(-TREND_N), n = hist.length;
+    const total = data.history.length;
+    $("trendSub").textContent = total ? `これまで ${total >= 100 ? "100回以上" : total + "回"} あそびました` : "";
+    if (!n) { $("trendNote").textContent = ""; return; }
+    const W = Math.max(260, svg.clientWidth || 600), H = Math.max(180, svg.clientHeight || 300);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const big = W >= 560, fs = big ? 19 : 14;
+    const mk = (tag, attrs, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      svg.appendChild(e); return e;
+    };
+    const fade = (e, delay) => { if (animate) { e.classList.add("t-fade"); e.style.animationDelay = delay + "ms"; } return e; };
+
+    // たての目もり（きりのいい数で4〜5本）
+    const best = Math.max(data.best || 0, ...hist.map(h => h.score));
+    let lo = Math.min(...hist.map(h => h.score)), hi = best;
+    const step = niceStep(Math.max(hi - lo, hi * .2, 50) / 4);
+    // 上下に少しすき間をあけて、点が枠のふちに乗らないようにする
+    lo = Math.max(0, Math.floor((lo - step * .4) / step) * step); hi = Math.ceil((hi + step * .4) / step) * step;
+    if (hi <= lo) hi = lo + step;
+    const padL = Math.max(44, fs * .62 * hi.toLocaleString().length + 14), padR = big ? 26 : 16;
+    const padT = fs * 1.9, padB = fs * 3.3;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const Y = v => padT + ph * (1 - (v - lo) / (hi - lo));
+    const gut = Math.min(28, pw * .06);
+    const X = i => n === 1 ? padL + pw / 2 : padL + gut + i * (pw - gut * 2) / (n - 1);
+
+    for (let v = lo; v <= hi + 1e-6; v += step) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(v), y2: Y(v), stroke: "#ece7dc", "stroke-width": 1.5 });
+      mk("text", { x: padL - 8, y: Y(v) + fs * .35, "text-anchor": "end", "font-size": fs * .9, "font-weight": 700, fill: "#9a948b" }, v.toLocaleString());
+    }
+    // 自己ベストの線
+    if (best > 0) {
+      mk("line", { x1: padL, x2: W - padR, y1: Y(best), y2: Y(best), stroke: "#e9a614", "stroke-width": 2, "stroke-dasharray": "6 6" });
+      mk("text", { x: W - padR, y: Y(best) - 6, "text-anchor": "end", "font-size": fs * .85, "font-weight": 800, fill: "#c98a0c" }, `自己ベスト ${best.toLocaleString()}`);
+    }
+    // 線の下をうすくぬる
+    const pts = hist.map((h, i) => [X(i), Y(h.score)]);
+    if (n > 1) {
+      const area = mk("path", { d: `M${pts[0][0]},${Y(lo)} ` + pts.map(q => `L${q[0]},${q[1]}`).join(" ") + ` L${pts[n - 1][0]},${Y(lo)} Z`, fill: "rgba(72,163,143,.12)" });
+      fade(area, 500);
+      const line = mk("polyline", { points: pts.map(q => q.join(",")).join(" "), fill: "none", stroke: "#48a38f", "stroke-width": big ? 4 : 3, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      if (animate) {
+        let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        line.style.strokeDasharray = len; line.style.strokeDashoffset = len; line.classList.add("t-line");
+      }
+    }
+    // 点と、下の日付・レベル（せまい画面では1つおきに出す。今回はかならず出す）
+    const gap = n > 1 ? (pw - gut * 2) / (n - 1) : pw;
+    const every = gap < fs * 2.9 ? 2 : 1;
+    hist.forEach((h, i) => {
+      const showX = (n - 1 - i) % every === 0;
+      const now = i === n - 1, [x, y] = pts[i];
+      const [, m, d] = h.date.split("-");
+      const label = now ? "今回" : h.date === today() ? "今日" : `${+m}/${+d}`;
+      const delay = n > 1 ? 1100 * i / (n - 1) : 0;
+      fade(mk("circle", { cx: x, cy: y, r: now ? (big ? 11 : 8) : (big ? 6 : 5), fill: now ? "#e0822e" : "#fff", stroke: now ? "#fff" : "#48a38f", "stroke-width": now ? 3 : 2.5 }), delay);
+      if (showX) fade(mk("text", { x, y: H - padB + fs * 1.35, "text-anchor": "middle", "font-size": fs * (now ? 1 : .85), "font-weight": now ? 900 : 700, fill: now ? "#d9822f" : "#857f73" }, label), delay);
+      if (showX && Number.isFinite(h.level)) fade(mk("text", { x, y: H - padB + fs * 2.55, "text-anchor": "middle", "font-size": fs * .75, "font-weight": 700, fill: "#aaa296" }, `Lv${h.level}`), delay);
+      if (now) {
+        // 線と重ならない側に点数を書く（前の点が上なら下か左、そうでなければ上）
+        const r0 = big ? 11 : 8, fromAbove = n > 1 && pts[n - 2][1] < y;
+        let tx = Math.min(Math.max(x, padL + 30), W - padR - 30), ty = y - r0 - 6, anchor = "middle";
+        if (fromAbove) {
+          if (y + r0 + fs * 1.2 < H - padB - 2) ty = y + r0 + fs * 1.1;
+          else { tx = x - r0 - 8; ty = y + fs * .4; anchor = "end"; }
+        } else if (ty - fs < 0) ty = y + r0 + fs * 1.1;
+        fade(mk("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": fs * 1.15, "font-weight": 900, fill: "#d9822f", stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" }, h.score.toLocaleString()), delay + 150);
+      }
+    });
+
+    // ひとこと
+    const note = $("trendNote");
+    while (note.firstChild) note.removeChild(note.firstChild);
+    if (n === 1) note.textContent = "あそぶたびに 点がつながって グラフになります";
+    else {
+      const prev = hist.slice(0, -1), avg = Math.round(prev.reduce((a, h) => a + h.score, 0) / prev.length);
+      note.append(`それまでの${prev.length}回の平均は `);
+      const bEl = document.createElement("b"); bEl.textContent = `${avg.toLocaleString()}点`; note.append(bEl);
+      note.append(hist[n - 1].score >= avg ? "。平均より上です！" : "。つぎは平均こえを めざしましょう");
+    }
+  }
+  let trendResizeT = 0;
+  addEventListener("resize", () => {
+    clearTimeout(trendResizeT);
+    trendResizeT = setTimeout(() => { if ($("trend").classList.contains("active")) renderTrend(false); }, 150);
+  });
+
+  function confetti() {
+    const box = document.createElement("div");
+    box.className = "confetti";
+    const colors = ["#e0822e", "#f2c14e", "#2f7d6d", "#48a38f", "#d8433a", "#3b5bd6", "#e86fa5"];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      p.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      p.style.animationDelay = (Math.random() * .5) + "s";
+      if (Math.random() < .3) { p.style.borderRadius = "50%"; p.style.width = p.style.height = "10px"; }
+      box.appendChild(p);
+    }
+    $("app").appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
+  $("btnNext").onclick = () => { clearTimers(); sfx.tap(); show("trend"); renderTrend(true); };
+  $("btnRetry").onclick = () => { audio(); startCountdown(); };
+  $("btnEnd").onclick = () => { clearTimers(); renderIntro(); show("intro"); };
+
+  renderIntro();
+})();
+</script>
+
+<script>
+  if (/[?&]d=1\b/.test(location.search)) {
+    const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");
+    end.textContent = "次へ ›"; end.className = "big-btn"; retry.className = "sub-btn";
+    end.parentNode.append(end);
+    end.onclick = () => { location.href = "./#next"; };
+  }
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
