@@ -1584,7 +1584,7 @@
       data.level = level - 1;
       levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
     }
-    data.history.push({ date: today(), score, correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
+    data.history.push({ date: today(), score, age: window.brainAge && brainAge.grade(score, s => starsFor(s, level)), correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
     data.history = data.history.slice(-100);
     if (isBest) data.best = score;
     save();
@@ -1604,7 +1604,7 @@
 
   function renderResult(r) {
     stopLoop(); clearTanks();
-    show("result");
+    show("result"); if (window.brainAge) brainAge.show(STORE_KEY, r.stars);
     $("resTitle").textContent = r.isBest && r.prevBest > 0 ? "記録更新です！" : "おつかれさまでした！";
     $("resMsg").textContent = "";
     $("score").textContent = "0";
@@ -1792,7 +1792,87 @@
   renderIntro();
 })();
 </script>
+<script>
+// 脳年齢（遊びの目安）。app/build-site.js が メニューと 全種目に 入れる
+// - 種目は あそぶ たびに 記録（history）へ age を 残す。age の ない 古い 記録は 使わない
+// - 判定は 緩め: 最近 3回の 平均で 出す・いちばん 上でも 70歳・上がったときは 強調しない
+"use strict";
+window.brainAge = (() => {
+  const SET_KEY = "bt.settings.v1", RECENT = 3;
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const isOn = () => read(SET_KEY).brainAge !== false;   // さいしょは オン
+  const setOn = v => { try { localStorage.setItem(SET_KEY, JSON.stringify({ ...read(SET_KEY), version: 1, brainAge: !!v })); } catch {} };
 
+  // 1回ぶん: どの レベルでも、その レベルの 中での 出来ばえだけで 20〜70歳。
+  // 星が ふえる 点数を さかいめに して、あいだは なめらかに つなぐ（starsOf = 点数 → 星の数。種目の starsFor）
+  const AGES = [70, 60, 48, 36, 25, 20];   // 0点・星2・星3・星4・星5に なる 点数・星5の さかいめの 1.08倍
+  function grade(score, starsOf) {
+    const edge = n => { let lo = 0, hi = 1e6; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (starsOf(m) >= n) hi = m; else lo = m; } return hi; };
+    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * 1.08);
+    if (!(score > 0)) return AGES[0];
+    for (let i = 1; i < at.length; i++) if (score < at[i]) return +(AGES[i - 1] + (AGES[i] - AGES[i - 1]) * (score - at[i - 1]) / (at[i] - at[i - 1])).toFixed(1);
+    return AGES[5];
+  }
+  const ok = h => h && h.age >= 20 && h.age <= 70;
+  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(ok) : []; };
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const recent = list => list.length ? mean(list.slice(-RECENT).map(h => h.age)) : null;
+
+  // その 種目の 今回と 前回
+  function ofGame(key) {
+    const p = plays(key);
+    return p.length ? { age: Math.round(recent(p)), prev: p.length > 1 ? Math.round(recent(p.slice(0, -1))) : null } : null;
+  }
+  // その日の 脳年齢: その日に 遊んだ 種目（keys）の 平均。2つ 以上 そろわない 日は 出さない
+  function ofDay(keys, date) {
+    const a = keys.map(k => plays(k).filter(h => h.date <= date)).filter(p => p.length && p[p.length - 1].date === date).map(recent);
+    return a.length >= 2 ? Math.round(mean(a)) : null;
+  }
+  const note = (age, prev) => prev == null ? ["up", "はじめての 脳年齢です"] : age < prev ? ["up", `${prev - age}歳 若返りました！`]
+    : age === prev ? ["same", "前回と おなじです"] : ["same", "調子は 日によって 変わります"];
+
+  // 数字が 下がりながら 決まる
+  const running = new WeakMap();
+  function roll(el, age, delay, done) {
+    clearTimeout(running.get(el));
+    const N = 14; let i = 0; el.textContent = "--";
+    const step = () => { el.textContent = age + N - i; if (i++ < N) running.set(el, setTimeout(step, 30 + i * 5)); else if (done) done(); };
+    running.set(el, setTimeout(step, delay));
+  }
+
+  const CSS = `
+  .b-age { margin-top: 6px; padding-top: 6px; border-top: 2px dashed var(--line); }
+  .b-age .n { display: inline-block; font-size: 38px; font-weight: 900; line-height: 1.1; color: #2f7d6d; font-variant-numeric: tabular-nums; }
+  .b-age .n small { font-size: 20px; margin-left: 2px; }
+  .b-age .k { display: inline-block; margin-right: 10px; }
+  .b-age .m { font-size: 17px; font-weight: 800; min-height: 24px; color: var(--muted); visibility: hidden; }
+  .b-age .m.show { visibility: visible; } .b-age .m.up { color: #2a8a4a; }
+  @media (max-height: 740px) { .b-age { margin-top: 3px; padding-top: 3px; } .b-age .n { font-size: 32px; } .b-age .m { font-size: 15px; min-height: 21px; } }
+  @media (min-width: 700px) {
+    .score-box.with-age { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .score-box.with-age > .k, .score-box.with-age > .score, .score-box.with-age > .compare { grid-column: 1; }
+    .score-box.with-age > .compare { align-self: start; }
+    .score-box.with-age > .score { font-size: 82px; white-space: nowrap; }
+    .b-age { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 12px 0 0 6px; border-top: 0; border-left: 2px dashed var(--line); }
+    .b-age .k { margin: 0; } .b-age .n { font-size: 84px; } .b-age .n small { font-size: 32px; } .b-age .m { font-size: 20px; min-height: 28px; }
+  }`;
+  // 結果の 画面: 点数の 箱の 中に 出す（スマホは 点数の 下、iPadは 点数の となり）
+  function show(key, stars) {
+    const box = document.querySelector("#result .score-box"); if (!box) return;
+    const old = box.querySelector(".b-age"); if (old) old.remove();
+    box.classList.remove("with-age");
+    const r = isOn() && ofGame(key); if (!r) return;
+    if (!document.getElementById("bAgeCss")) { const s = document.createElement("style"); s.id = "bAgeCss"; s.textContent = CSS; document.head.append(s); }
+    const [cls, text] = note(r.age, r.prev), d = document.createElement("div"); d.className = "b-age";
+    d.innerHTML = '<div><span class="k">脳年齢</span></div><div><span class="n"><span></span><small>歳</small></span></div><div class="m"></div>';
+    if (innerWidth < 700) { d.firstChild.append(d.children[1].firstChild); d.children[1].remove(); }
+    const m = d.querySelector(".m"); m.textContent = text; m.classList.add(cls);
+    box.append(d); box.classList.add("with-age");
+    roll(d.querySelector(".n span"), r.age, 1600 + stars * 260, () => m.classList.add("show"));   // 星が ついた あと
+  }
+  return { isOn, setOn, grade, ofGame, ofDay, note, roll, show };
+})();
+</script>
 <script>
   if (/[?&]d=1\b/.test(location.search)) {
     const end = document.getElementById("btnEnd"), retry = document.getElementById("btnRetry");

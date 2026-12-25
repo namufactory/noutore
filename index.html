@@ -75,7 +75,7 @@
   @keyframes ready { 50% { transform: scale(.88); opacity: .55; } }
 
   /* スタンプを押す画面 */
-  #stamp { position: relative; --cell: clamp(40px, calc((100vh - 474px) / var(--rows, 5)), 62px); }
+  #stamp { position: relative; --cell: clamp(40px, calc((100vh - 474px - var(--age, 0px)) / var(--rows, 5)), 62px); }
   #stLead { white-space: nowrap; }
   .st-grid { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
   .st-month { text-align: center; font-size: 24px; font-weight: 900; padding: 10px 0 4px; }
@@ -93,6 +93,24 @@
   @keyframes hover { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-12%) rotate(5deg); } }
   .fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
   .fx i { position: absolute; left: 0; top: 0; display: block; will-change: transform, opacity; }
+
+  /* 今日の脳年齢（オンの ときだけ） */
+  .st-age { display: none; background: #fff; border: 2px solid var(--line); border-radius: 18px; text-align: center; padding: 8px 6px 10px; font-size: 17px; font-weight: 800; color: var(--text); }
+  #stamp.age .st-age { display: block; } #stamp.age { --age: 112px; }
+  .st-age b { display: inline-block; min-width: 1.2em; font-size: 50px; font-weight: 900; line-height: 1.1; color: var(--main1); font-variant-numeric: tabular-nums; }
+  .st-age .m { min-height: 24px; color: var(--muted); } .st-age .m.up { color: #2a8a4a; }
+
+  /* 設定 */
+  .set-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 16px; border: 2px solid var(--line); background: #fff; color: var(--text); font-size: 21px; font-weight: 900; text-decoration: none; }
+  .set-btn:active { background: #f1ede3; }
+  .set-btn svg { width: 1.3em; height: 1.3em; }
+  .set-wrap { max-width: 680px; margin: 0 auto; }
+  .set-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; border: 2px solid var(--line); border-radius: 20px; background: #fff; font: inherit; color: inherit; text-align: left; }
+  .set-row .t { flex: 1; min-width: 0; } .set-row .t b { display: block; font-size: 24px; font-weight: 900; } .set-row .t span { display: block; margin-top: 4px; font-size: 17px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+  .sw { flex: none; position: relative; width: 104px; height: 52px; border-radius: 26px; background: #b9b3a8; color: #fff; font-size: 19px; font-weight: 900; line-height: 52px; text-align: right; padding: 0 13px; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; left: 5px; top: 5px; width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.3); transition: transform .2s; }
+  .set-row[aria-checked="true"] .sw { background: var(--main1); text-align: left; } .set-row[aria-checked="true"] .sw::after { transform: translateX(52px); }
+  .set-note { margin-top: 14px; padding: 0 6px; font-size: 17px; font-weight: 700; color: var(--muted); line-height: 1.7; }
 
   /* 大きなボタン2つ */
   .menus { display: grid; gap: 14px; margin-top: 16px; }
@@ -252,7 +270,9 @@
     .three { gap: 20px; }
     .three .game .mark { width: 88px; font-size: 22px; }
     .three .game .mark svg { width: 84px; height: 84px; }
-    #stamp { --cell: clamp(60px, calc((100vh - 565px) / var(--rows, 5)), 104px); }
+    #stamp { --cell: clamp(60px, calc((100vh - 565px - var(--age, 0px)) / var(--rows, 5)), 104px); }
+    #stamp.age { --age: 186px; } .st-age { font-size: 23px; padding: 12px; } .st-age b { font-size: 84px; }
+    .set-btn { min-height: 74px; font-size: 27px; border-radius: 20px; } .set-row { padding: 26px; } .set-row .t b { font-size: 32px; } .set-row .t span, .set-note { font-size: 21px; } .sw { transform: scale(1.2); transform-origin: right; margin-left: 20px; }
     .st-month { font-size: 34px; }
     .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 22px; } .st-num b { font-size: 54px; }
     .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
@@ -300,6 +320,7 @@
     .three .game .mark { width: 80px; font-size: 20px; }
     #stamp { --cell: clamp(58px, calc((100vh - 248px) / var(--rows, 5)), 104px); }
     .st-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 22px; max-width: none; }
+    .st-age { font-size: 21px; } .st-age b { font-size: 76px; }
     .st-month { font-size: 28px; padding: 6px 0 0; }
     .st-side { align-content: center; gap: 22px; }
     .st-nums { grid-template-columns: 1fr; gap: 18px; }
@@ -346,6 +367,7 @@
           <i class="art" id="listArt" aria-hidden="true"></i>
           <b>脳トレ一覧</b><span id="listSub"></span>
         </a>
+        <a class="set-btn" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.8"/><circle cx="10" cy="17" r="2.8"/></svg>設定</a>
       </nav>
     </div>
   <section class="tip" id="tip">
@@ -380,6 +402,7 @@
         <div class="days" id="stDays"></div>
       </section>
       <div class="st-side">
+        <div class="st-age" role="status"><div id="stAgeT"></div><b id="stAge"></b>歳<div class="m" id="stAgeM"></div></div>
         <div class="st-nums">
           <div class="st-num"><div>今月のスタンプ</div><b id="stCount"></b>こ</div>
           <div class="st-num"><div>つづけて</div><b id="stRun"></b>日</div>
@@ -396,6 +419,15 @@
   </main>
   <div class="fx" id="fx" aria-hidden="true"></div>
 
+  <!-- 設定 -->
+  <main class="view" id="settings">
+    <div class="set-wrap">
+      <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>設定</h1></div>
+      <button class="set-row" id="swAge" role="switch"><span class="t"><b>脳年齢を 出す</b><span>脳トレの 結果と、スタンプの 画面に 出ます</span></span><span class="sw" id="swAgeS" aria-hidden="true"></span></button>
+      <p class="set-note">脳年齢は、点数から 出す <b>遊びの 目安</b>です。医学的な 検査では ありません。<br>オフに しても、記録は のこります。</p>
+    </div>
+  </main>
+
   <!-- 脳トレ一覧 -->
   <main class="view" id="list">
     <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>脳トレ一覧</h1></div>
@@ -403,6 +435,87 @@
   </main>
 </div>
 
+<script>
+// 脳年齢（遊びの目安）。app/build-site.js が メニューと 全種目に 入れる
+// - 種目は あそぶ たびに 記録（history）へ age を 残す。age の ない 古い 記録は 使わない
+// - 判定は 緩め: 最近 3回の 平均で 出す・いちばん 上でも 70歳・上がったときは 強調しない
+"use strict";
+window.brainAge = (() => {
+  const SET_KEY = "bt.settings.v1", RECENT = 3;
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const isOn = () => read(SET_KEY).brainAge !== false;   // さいしょは オン
+  const setOn = v => { try { localStorage.setItem(SET_KEY, JSON.stringify({ ...read(SET_KEY), version: 1, brainAge: !!v })); } catch {} };
+
+  // 1回ぶん: どの レベルでも、その レベルの 中での 出来ばえだけで 20〜70歳。
+  // 星が ふえる 点数を さかいめに して、あいだは なめらかに つなぐ（starsOf = 点数 → 星の数。種目の starsFor）
+  const AGES = [70, 60, 48, 36, 25, 20];   // 0点・星2・星3・星4・星5に なる 点数・星5の さかいめの 1.08倍
+  function grade(score, starsOf) {
+    const edge = n => { let lo = 0, hi = 1e6; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (starsOf(m) >= n) hi = m; else lo = m; } return hi; };
+    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * 1.08);
+    if (!(score > 0)) return AGES[0];
+    for (let i = 1; i < at.length; i++) if (score < at[i]) return +(AGES[i - 1] + (AGES[i] - AGES[i - 1]) * (score - at[i - 1]) / (at[i] - at[i - 1])).toFixed(1);
+    return AGES[5];
+  }
+  const ok = h => h && h.age >= 20 && h.age <= 70;
+  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(ok) : []; };
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const recent = list => list.length ? mean(list.slice(-RECENT).map(h => h.age)) : null;
+
+  // その 種目の 今回と 前回
+  function ofGame(key) {
+    const p = plays(key);
+    return p.length ? { age: Math.round(recent(p)), prev: p.length > 1 ? Math.round(recent(p.slice(0, -1))) : null } : null;
+  }
+  // その日の 脳年齢: その日に 遊んだ 種目（keys）の 平均。2つ 以上 そろわない 日は 出さない
+  function ofDay(keys, date) {
+    const a = keys.map(k => plays(k).filter(h => h.date <= date)).filter(p => p.length && p[p.length - 1].date === date).map(recent);
+    return a.length >= 2 ? Math.round(mean(a)) : null;
+  }
+  const note = (age, prev) => prev == null ? ["up", "はじめての 脳年齢です"] : age < prev ? ["up", `${prev - age}歳 若返りました！`]
+    : age === prev ? ["same", "前回と おなじです"] : ["same", "調子は 日によって 変わります"];
+
+  // 数字が 下がりながら 決まる
+  const running = new WeakMap();
+  function roll(el, age, delay, done) {
+    clearTimeout(running.get(el));
+    const N = 14; let i = 0; el.textContent = "--";
+    const step = () => { el.textContent = age + N - i; if (i++ < N) running.set(el, setTimeout(step, 30 + i * 5)); else if (done) done(); };
+    running.set(el, setTimeout(step, delay));
+  }
+
+  const CSS = `
+  .b-age { margin-top: 6px; padding-top: 6px; border-top: 2px dashed var(--line); }
+  .b-age .n { display: inline-block; font-size: 38px; font-weight: 900; line-height: 1.1; color: #2f7d6d; font-variant-numeric: tabular-nums; }
+  .b-age .n small { font-size: 20px; margin-left: 2px; }
+  .b-age .k { display: inline-block; margin-right: 10px; }
+  .b-age .m { font-size: 17px; font-weight: 800; min-height: 24px; color: var(--muted); visibility: hidden; }
+  .b-age .m.show { visibility: visible; } .b-age .m.up { color: #2a8a4a; }
+  @media (max-height: 740px) { .b-age { margin-top: 3px; padding-top: 3px; } .b-age .n { font-size: 32px; } .b-age .m { font-size: 15px; min-height: 21px; } }
+  @media (min-width: 700px) {
+    .score-box.with-age { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .score-box.with-age > .k, .score-box.with-age > .score, .score-box.with-age > .compare { grid-column: 1; }
+    .score-box.with-age > .compare { align-self: start; }
+    .score-box.with-age > .score { font-size: 82px; white-space: nowrap; }
+    .b-age { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 12px 0 0 6px; border-top: 0; border-left: 2px dashed var(--line); }
+    .b-age .k { margin: 0; } .b-age .n { font-size: 84px; } .b-age .n small { font-size: 32px; } .b-age .m { font-size: 20px; min-height: 28px; }
+  }`;
+  // 結果の 画面: 点数の 箱の 中に 出す（スマホは 点数の 下、iPadは 点数の となり）
+  function show(key, stars) {
+    const box = document.querySelector("#result .score-box"); if (!box) return;
+    const old = box.querySelector(".b-age"); if (old) old.remove();
+    box.classList.remove("with-age");
+    const r = isOn() && ofGame(key); if (!r) return;
+    if (!document.getElementById("bAgeCss")) { const s = document.createElement("style"); s.id = "bAgeCss"; s.textContent = CSS; document.head.append(s); }
+    const [cls, text] = note(r.age, r.prev), d = document.createElement("div"); d.className = "b-age";
+    d.innerHTML = '<div><span class="k">脳年齢</span></div><div><span class="n"><span></span><small>歳</small></span></div><div class="m"></div>';
+    if (innerWidth < 700) { d.firstChild.append(d.children[1].firstChild); d.children[1].remove(); }
+    const m = d.querySelector(".m"); m.textContent = text; m.classList.add(cls);
+    box.append(d); box.classList.add("with-age");
+    roll(d.querySelector(".n span"), r.age, 1600 + stars * 260, () => m.classList.add("show"));   // 星が ついた あと
+  }
+  return { isOn, setOn, grade, ofGame, ofDay, note, roll, show };
+})();
+</script>
 <script>
   "use strict";
   const GAMES = [
@@ -494,11 +607,12 @@
   // 名前を かえた ファイル（前の 日の「今日の3種」や スタンプが そのまま 使えるように）
   const RENAMED = { "cleaning.html": "manpuku.html", "pittari.html": "kinko.html", "karakuri.html": "funsui.html" };
   function loadMenu() {
-    const m = { version: 1, picks: {}, stamps: {} };
+    const m = { version: 1, picks: {}, stamps: {}, ages: {} };   // ages=スタンプを 押した日の 脳年齢
     try {
       const d = JSON.parse(localStorage.getItem(MENU_KEY));
       for (const [k, v] of Object.entries(d.picks || {})) if (isDate(k) && Array.isArray(v)) m.picks[k] = v.map(f => RENAMED[f] || f);
       for (const k of Object.keys(d.stamps || {})) if (isDate(k)) m.stamps[k] = 1;
+      for (const [k, v] of Object.entries(d.ages || {})) if (isDate(k) && v >= 20 && v <= 80) m.ages[k] = v;
     } catch {}
     return m;
   }
@@ -710,7 +824,22 @@
     $("stRun").textContent = runNow() || "–";
     $("stLead").textContent = stTarget ? (stTarget === today ? "ハンコを押しましょう！" : `${+stTarget.slice(8)}日のハンコを押しましょう`) : "また明日！";
     $("stHome").classList.toggle("wait", !!stTarget);
+    renderAge();
     placeHanko();
+  }
+  // その日の 脳年齢。押す 前は「？？」、押すと 出る
+  const ageOf = date => date ? menu.ages[date] || brainAge.ofDay((menu.picks[date] || []).map(byFile).filter(Boolean).map(g => g.key), date) : null;
+  function renderAge() {
+    const date = stTarget || today, age = ageOf(date), done = !!menu.stamps[date];
+    $("stamp").classList.toggle("age", brainAge.isOn() && !!age);
+    if (!age) return;
+    $("stAgeT").textContent = (date === today ? "今日" : `${+date.slice(8)}日`) + "の 脳年齢";
+    $("stAgeM").className = "m"; $("stAge").textContent = "？？"; $("stAgeM").textContent = "スタンプを押すと わかります";
+    if (done) { $("stAge").textContent = age; ageNote(date, age); }
+  }
+  function ageNote(date, age) {
+    const before = Object.keys(menu.ages).filter(k => k < date).sort().pop(), [cls, text] = brainAge.note(age, before ? menu.ages[before] : null);
+    $("stAgeM").className = "m " + cls; $("stAgeM").textContent = text;
   }
   const stCell = () => stTarget && document.querySelector(`#stDays [data-date="${stTarget}"]`);
   // ハンコを 押す日の 少し上に うかせる
@@ -731,6 +860,7 @@
     if (stBusy || !canStamp(date)) return;
     if (date !== stTarget) { stTarget = date; placeHanko(); }
     stBusy = true;
+    renderAge(); const age = ageOf(date); if (age) menu.ages[date] = age;   // オフの ときも 記録だけ する
     menu.stamps[date] = 1; saveMenu();            // 演出の とちゅうで閉じても 消えないように 先に記録
     const total = Object.keys(menu.stamps).length, special = total % 5 === 0;
     const h = $("hanko"), drop = +h.dataset.drop, UP = 200, HIT = UP + 100;
@@ -767,7 +897,8 @@
       const run = runNow();
       $("stLead").textContent = special ? `おめでとう！ 合計 ${total}こ です` : run >= 2 && date === today ? `おつかれさま！ ${run}日つづいています` : "おつかれさまでした！";
     });
-    wait(HIT + 1300, () => {
+    if (age) wait(HIT + 1000, () => { $("stAgeM").textContent = ""; brainAge.roll($("stAge"), age, 0, () => ageNote(date, age)); });
+    wait(HIT + (age && brainAge.isOn() ? 3000 : 1300), () => {
       stBusy = false;
       const next = readyDates()[0];                 // 押しわすれの日が のこっていれば 続けて押せる
       if (next && next.slice(0, 7) === date.slice(0, 7)) { stTarget = next; placeHanko(); }
@@ -840,6 +971,10 @@
     });
   }
 
+  // ---- 設定 ----
+  function renderSettings() { const on = brainAge.isOn(); $("swAge").setAttribute("aria-checked", on); $("swAgeS").textContent = on ? "オン" : "オフ"; }
+  $("swAge").onclick = () => { brainAge.setOn(!brainAge.isOn()); renderSettings(); };
+
   // ---- 画面の切りかえ（# のうしろで決まる） ----
   function route() {
     const now = ymd(new Date());
@@ -848,11 +983,12 @@
     stopStamp();
     // 種目の「次へ」から来たとき: 3つ終わっていれば スタンプへ、まだなら 今日の脳トレへ
     if (location.hash === "#next") history.replaceState(null, "", canStamp(today) ? "#stamp" : "#today");
-    const v = location.hash === "#stamp" ? "stamp" : location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : "home";
-    for (const id of ["home", "today", "stamp", "list"]) $(id).classList.toggle("show", id === v);
+    const v = location.hash === "#stamp" ? "stamp" : location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : location.hash === "#settings" ? "settings" : "home";
+    for (const id of ["home", "today", "stamp", "list", "settings"]) $(id).classList.toggle("show", id === v);
     if (v === "home") { if (canStamp(today)) shown = today.slice(0, 7); renderSubs(); renderCal(); }
     else if (v === "today") renderToday();
     else if (v === "stamp") renderStamp();
+    else if (v === "settings") renderSettings();
     else renderList();
   }
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
