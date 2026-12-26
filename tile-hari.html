@@ -501,7 +501,7 @@
         level: clamp(d.level, 1, 5),
         maxLevel: clamp(d.maxLevel, 1, 5),
         sound: d.sound !== false,
-        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-100),
+        history: d.history.filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.score)).slice(-500),
       };
     } catch { return defaultSave(); }
   }
@@ -1361,8 +1361,8 @@
       data.level = level - 1;
       levelMsg = `次は レベル${data.level} で 肩ならしをしましょう`;
     }
-    data.history.push({ date: today(), score, age: window.brainAge && brainAge.grade(score, s => starsFor(s, level)), correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
-    data.history = data.history.slice(-100);
+    data.history.push({ date: today(), score, age2: window.brainAge && brainAge.grade(STORE_KEY, score, s => starsFor(s, level)), correct: g.correct, avg: +avg.toFixed(2), total: +g.total.toFixed(1), level, maxCombo: g.maxCombo });
+    data.history = data.history.slice(-500);
     if (isBest) data.best = score;
     save();
 
@@ -1571,8 +1571,8 @@
 </script>
 <script>
 // 脳年齢（遊びの目安）。app/build-site.js が メニューと 全種目に 入れる
-// - 種目は あそぶ たびに 記録（history）へ age を 残す。age の ない 古い 記録は 使わない
-// - 判定は 緩め: 最近 3回の 平均で 出す・いちばん 上でも 70歳・上がったときは 強調しない
+// - 種目は あそぶ たびに 記録（history）へ age2 を 残す。age（前の 基準）や 点数だけの 古い 記録も、読むときに 今の 基準に なおす
+// - 最近 3回の 平均で 出す・星4で 40代、星5で 30代、20歳は ほぼ満点の とき・いちばん 上でも 70歳・上がったときは 強調しない
 "use strict";
 window.brainAge = (() => {
   const SET_KEY = "bt.settings.v1", RECENT = 3;
@@ -1582,16 +1582,45 @@ window.brainAge = (() => {
 
   // 1回ぶん: どの レベルでも、その レベルの 中での 出来ばえだけで 20〜70歳。
   // 星が ふえる 点数を さかいめに して、あいだは なめらかに つなぐ（starsOf = 点数 → 星の数。種目の starsFor）
-  const AGES = [70, 60, 48, 36, 25, 20];   // 0点・星2・星3・星4・星5に なる 点数・星5の さかいめの 1.08倍
-  function grade(score, starsOf) {
+  const AGES = [70, 65, 57, 47, 35, 20];   // 0点・星2・星3・星4・星5に なる 点数・ほぼ満点（星5の さかいめの TOP倍）
+  // ほぼ満点 = その種目で 実際に とれる いちばん 上の 点の 約97%。れんぞく正解や はやさの 点の つき方で 種目ごとに ちがう
+  const TOP = { ahiru: 1.07, atehame: 1.2, coaster: 1.055, "futatsu-suiso": 1.03, hachimitsu: 1.055, hotaru: 1.055, "koneko-michi": 1.055, okurimono: 1.055,
+    "omise-tana": 1.03, tenbin: 1.055, "tile-hari": 1.03, yaoya: 1.125 };
+  const topOf = key => TOP[key.split(".")[1]] || 1.14;
+  function grade(key, score, starsOf) {
     const edge = n => { let lo = 0, hi = 1e6; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (starsOf(m) >= n) hi = m; else lo = m; } return hi; };
-    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * 1.08);
+    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * topOf(key));
     if (!(score > 0)) return AGES[0];
     for (let i = 1; i < at.length; i++) if (score < at[i]) return +(AGES[i - 1] + (AGES[i] - AGES[i - 1]) * (score - at[i - 1]) / (at[i] - at[i - 1])).toFixed(1);
     return AGES[5];
   }
-  const ok = h => h && h.age >= 20 && h.age <= 70;
-  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(ok) : []; };
+  // さいしょの 基準（甘め）で 残した 記録 age を、いまの 基準 age2 に なおす。元の 記録は 書きかえない
+  const OLD = [70, 60, 48, 36, 25, 20];
+  function renew(key, a) {
+    if (a <= 25) return Math.max(20, 35 - 15 * ((25 - a) / 5 * .08) / (topOf(key) - 1));
+    const i = OLD.findIndex(v => a >= v);
+    return i < 1 ? 70 : AGES[i] + (AGES[i - 1] - AGES[i]) * (a - OLD[i]) / (OLD[i - 1] - OLD[i]);
+  }
+  // 脳年齢を 出す 前の 記録（点数と レベルだけ）も 今の 基準で 出す。FULL = 倍率1の ときの 満点の 目安
+  // これは 昔の 記録の ための 表。新しい 種目は 記録に age2 が 入るので、足さなくて よい
+  const FULL = { ahiru: 2400, atehame: 1320, coaster: 2000, funsui: 1250, "futatsu-suiso": 2000, hachimitsu: 2000, hotaru: 2000, pittari: 2080, "koneko-michi": 2000,
+    konpeito: 1250, cleaning: 1350, okurimono: 2000, "omise-tana": 2000, "ufo-keisan": 4320, shasou: 1100, tenbin: 2000, "tile-hari": 1250, tourou: 2320,
+    "tsumiki-soko": 1760, yaoya: 2120, "hanabi-junban": [1655, 1830, 1980, 2080, 2205] };
+  const MULT = { atehame: [1, 1.4, 1.8, 2.3, 3], pittari: [1.3, 1.6, 2, 2.5, 3] }, EDGE = { atehame: [.25, .46, .64, .82], "ufo-keisan": [.28, .45, .65, .85], shasou: [.22, .45, .66, .85] };
+  function past(key, h) {
+    const n = key.split(".")[1], i = h.level - 1, f = FULL[n], full = (Array.isArray(f) ? f[i] : f) * (MULT[n] || [1, 1.3, 1.6, 2, 2.5])[i];
+    if (!(full > 0) || !Number.isFinite(h.score)) return 0;
+    const e = EDGE[n] || [.3, .5, .68, .85];
+    return grade(key, h.score, s => 1 + e.filter(v => s / full >= v).length);
+  }
+  // 脳年齢 → 100点満点の 得点（星2=30点・星3=50点・星4=70点・星5=85点・20歳=100点）。どの 種目・レベルでも くらべられる
+  const POINTS = [0, 30, 50, 70, 85, 100];
+  function point(age) {
+    const i = AGES.findIndex(v => age >= v);
+    return i < 1 ? (i ? 100 : 0) : POINTS[i] - (POINTS[i] - POINTS[i - 1]) * (age - AGES[i]) / (AGES[i - 1] - AGES[i]);
+  }
+  const ok = v => v >= 20 && v <= 70;
+  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(Boolean).map(p => ({ date: p.date, age: ok(p.age2) ? p.age2 : ok(p.age) ? renew(key, p.age) : past(key, p) })).filter(p => p.age) : []; };
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const recent = list => list.length ? mean(list.slice(-RECENT).map(h => h.age)) : null;
 
@@ -1647,7 +1676,7 @@ window.brainAge = (() => {
     box.append(d); box.classList.add("with-age");
     roll(d.querySelector(".n span"), r.age, 1600 + stars * 260, () => m.classList.add("show"));   // 星が ついた あと
   }
-  return { isOn, setOn, grade, ofGame, ofDay, note, roll, show };
+  return { isOn, setOn, grade, plays, point, ofGame, ofDay, note, roll, show };
 })();
 </script>
 <script>

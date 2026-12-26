@@ -112,6 +112,29 @@
   .set-row[aria-checked="true"] .sw { background: var(--main1); text-align: left; } .set-row[aria-checked="true"] .sw::after { transform: translateX(52px); }
   .set-note { margin-top: 14px; padding: 0 6px; font-size: 17px; font-weight: 700; color: var(--muted); line-height: 1.7; }
 
+  /* 実績 */
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rp-nav { display: grid; grid-template-columns: 60px 1fr 60px; align-items: center; justify-items: center; margin-bottom: 14px; }
+  .rp-nav .m { font-size: 27px; font-weight: 900; white-space: nowrap; }
+  .rp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .rp-tile, .rp-box { background: #fff; border: 2px solid var(--line); border-radius: 20px; }
+  .rp-tile { text-align: center; padding: 10px 4px; font-size: 18px; font-weight: 800; }
+  .rp-tile div { font-size: 16px; color: var(--muted); } .rp-tile b { font-size: 40px; font-weight: 900; line-height: 1.15; color: var(--main1); margin-right: 2px; }
+  .rp-tile small { display: block; font-size: 15px; color: var(--muted); min-height: 1.4em; }
+  .rp-grid { display: grid; gap: 14px; margin-top: 14px; }
+  .rp-box { padding: 14px; min-width: 0; }
+  .rp-box h2 { font-size: 22px; font-weight: 900; } .rp-box .s { font-size: 16px; font-weight: 700; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .rp-box svg { display: block; width: 100%; } .rp-box svg text { font-weight: 800; fill: var(--text); } .rp-box svg text.mu { fill: var(--muted); }
+  .rp-read { text-align: center; font-size: 19px; font-weight: 800; margin: 6px 0 2px; } .rp-read b { font-size: 34px; font-weight: 900; color: var(--main1); margin: 0 2px 0 10px; }
+  #rpTrend svg { touch-action: pan-y; cursor: pointer; }
+  .rp-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 9px 0; border-top: 1.5px solid #ebe7de; }
+  .rp-row:first-child { border-top: 0; } .rp-rows { margin-top: 6px; }
+  .rp-row .pic svg { width: 44px; height: 44px; } .rp-row .nm { font-size: 19px; font-weight: 800; line-height: 1.25; }
+  .rp-row .v { min-width: 56px; font-size: 17px; font-weight: 800; text-align: right; white-space: nowrap; } .rp-row .v b { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .rp-row .bar1 { height: 14px; margin-top: 5px; background: #e6efe9; border-radius: 0 4px 4px 0; } .rp-row .bar1 i { display: block; height: 100%; background: var(--main1); border-radius: 0 4px 4px 0; }
+  .rp-row.top { grid-template-columns: 34px 44px minmax(0, 1fr) auto; } .rp-row .rk { font-size: 26px; font-weight: 900; text-align: center; color: var(--muted); } .rp-row.r1 .rk { color: #b07400; }
+  .rp-none { padding: 34px 10px; text-align: center; font-size: 20px; font-weight: 800; color: var(--muted); line-height: 1.6; }
+
   /* 大きなボタン2つ */
   .menus { display: grid; gap: 14px; margin-top: 16px; }
   .menu {
@@ -234,6 +257,7 @@
     .cal-note { font-size: 15px; }
     .lead { font-size: 17px; }
     .art em { font-size: 26px; }
+    .rp-tile div, .rp-tile small { font-size: 13px; } .rp-tile b { font-size: 34px; } .rp-tile { font-size: 15px; }
     .st-num b { font-size: 32px; }
     .big { font-size: 22px; }
     .three .game .mark { width: 44px; font-size: 15px; }
@@ -273,6 +297,12 @@
     #stamp { --cell: clamp(60px, calc((100vh - 565px - var(--age, 0px)) / var(--rows, 5)), 104px); }
     #stamp.age { --age: 186px; } .st-age { font-size: 23px; padding: 12px; } .st-age b { font-size: 84px; }
     .set-btn { min-height: 74px; font-size: 27px; border-radius: 20px; } .set-row { padding: 26px; } .set-row .t b { font-size: 32px; } .set-row .t span, .set-note { font-size: 21px; } .sw { transform: scale(1.2); transform-origin: right; margin-left: 20px; }
+    .btns { gap: 20px; } .rp-nav .m { font-size: 38px; } .rp-nav { margin-bottom: 18px; }
+    .rp-tiles { gap: 16px; } .rp-tile { padding: 16px 6px; font-size: 24px; } .rp-tile div { font-size: 22px; } .rp-tile b { font-size: 66px; } .rp-tile small { font-size: 20px; }
+    .rp-grid { gap: 18px; margin-top: 18px; } .rp-box { padding: 22px 24px; } .rp-box h2 { font-size: 30px; } .rp-box .s { font-size: 20px; }
+    .rp-read { font-size: 25px; } .rp-read b { font-size: 50px; }
+    .rp-row { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 18px; padding: 12px 0; } .rp-row.top { grid-template-columns: 44px 64px minmax(0, 1fr) auto; } .rp-row .pic svg { width: 64px; height: 64px; }
+    .rp-row .nm { font-size: 26px; } .rp-row .v { min-width: 84px; font-size: 22px; } .rp-row .v b { font-size: 40px; } .rp-row .bar1 { height: 18px; } .rp-row .rk { font-size: 36px; } .rp-none { font-size: 26px; }
     .st-month { font-size: 34px; }
     .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 22px; } .st-num b { font-size: 54px; }
     .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
@@ -303,6 +333,7 @@
     .week div { font-size: 20px; }
     .day { font-size: 32px; }
     .menus { margin-top: 0; gap: 22px; }
+    .rp-grid { grid-template-columns: 1fr 1fr; align-items: start; }
     .menu { min-height: 180px; border-radius: 24px; }
     .menu b { font-size: 44px; }
     .menu span { font-size: 22px; }
@@ -367,7 +398,10 @@
           <i class="art" id="listArt" aria-hidden="true"></i>
           <b>脳トレ一覧</b><span id="listSub"></span>
         </a>
+        <div class="btns">
+        <a class="set-btn" href="#report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l4-5 3 3 5-7"/></svg>実績</a>
         <a class="set-btn" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.8"/><circle cx="10" cy="17" r="2.8"/></svg>設定</a>
+        </div>
       </nav>
     </div>
   <section class="tip" id="tip">
@@ -419,11 +453,18 @@
   </main>
   <div class="fx" id="fx" aria-hidden="true"></div>
 
+  <!-- 実績 -->
+  <main class="view" id="report">
+    <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>実績</h1></div>
+    <div class="rp-nav"><button class="round" id="rpPrev" aria-label="前の月">‹</button><div class="m" id="rpMonth" role="status"></div><button class="round" id="rpNext" aria-label="次の月">›</button></div>
+    <div id="rpBody"></div>
+  </main>
+
   <!-- 設定 -->
   <main class="view" id="settings">
     <div class="set-wrap">
       <div class="bar"><button class="round" data-home aria-label="もどる">‹</button><h1>設定</h1></div>
-      <button class="set-row" id="swAge" role="switch"><span class="t"><b>脳年齢を 出す</b><span>脳トレの 結果と、スタンプの 画面に 出ます</span></span><span class="sw" id="swAgeS" aria-hidden="true"></span></button>
+      <button class="set-row" id="swAge" role="switch"><span class="t"><b>脳年齢を 出す</b><span>脳トレの 結果、スタンプ、実績の 画面に 出ます</span></span><span class="sw" id="swAgeS" aria-hidden="true"></span></button>
       <p class="set-note">脳年齢は、点数から 出す <b>遊びの 目安</b>です。医学的な 検査では ありません。<br>オフに しても、記録は のこります。</p>
     </div>
   </main>
@@ -437,8 +478,8 @@
 
 <script>
 // 脳年齢（遊びの目安）。app/build-site.js が メニューと 全種目に 入れる
-// - 種目は あそぶ たびに 記録（history）へ age を 残す。age の ない 古い 記録は 使わない
-// - 判定は 緩め: 最近 3回の 平均で 出す・いちばん 上でも 70歳・上がったときは 強調しない
+// - 種目は あそぶ たびに 記録（history）へ age2 を 残す。age（前の 基準）や 点数だけの 古い 記録も、読むときに 今の 基準に なおす
+// - 最近 3回の 平均で 出す・星4で 40代、星5で 30代、20歳は ほぼ満点の とき・いちばん 上でも 70歳・上がったときは 強調しない
 "use strict";
 window.brainAge = (() => {
   const SET_KEY = "bt.settings.v1", RECENT = 3;
@@ -448,16 +489,45 @@ window.brainAge = (() => {
 
   // 1回ぶん: どの レベルでも、その レベルの 中での 出来ばえだけで 20〜70歳。
   // 星が ふえる 点数を さかいめに して、あいだは なめらかに つなぐ（starsOf = 点数 → 星の数。種目の starsFor）
-  const AGES = [70, 60, 48, 36, 25, 20];   // 0点・星2・星3・星4・星5に なる 点数・星5の さかいめの 1.08倍
-  function grade(score, starsOf) {
+  const AGES = [70, 65, 57, 47, 35, 20];   // 0点・星2・星3・星4・星5に なる 点数・ほぼ満点（星5の さかいめの TOP倍）
+  // ほぼ満点 = その種目で 実際に とれる いちばん 上の 点の 約97%。れんぞく正解や はやさの 点の つき方で 種目ごとに ちがう
+  const TOP = { ahiru: 1.07, atehame: 1.2, coaster: 1.055, "futatsu-suiso": 1.03, hachimitsu: 1.055, hotaru: 1.055, "koneko-michi": 1.055, okurimono: 1.055,
+    "omise-tana": 1.03, tenbin: 1.055, "tile-hari": 1.03, yaoya: 1.125 };
+  const topOf = key => TOP[key.split(".")[1]] || 1.14;
+  function grade(key, score, starsOf) {
     const edge = n => { let lo = 0, hi = 1e6; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (starsOf(m) >= n) hi = m; else lo = m; } return hi; };
-    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * 1.08);
+    const at = [0, edge(2), edge(3), edge(4), edge(5)]; at.push(at[4] * topOf(key));
     if (!(score > 0)) return AGES[0];
     for (let i = 1; i < at.length; i++) if (score < at[i]) return +(AGES[i - 1] + (AGES[i] - AGES[i - 1]) * (score - at[i - 1]) / (at[i] - at[i - 1])).toFixed(1);
     return AGES[5];
   }
-  const ok = h => h && h.age >= 20 && h.age <= 70;
-  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(ok) : []; };
+  // さいしょの 基準（甘め）で 残した 記録 age を、いまの 基準 age2 に なおす。元の 記録は 書きかえない
+  const OLD = [70, 60, 48, 36, 25, 20];
+  function renew(key, a) {
+    if (a <= 25) return Math.max(20, 35 - 15 * ((25 - a) / 5 * .08) / (topOf(key) - 1));
+    const i = OLD.findIndex(v => a >= v);
+    return i < 1 ? 70 : AGES[i] + (AGES[i - 1] - AGES[i]) * (a - OLD[i]) / (OLD[i - 1] - OLD[i]);
+  }
+  // 脳年齢を 出す 前の 記録（点数と レベルだけ）も 今の 基準で 出す。FULL = 倍率1の ときの 満点の 目安
+  // これは 昔の 記録の ための 表。新しい 種目は 記録に age2 が 入るので、足さなくて よい
+  const FULL = { ahiru: 2400, atehame: 1320, coaster: 2000, funsui: 1250, "futatsu-suiso": 2000, hachimitsu: 2000, hotaru: 2000, pittari: 2080, "koneko-michi": 2000,
+    konpeito: 1250, cleaning: 1350, okurimono: 2000, "omise-tana": 2000, "ufo-keisan": 4320, shasou: 1100, tenbin: 2000, "tile-hari": 1250, tourou: 2320,
+    "tsumiki-soko": 1760, yaoya: 2120, "hanabi-junban": [1655, 1830, 1980, 2080, 2205] };
+  const MULT = { atehame: [1, 1.4, 1.8, 2.3, 3], pittari: [1.3, 1.6, 2, 2.5, 3] }, EDGE = { atehame: [.25, .46, .64, .82], "ufo-keisan": [.28, .45, .65, .85], shasou: [.22, .45, .66, .85] };
+  function past(key, h) {
+    const n = key.split(".")[1], i = h.level - 1, f = FULL[n], full = (Array.isArray(f) ? f[i] : f) * (MULT[n] || [1, 1.3, 1.6, 2, 2.5])[i];
+    if (!(full > 0) || !Number.isFinite(h.score)) return 0;
+    const e = EDGE[n] || [.3, .5, .68, .85];
+    return grade(key, h.score, s => 1 + e.filter(v => s / full >= v).length);
+  }
+  // 脳年齢 → 100点満点の 得点（星2=30点・星3=50点・星4=70点・星5=85点・20歳=100点）。どの 種目・レベルでも くらべられる
+  const POINTS = [0, 30, 50, 70, 85, 100];
+  function point(age) {
+    const i = AGES.findIndex(v => age >= v);
+    return i < 1 ? (i ? 100 : 0) : POINTS[i] - (POINTS[i] - POINTS[i - 1]) * (age - AGES[i]) / (AGES[i - 1] - AGES[i]);
+  }
+  const ok = v => v >= 20 && v <= 70;
+  const plays = key => { const h = read(key).history; return Array.isArray(h) ? h.filter(Boolean).map(p => ({ date: p.date, age: ok(p.age2) ? p.age2 : ok(p.age) ? renew(key, p.age) : past(key, p) })).filter(p => p.age) : []; };
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const recent = list => list.length ? mean(list.slice(-RECENT).map(h => h.age)) : null;
 
@@ -513,7 +583,7 @@ window.brainAge = (() => {
     box.append(d); box.classList.add("with-age");
     roll(d.querySelector(".n span"), r.age, 1600 + stars * 260, () => m.classList.add("show"));   // 星が ついた あと
   }
-  return { isOn, setOn, grade, ofGame, ofDay, note, roll, show };
+  return { isOn, setOn, grade, plays, point, ofGame, ofDay, note, roll, show };
 })();
 </script>
 <script>
@@ -607,12 +677,12 @@ window.brainAge = (() => {
   // 名前を かえた ファイル（前の 日の「今日の3種」や スタンプが そのまま 使えるように）
   const RENAMED = { "cleaning.html": "manpuku.html", "pittari.html": "kinko.html", "karakuri.html": "funsui.html" };
   function loadMenu() {
-    const m = { version: 1, picks: {}, stamps: {}, ages: {} };   // ages=スタンプを 押した日の 脳年齢
+    const m = { version: 1, picks: {}, stamps: {}, ages2: {} };   // ages2=スタンプを 押した日の 脳年齢（前の 基準の ages は 使わず、種目の 記録から 出しなおす）
     try {
       const d = JSON.parse(localStorage.getItem(MENU_KEY));
       for (const [k, v] of Object.entries(d.picks || {})) if (isDate(k) && Array.isArray(v)) m.picks[k] = v.map(f => RENAMED[f] || f);
       for (const k of Object.keys(d.stamps || {})) if (isDate(k)) m.stamps[k] = 1;
-      for (const [k, v] of Object.entries(d.ages || {})) if (isDate(k) && v >= 20 && v <= 80) m.ages[k] = v;
+      for (const [k, v] of Object.entries(d.ages2 || {})) if (isDate(k) && v >= 20 && v <= 80) m.ages2[k] = v;
     } catch {}
     return m;
   }
@@ -828,7 +898,7 @@ window.brainAge = (() => {
     placeHanko();
   }
   // その日の 脳年齢。押す 前は「？？」、押すと 出る
-  const ageOf = date => date ? menu.ages[date] || brainAge.ofDay((menu.picks[date] || []).map(byFile).filter(Boolean).map(g => g.key), date) : null;
+  const ageOf = date => date ? menu.ages2[date] || brainAge.ofDay((menu.picks[date] || []).map(byFile).filter(Boolean).map(g => g.key), date) : null;
   function renderAge() {
     const date = stTarget || today, age = ageOf(date), done = !!menu.stamps[date];
     $("stamp").classList.toggle("age", brainAge.isOn() && !!age);
@@ -838,7 +908,7 @@ window.brainAge = (() => {
     if (done) { $("stAge").textContent = age; ageNote(date, age); }
   }
   function ageNote(date, age) {
-    const before = Object.keys(menu.ages).filter(k => k < date).sort().pop(), [cls, text] = brainAge.note(age, before ? menu.ages[before] : null);
+    const before = Object.keys(menu.stamps).filter(k => k < date && ageOf(k)).sort().pop(), [cls, text] = brainAge.note(age, before ? ageOf(before) : null);
     $("stAgeM").className = "m " + cls; $("stAgeM").textContent = text;
   }
   const stCell = () => stTarget && document.querySelector(`#stDays [data-date="${stTarget}"]`);
@@ -860,7 +930,7 @@ window.brainAge = (() => {
     if (stBusy || !canStamp(date)) return;
     if (date !== stTarget) { stTarget = date; placeHanko(); }
     stBusy = true;
-    renderAge(); const age = ageOf(date); if (age) menu.ages[date] = age;   // オフの ときも 記録だけ する
+    renderAge(); const age = ageOf(date); if (age) menu.ages2[date] = age;   // オフの ときも 記録だけ する
     menu.stamps[date] = 1; saveMenu();            // 演出の とちゅうで閉じても 消えないように 先に記録
     const total = Object.keys(menu.stamps).length, special = total % 5 === 0;
     const h = $("hanko"), drop = +h.dataset.drop, UP = 200, HIT = UP + 100;
@@ -971,6 +1041,114 @@ window.brainAge = (() => {
     });
   }
 
+  // ---- 実績（1か月ごとの レポート） ----
+  // 得点は 100点満点（brainAge.point）。種目の 点数は 満点も レベルの 倍率も ちがうので、そのままでは 平均できない
+  const CATS = ["計算力", "記憶力", "空間認識", "観察力", "注意力", "論理力"];
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  let rpShown = today.slice(0, 7);
+  function reportOf(month) {
+    const [y, m] = month.split("-").map(Number), last = new Date(y, m, 0).getDate(), now = today.slice(0, 7);
+    // 達成率の 分母: 月の はじめ（つかいはじめた 月は その日）から 月の おわり（今月は 今日。今日が まだなら きのう）まで
+    let first = today;
+    for (const k of Object.keys(menu.stamps)) if (k < first) first = k;
+    const games = GAMES.map(g => {
+      const all = brainAge.plays(g.key); for (const h of all) if (h.date < first) first = h.date;
+      const p = all.filter(h => h.date.startsWith(month)).map(h => brainAge.point(h.age));
+      return { g, n: p.length, sum: p.reduce((s, v) => s + v, 0), avg: p.length ? Math.round(mean(p)) : null };
+    });
+    const from = first.startsWith(month) ? +first.slice(8) : 1, to = month === now ? +today.slice(8) - (menu.stamps[today] ? 0 : 1) : last;
+    const done = countOf(month), span = Math.max(to - from + 1, done);
+    const ages = Object.keys(menu.stamps).filter(k => k.startsWith(month)).sort().map(k => ({ d: +k.slice(8), age: ageOf(k) })).filter(v => v.age);
+    const cats = CATS.map(c => { const a = games.filter(v => v.g.cat === c), n = a.reduce((s, v) => s + v.n, 0); return { c, avg: n ? Math.round(a.reduce((s, v) => s + v.sum, 0) / n) : null }; });
+    return { last, done, span, rate: span ? Math.round(done / span * 100) : null, ages, age: ages.length ? Math.round(mean(ages.map(v => v.age))) : null, cats, games: games.filter(v => v.n) };
+  }
+  const svgOf = (w, h, label, body) => `<svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${label}">${body}</svg>`;
+  const svgText = (x, y, size, t, more = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" ${more}>${t}</text>`;
+  function box(title, sub, id) {
+    const b = el("section", "rp-box"); if (id) b.id = id;
+    b.append(el("h2", "", title)); if (sub) b.append(el("p", "s", sub));
+    return b;
+  }
+  // 脳年齢の 推移: 上が 70歳・下が 20歳。さわった ところに いちばん 近い 日を 上に 大きく 出す
+  function drawTrend(b, r) {
+    const big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), H = big ? 330 : 240, fs = big ? 20 : 16, L = fs * 2.4, R = fs * 1.4, T = fs, B = fs * 2;
+    const X = d => L + (W - L - R) * (d - 1) / (r.last - 1), Y = a => T + (H - T - B) * (70 - a) / 50;
+    const read = el("div", "rp-read"), plot = el("div"); read.setAttribute("role", "status");
+    let s = "";
+    for (let a = 20; a <= 70; a += 10) s += `<path d="M${L - fs * .6} ${Y(a)}H${W}" stroke="#e2ddd2"/>` + svgText(L - fs * .9, Y(a) + fs * .36, fs, a, 'text-anchor="end" class="mu"');
+    for (const d of big ? [1, 5, 10, 15, 20, 25, r.last] : [1, 10, 20, r.last]) s += svgText(X(d), H - fs * .35, fs, d + "日", 'text-anchor="middle" class="mu"');
+    s += `<path d="M${r.ages.map(v => X(v.d).toFixed(1) + " " + Y(v.age).toFixed(1)).join("L")}" fill="none" stroke="#2f7d6d" stroke-width="${big ? 4 : 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const rr = big ? 8 : 6;
+    for (const v of r.ages) s += `<circle cx="${X(v.d)}" cy="${Y(v.age)}" r="${rr}" fill="#2f7d6d" stroke="#fff" stroke-width="2"/>`;
+    s += `<g class="sel"><path stroke="#77716a" stroke-width="1.5"/><circle r="${rr + 4}" fill="#e98a4e" stroke="#fff" stroke-width="3"/></g>`;
+    plot.innerHTML = svgOf(W, H, "脳年齢の推移。" + r.ages.map(v => `${v.d}日 ${v.age}歳`).join("、"), s);
+    b.append(read, plot);
+    const svg = plot.firstChild, sel = svg.querySelector(".sel");
+    const pick = v => {
+      read.innerHTML = `${+rpShown.slice(5)}月${v.d}日<b>${v.age}</b>歳`;
+      sel.firstChild.setAttribute("d", `M${X(v.d)} ${T}V${H - B}`); sel.lastChild.setAttribute("cx", X(v.d)); sel.lastChild.setAttribute("cy", Y(v.age));
+    };
+    pick(r.ages[r.ages.length - 1]);
+    const at = e => { const q = svg.getBoundingClientRect(), x = (e.clientX - q.left) * W / q.width; pick(r.ages.reduce((a, v) => Math.abs(X(v.d) - x) < Math.abs(X(a.d) - x) ? v : a)); };
+    svg.addEventListener("pointerdown", at); svg.addEventListener("pointermove", at);
+  }
+  // 分野別: 六角形。まだ あそんでいない 分野は 線を つながない
+  function drawRadar(b, cats) {
+    const big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), fs = big ? 23 : 17, R = Math.min(W / 2 - fs * 3.95, big ? 170 : 112), cx = W / 2, cy = R + fs * 2.7, H = cy + R + fs * 2.6;
+    const at = (i, k) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k]; }, line = a => "M" + a.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z";
+    let s = "";
+    for (const k of [.25, .5, .75, 1]) s += `<path d="${line(cats.map((_, i) => at(i, k)))}" fill="none" stroke="${k === 1 ? "#bdb6a8" : "#e2ddd2"}" stroke-width="${k === 1 ? 2 : 1}"/>`;
+    cats.forEach((_, i) => { const p = at(i, 1); s += `<path d="M${cx} ${cy}L${p[0]} ${p[1]}" stroke="#e2ddd2"/>`; });
+    const on = cats.map((c, i) => c.avg == null ? null : at(i, c.avg / 100)).filter(Boolean);
+    if (on.length > 1) s += `<path d="${line(on)}" fill="#2f7d6d" fill-opacity=".18" stroke="#2f7d6d" stroke-width="${big ? 4 : 3}" stroke-linejoin="round"/>`;
+    for (const p of on) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? 8 : 6}" fill="#2f7d6d" stroke="#fff" stroke-width="2"/>`;
+    cats.forEach((c, i) => {
+      const [x, y] = at(i, 1), side = i === 0 || i === 3 ? 0 : i < 3 ? 1 : -1, tx = side ? x + side * fs * 2.05 : x, ty = i === 0 ? y - fs * 1.65 : i === 3 ? y + fs * 1.15 : y + (i === 1 || i === 5 ? -fs * .75 : fs * .35);
+      s += svgText(tx, ty, fs * .92, c.c, 'text-anchor="middle"') + svgText(tx, ty + fs * 1.2, c.avg == null ? fs * .85 : fs * 1.2, c.avg == null ? "まだ" : c.avg + "点", 'text-anchor="middle"' + (c.avg == null ? ' class="mu"' : ""));
+    });
+    b.insertAdjacentHTML("beforeend", svgOf(W, Math.ceil(H), "分野別の平均得点。" + cats.map(c => c.c + " " + (c.avg == null ? "まだ" : c.avg + "点")).join("、"), s));
+  }
+  function rows(b, list, value, unit, max, rank) {
+    const w = el("div", "rp-rows");
+    for (const v of list) {
+      const n = rank ? 1 + list.filter(o => value(o) > value(v)).length : 0, r = el("div", "rp-row" + (rank ? " top r" + n : "")), pic = el("div", "pic"), mid = el("div"), val = el("div", "v"), bar = el("div", "bar1"), i = el("i");
+      if (rank) r.append(el("div", "rk", n));
+      pic.innerHTML = iconSvg(v.g); i.style.width = value(v) / max * 100 + "%"; bar.append(i);
+      mid.append(el("div", "nm", v.g.name), bar); val.append(el("b", "", value(v)), unit);
+      r.append(pic, mid, val); w.append(r);
+    }
+    b.append(w);
+  }
+  function renderReport() {
+    const [y, m] = rpShown.split("-").map(Number), r = reportOf(rpShown), body = $("rpBody"), on = brainAge.isOn();
+    $("rpMonth").textContent = `${y}年 ${m}月`;
+    $("rpPrev").disabled = rpShown <= firstMonth(); $("rpNext").disabled = rpShown >= today.slice(0, 7);
+    body.textContent = "";
+    if (!r.games.length && !r.done) { body.append(el("div", "rp-box rp-none", "この月の 記録は まだ ありません")); return; }
+    const tiles = el("div", "rp-tiles"), tile = (t, v, unit, sub) => { const d = el("div", "rp-tile"); d.append(el("div", "", t), el("b", "", v == null ? "–" : v), v == null ? "" : unit, el("small", "", sub)); tiles.append(d); };
+    tile("達成日数", r.done, "日", r.span ? `${r.span}日の うち` : ""); tile("達成率", r.rate, "%", ""); if (on) tile("平均脳年齢", r.age, "歳", "");
+    const grid = el("div", "rp-grid"); body.append(tiles, grid);
+    if (on) {
+      const b = box("今日の脳トレの 脳年齢", r.ages.length ? "線が 下に いくほど 若い" : "", "rpTrend"); grid.append(b);
+      if (r.ages.length) drawTrend(b, r); else b.append(el("div", "rp-none", "スタンプを 押した日の 脳年齢が ここに 出ます"));
+    }
+    if (r.games.length) {
+      const a = box("分野別 平均得点", "100点満点"); grid.append(a); drawRadar(a, r.cats);
+      const b = box("脳トレ別 平均得点", "100点満点・高い順"); grid.append(b); rows(b, [...r.games].sort((p, q) => q.avg - p.avg), v => v.avg, "点", 100);
+      const c = box("プレイ回数 トップ5"), t = [...r.games].sort((p, q) => q.n - p.n).slice(0, 5); grid.append(c); rows(c, t, v => v.n, "回", t[0].n, true);
+    }
+  }
+  function shiftReport(d) { const [y, m] = rpShown.split("-").map(Number), t = new Date(y, m - 1 + d, 1); rpShown = `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; renderReport(); }
+  $("rpPrev").onclick = () => shiftReport(-1); $("rpNext").onclick = () => shiftReport(1);
+  let rpW = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== rpW) { rpW = innerWidth; if ($("report").classList.contains("show")) renderReport(); } });
+  // スタンプの日の 脳年齢を 残す（「今日の3種」は 14日分しか 残らないので、消える 前に）
+  function keepAges() {
+    let n = 0;
+    for (const k of Object.keys(menu.stamps)) if (!menu.ages2[k]) { const a = ageOf(k); if (a) { menu.ages2[k] = a; n++; } }
+    if (n) saveMenu();
+  }
+
   // ---- 設定 ----
   function renderSettings() { const on = brainAge.isOn(); $("swAge").setAttribute("aria-checked", on); $("swAgeS").textContent = on ? "オン" : "オフ"; }
   $("swAge").onclick = () => { brainAge.setOn(!brainAge.isOn()); renderSettings(); };
@@ -979,16 +1157,17 @@ window.brainAge = (() => {
   function route() {
     const now = ymd(new Date());
     if (now !== today) { today = now; shown = today.slice(0, 7); }
-    menu = loadMenu();
+    menu = loadMenu(); keepAges();
     stopStamp();
     // 種目の「次へ」から来たとき: 3つ終わっていれば スタンプへ、まだなら 今日の脳トレへ
     if (location.hash === "#next") history.replaceState(null, "", canStamp(today) ? "#stamp" : "#today");
-    const v = location.hash === "#stamp" ? "stamp" : location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : location.hash === "#settings" ? "settings" : "home";
-    for (const id of ["home", "today", "stamp", "list", "settings"]) $(id).classList.toggle("show", id === v);
+    const v = location.hash === "#stamp" ? "stamp" : location.hash === "#today" ? "today" : location.hash === "#list" ? "list" : location.hash === "#settings" ? "settings" : location.hash === "#report" ? "report" : "home";
+    for (const id of ["home", "today", "stamp", "list", "settings", "report"]) $(id).classList.toggle("show", id === v);
     if (v === "home") { if (canStamp(today)) shown = today.slice(0, 7); renderSubs(); renderCal(); }
     else if (v === "today") renderToday();
     else if (v === "stamp") renderStamp();
     else if (v === "settings") renderSettings();
+    else if (v === "report") { rpShown = today.slice(0, 7); renderReport(); }
     else renderList();
   }
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
