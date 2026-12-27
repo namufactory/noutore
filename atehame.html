@@ -455,6 +455,7 @@
     .hero h2 { font-size: 38px; }
     .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
   }
+  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -1123,14 +1124,17 @@
   function countMsgOf() { return `手がかりを 読んで、<br><b style="color:#ffd34d">ぴったりの 場所</b>に 当てはめよう`; }
 
   // ============ 点数 ============
-  // 1回で 正解: 100点 ＋ はやさ（最大60）＋ ヒントなし 40 ＋ れんぞく（最大+50）／ 考え直して 正解: 70点（減点は しない）→ レベル倍率
+  // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
+  const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
+  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
+  // 1回で 正解: 100点 ＋ はやさ（最大60）＋ 40 ＋ れんぞく（最大+50）／ 考え直して 正解: 70点（減点は しない）→ レベル倍率
   const PAR = { shima: [45, 60, 75, 110, 140], kumi: [35, 45, 55, 80, 110], jun: [35, 50, 65, 85, 110], moyo: [25, 35, 45, 55, 75],
     heya: [40, 55, 75, 100, 130], maru: [35, 50, 60, 100, 130], mochi: [35, 45, 70, 95, 130], kuda: [30, 40, 50, 80, 100], gokei: [30, 50, 70, 95, 120],
     yotei: [40, 55, 75, 95, 125], nedan: [35, 55, 80, 110, 140], pyra: [25, 45, 60, 80, 110] };   // この 秒数までなら はやさ 満点
   function answerPoints(t, combo, level, kind, tries, hints) {
-    if (tries > 1) return Math.round(70 * LEVELS[level].mult);
+    if (tries > 1) return Math.round(70 * LEVELS[level].mult * hintRate(hints));
     const par = PAR[kind][LEVELS[level].par] * (LEVELS[level].slow || 1), speed = Math.round(60 * Math.max(0, Math.min(1, 1 - (t - par) / (par * 4))));
-    return Math.round((100 + speed + (hints ? 0 : 40) + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
+    return Math.round((100 + speed + 40 + Math.max(0, Math.min(combo - 1, 5)) * 10) * LEVELS[level].mult * hintRate(hints));
   }
   function starsFor(score, level) {
     const ratio = score / (ROUNDS * 220 * LEVELS[level].mult);
@@ -1300,7 +1304,7 @@
     $("info").innerHTML = q.clues.length
       ? `<ol class="clues">${q.clues.map((c, i) => `<li><button data-c="${i}" class="${st.cut.has(i) && !check ? "cut" : ""}${check && !q.fs[i](v) ? " bad" : ""}">${faced(q, c)}</button></li>`).join("")}</ol>`
       : `<p class="lead">${LEAD[q.kind]}</p>`;
-    $("btnHint").innerHTML = g.hints < HINTS ? `ヒント <small>あと${HINTS - g.hints}</small>` : "答えを見る";
+    $("btnHint").innerHTML = g.hints < HINTS ? `ヒント${hintTag(g.hints)}` : "答えを見る";
     $("btnGive").disabled = !isFull(q, st);
     const body = t => q.kind === "shima" ? badge(t) : q.free ? tile(q, q.tiles[t]) : q.kind === "nedan" ? `<span class="num">${q.num[t]}</span>` : q.kind === "yotei" ? `<span class="fr">${TODO[q.who[t]][1]}</span><b>${TODO[q.who[t]][0]}</b>` : q.kind === "mochi" ? item(q, t)[0] + `<b>${item(q, t)[1]}</b>` : face(q.who[t]) + `<b>${NAMES[q.who[t]].replace(/^(?!お[ば坊])(.+)さん$/, "$1")}</b>`;
     const tok = t => `<button class="tok${st.sel === t ? " sel" : ""}${isLock(t) ? " lock" : ""}" data-t="${t}" aria-label="${nameOf(q, t)}">${body(t)}</button>`;

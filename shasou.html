@@ -391,6 +391,7 @@
     .acts { min-height: 128px; } .acts.two { grid-template-columns: 1fr; } .acts .reBtn { height: 52px; font-size: 21px; } .how-pic { height: 210px; }
   }
   @media (min-width: 900px) and (orientation: landscape) and (max-height: 770px) { .acts { min-height: 108px; } .acts button, .acts .reBtn { height: 44px; } #btnAgain, .acts .nextBtn { height: 54px; } .howbtn { height: 36px; } .panel { gap: 7px; padding: 10px 14px; } .how-pic { height: 160px; } .tk { font-size: 14px; } }
+  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -1566,11 +1567,14 @@
   }
 
   // ============ 点数 ============
-  // 正解: 100点 ＋ はやさ（変わり終わる まで なら100、そこから 60秒で0）＋ ヒントなし 30 ＋ ひと目で 30 ＋ れんぞく（最大+50）→ レベル倍率
+  // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
+  const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
+  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
+  // 正解: 100点 ＋ はやさ（変わり終わる まで なら100、そこから 60秒で0）＋ 30 ＋ ひと目で 30 ＋ れんぞく（最大+50）→ レベル倍率
   const fullOf = level => PRE + LEVELS[level].T + 3;
-  function answerPoints(t, combo, level, noHint, first) {
+  function answerPoints(t, combo, level, hints, first) {
     const speed = Math.round(100 * Math.max(0, Math.min(1, 1 - (t - fullOf(level)) / 60)));
-    return Math.round((100 + speed + (noHint ? 30 : 0) + (first ? 30 : 0) + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult);
+    return Math.round((100 + speed + 30 + (first ? 30 : 0) + Math.min(combo - 1, 5) * 10) * LEVELS[level].mult * hintRate(hints));
   }
   function starsFor(score, level) {
     const full = ROUNDS * 275 * LEVELS[level].mult;
@@ -1784,7 +1788,7 @@
     win(h);
   }
   function renderActs() {
-    const on = g.phase === "input"; $("btnHint").disabled = !on || (g.hintOn || 0) >= 2; $("btnGiveUp").disabled = !on; $("btnAgain").disabled = !on; $("btnHelp").disabled = !on;
+    const on = g.phase === "input"; $("btnHint").disabled = !on || (g.hintOn || 0) >= 2; $("btnHint").innerHTML = "ヒント" + hintTag(g.hint); $("btnGiveUp").disabled = !on; $("btnAgain").disabled = !on; $("btnHelp").disabled = !on;
     $("btnGiveUp").classList.toggle("sure", !!g.giveUpArmed); $("btnGiveUp").textContent = g.giveUpArmed ? "もう一度 おすと こたえ" : "こたえを見る";
   }
   function disarmGiveUp() { if (g.giveUpArmed) { g.giveUpArmed = false; renderActs(); } }
@@ -1807,7 +1811,7 @@
   const PRAISE = { 1: "見つけました！", 2: "おみごと！", 3: "ひと目で 発見！" };
   function win(h) {
     g.phase = "feedback"; const t = finishTime(), sc = scene; g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo); g.correct++;
-    const first = !g.miss && !g.hint && g.views === 1, p = answerPoints(t, g.combo, g.level, !g.hint, first), rank = g.hint ? 1 : first ? 3 : 2; if (!g.hint) g.clean++;
+    const first = !g.miss && !g.hint && g.views === 1, p = answerPoints(t, g.combo, g.level, g.hint, first), rank = g.hint ? 1 : first ? 3 : 2; if (!g.hint) g.clean++;
     g.score += p; g.results[g.qi] = true; g.ranks[g.qi] = rank; sc.loop = true; sc.done = true; renderActs(); rank === 3 ? sfx.great() : sfx.found();
     $("liveScore").textContent = g.score.toLocaleString(); setQ("ok r" + rank, PRAISE[rank], `<span class="pt">＋<b>${p}</b>点</span>　${h.text}`);
     if (rank === 3) { const { gx, gy, gw, u } = sc.G; for (let i = 0; i < 90; i++) sc.parts.push({ x: gx + Math.random() * gw, y: gy - Math.random() * 160 * u, vx: (Math.random() - .5) * 60, vy: 40 + Math.random() * 80, r: Math.random() * 6, w: (Math.random() - .5) * 5, z: (5 + Math.random() * 5) * u, t: 0, life: 4.4 + Math.random() * 1.6, c: pickOne(["#ffd35c", "#ff8a6a", "#8fd0f0", "#fff6d8", "#f7a8c8", "#9fd89a"]) }); }
