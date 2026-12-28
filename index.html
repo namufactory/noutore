@@ -116,20 +116,35 @@
   .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .rp-nav { display: grid; grid-template-columns: 60px 1fr 60px; align-items: center; justify-items: center; margin-bottom: 14px; }
   .rp-nav .m { font-size: 27px; font-weight: 900; white-space: nowrap; }
-  .rp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-  .rp-tile, .rp-box { background: #fff; border: 2px solid var(--line); border-radius: 20px; }
-  .rp-tile { text-align: center; padding: 10px 4px; font-size: 18px; font-weight: 800; }
-  .rp-tile div { font-size: 16px; color: var(--muted); } .rp-tile b { font-size: 40px; font-weight: 900; line-height: 1.15; color: var(--main1); margin-right: 2px; }
-  .rp-tile small { display: block; font-size: 15px; color: var(--muted); min-height: 1.4em; }
-  .rp-grid { display: grid; gap: 14px; margin-top: 14px; }
-  .rp-box { padding: 14px; min-width: 0; }
-  .rp-box h2 { font-size: 22px; font-weight: 900; } .rp-box .s { font-size: 16px; font-weight: 700; color: var(--muted); line-height: 1.5; margin-top: 2px; }
-  .rp-box svg { display: block; width: 100%; } .rp-box svg text { font-weight: 800; fill: var(--text); } .rp-box svg text.mu { fill: var(--muted); }
+  .rp-top, .rp-grid { display: grid; gap: 14px; } .rp-grid { margin-top: 14px; }
+  .rp-tree, .rp-tile, .rp-box { background: #fff; border: 2px solid var(--line); border-radius: 20px; min-width: 0; }
+  .rp-tree { overflow: hidden; display: flex; flex-direction: column; } .rp-tree svg { display: block; width: 100%; cursor: pointer; }
+  .rp-cap { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 12px 10px 14px; word-break: keep-all; }
+  .rp-cap h2 { font-size: 24px; font-weight: 900; line-height: 1.35; color: #1f6a5a; } .rp-cap p { font-size: 18px; font-weight: 800; line-height: 1.5; margin-top: 4px; } .rp-cap p.b { color: var(--muted); font-size: 16px; margin-top: 2px; }
+  .pop { transform-box: fill-box; transform-origin: center; animation: rpPop .5s cubic-bezier(.3,1.7,.5,1) both; } .still .pop { animation: none; }
+  @keyframes rpPop { from { transform: scale(0); } }
+  .fall { animation: rpFall linear infinite; } @keyframes rpFall { from { transform: translate(0, -20px); } 50% { transform: translate(26px, 225px); } to { transform: translate(-8px, 480px); } }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } .fall { display: none; } }
+  .rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rp-tile { text-align: center; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; } .rp-tile h3 { font-size: 18px; font-weight: 900; }
+  .rp-tile .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; } .rp-tile svg { display: block; width: 118px; height: 118px; margin: 6px auto 4px; }
+  .rp-tile .num { font-size: 22px; font-weight: 800; white-space: nowrap; } .rp-tile .num b { font-size: 60px; font-weight: 900; line-height: 1.1; color: var(--main1); margin-right: 2px; font-variant-numeric: tabular-nums; }
+  .rp-tile p { font-size: 16px; font-weight: 800; color: var(--muted); line-height: 1.4; } .rp-tile p b { color: var(--text); }
+  .rp-box { padding: 14px; } .rp-box h2 { font-size: 22px; font-weight: 900; } .rp-box .s { font-size: 16px; font-weight: 700; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .rp-box svg { display: block; width: 100%; } .rp-box svg text, .rp-tile svg text, .rp-tree svg text { font-weight: 800; fill: var(--text); } .rp-box svg text.mu { fill: var(--muted); }
   .rp-read { text-align: center; font-size: 19px; font-weight: 800; margin: 6px 0 2px; } .rp-read b { font-size: 34px; font-weight: 900; color: var(--main1); margin: 0 2px 0 10px; }
   #rpTrend svg { touch-action: pan-y; cursor: pointer; }
+  .rp-best { margin: 8px auto 0; width: fit-content; padding: 7px 18px; border-radius: 99px; background: #fff1cc; border: 2px solid #e8bf57; font-size: 19px; font-weight: 900; }
+  .rp-try { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; min-height: 66px; border-radius: 16px; background: #e8f3ef; border: 2px solid #a9cfc3; color: var(--text); text-decoration: none; font-size: 19px; font-weight: 900; line-height: 1.3; word-break: keep-all; }
+  .rp-try .pic svg { width: 46px; height: 46px; flex: none; } .rp-try small { display: block; font-size: 16px; font-weight: 800; color: var(--muted); } .rp-try i { margin-left: auto; font-style: normal; font-size: 26px; color: var(--main1); }
+  .rp-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 12px; text-align: center; word-break: keep-all; }
+  .rp-pod .p { display: flex; flex-direction: column; align-items: center; } .rp-pod .pic svg { width: 58px; height: 58px; } .rp-pod .nm { font-size: 16px; font-weight: 800; line-height: 1.25; min-height: 2.5em; margin-top: 4px; display: flex; align-items: center; }
+  .rp-pod .st { width: 100%; border-radius: 12px 12px 0 0; padding: 6px 2px 8px; font-size: 16px; font-weight: 800; } .rp-pod .st b { font-size: 30px; font-weight: 900; line-height: 1.1; } .rp-pod .st span { display: block; font-size: 17px; font-weight: 900; }
+  .rp-pod .r1 .st { background: #f7d774; min-height: 112px; } .rp-pod .r2 .st { background: #dfe4e8; min-height: 86px; } .rp-pod .r3 .st { background: #ecc9a4; min-height: 70px; } .rp-pod .r1 .pic svg { width: 72px; height: 72px; }
+  .rp-more { display: block; width: 100%; min-height: 58px; border: 2px solid var(--line); border-top: 3px solid #cfc8b9; border-radius: 0 0 14px 14px; background: #faf8f3; font: inherit; font-size: 19px; font-weight: 900; color: var(--text); }
   .rp-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 9px 0; border-top: 1.5px solid #ebe7de; }
   .rp-row:first-child { border-top: 0; } .rp-rows { margin-top: 6px; }
-  .rp-row .pic svg { width: 44px; height: 44px; } .rp-row .nm { font-size: 19px; font-weight: 800; line-height: 1.25; }
+  .rp-row .pic svg { width: 44px; height: 44px; } .rp-row .nm { font-size: 19px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .rp-row .v { min-width: 56px; font-size: 17px; font-weight: 800; text-align: right; white-space: nowrap; } .rp-row .v b { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .rp-row .bar1 { height: 14px; margin-top: 5px; background: #e6efe9; border-radius: 0 4px 4px 0; } .rp-row .bar1 i { display: block; height: 100%; background: var(--main1); border-radius: 0 4px 4px 0; }
   .rp-row.top { grid-template-columns: 34px 44px minmax(0, 1fr) auto; } .rp-row .rk { font-size: 26px; font-weight: 900; text-align: center; color: var(--muted); } .rp-row.r1 .rk { color: #b07400; }
@@ -257,7 +272,6 @@
     .cal-note { font-size: 15px; }
     .lead { font-size: 17px; }
     .art em { font-size: 26px; }
-    .rp-tile div, .rp-tile small { font-size: 13px; } .rp-tile b { font-size: 34px; } .rp-tile { font-size: 15px; }
     .st-num b { font-size: 32px; }
     .big { font-size: 22px; }
     .three .game .mark { width: 44px; font-size: 15px; }
@@ -297,12 +311,6 @@
     #stamp { --cell: clamp(60px, calc((100vh - 565px - var(--age, 0px)) / var(--rows, 5)), 104px); }
     #stamp.age { --age: 186px; } .st-age { font-size: 23px; padding: 12px; } .st-age b { font-size: 84px; }
     .set-btn { min-height: 74px; font-size: 27px; border-radius: 20px; } .set-row { padding: 26px; } .set-row .t b { font-size: 32px; } .set-row .t span, .set-note { font-size: 21px; } .sw { transform: scale(1.2); transform-origin: right; margin-left: 20px; }
-    .btns { gap: 20px; } .rp-nav .m { font-size: 38px; } .rp-nav { margin-bottom: 18px; }
-    .rp-tiles { gap: 16px; } .rp-tile { padding: 16px 6px; font-size: 24px; } .rp-tile div { font-size: 22px; } .rp-tile b { font-size: 66px; } .rp-tile small { font-size: 20px; }
-    .rp-grid { gap: 18px; margin-top: 18px; } .rp-box { padding: 22px 24px; } .rp-box h2 { font-size: 30px; } .rp-box .s { font-size: 20px; }
-    .rp-read { font-size: 25px; } .rp-read b { font-size: 50px; }
-    .rp-row { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 18px; padding: 12px 0; } .rp-row.top { grid-template-columns: 44px 64px minmax(0, 1fr) auto; } .rp-row .pic svg { width: 64px; height: 64px; }
-    .rp-row .nm { font-size: 26px; } .rp-row .v { min-width: 84px; font-size: 22px; } .rp-row .v b { font-size: 40px; } .rp-row .bar1 { height: 18px; } .rp-row .rk { font-size: 36px; } .rp-none { font-size: 26px; }
     .st-month { font-size: 34px; }
     .st-num { font-size: 20px; padding: 12px; } .st-num div { font-size: 22px; } .st-num b { font-size: 54px; }
     .big { min-height: 92px; font-size: 34px; margin-top: 28px; }
@@ -333,7 +341,6 @@
     .week div { font-size: 20px; }
     .day { font-size: 32px; }
     .menus { margin-top: 0; gap: 22px; }
-    .rp-grid { grid-template-columns: 1fr 1fr; align-items: start; }
     .menu { min-height: 180px; border-radius: 24px; }
     .menu b { font-size: 44px; }
     .menu span { font-size: 22px; }
@@ -365,6 +372,24 @@
     .tile .pic { width: 74px; height: 74px; }
     .tile .nm { font-size: 21px; }
     .tile .fin { width: 38px; height: 38px; font-size: 20px; border-width: 3px; left: auto; right: -8px; top: -8px; }
+  }
+  /* 実績（小さい iPhone・iPad縦・iPad横） */
+  @media (max-width: 360px) { .rp-cap h2 { font-size: 21px; } .rp-cap p { font-size: 16.5px; } .rp-tile .num b { font-size: 50px; } .rp-tile svg { width: 104px; height: 104px; } .rp-tile p { font-size: 15px; } .rp-pod .nm { font-size: 14.5px; } .rp-row .nm { font-size: 17px; } }
+  @media (min-width: 700px) and (min-height: 741px) {
+    .btns { gap: 20px; } .rp-nav .m { font-size: 38px; } .rp-nav { grid-template-columns: 66px 1fr 66px; margin-bottom: 18px; }
+    .rp-top, .rp-grid, .rp-two { gap: 18px; } .rp-grid { margin-top: 18px; }
+    .rp-cap { padding: 16px 16px 20px; } .rp-cap h2 { font-size: 38px; } .rp-cap p { font-size: 25px; } .rp-cap p.b { font-size: 21px; }
+    .rp-tile { padding: 18px 10px; } .rp-tile h3 { font-size: 27px; } .rp-tile svg { width: 190px; height: 190px; margin: 10px auto 6px; } .rp-tile .num { font-size: 32px; } .rp-tile .num b { font-size: 104px; } .rp-tile p { font-size: 22px; }
+    .rp-box { padding: 22px 24px; } .rp-box h2 { font-size: 30px; } .rp-box .s { font-size: 20px; } .rp-read { font-size: 25px; } .rp-read b { font-size: 50px; }
+    .rp-best { font-size: 26px; padding: 9px 26px; } .rp-try { font-size: 26px; min-height: 92px; padding: 14px 20px; gap: 18px; margin-top: 16px; } .rp-try .pic svg { width: 64px; height: 64px; } .rp-try small { font-size: 21px; } .rp-try i { font-size: 36px; }
+    .rp-pod { gap: 12px; } .rp-pod .pic svg { width: 88px; height: 88px; } .rp-pod .r1 .pic svg { width: 112px; height: 112px; } .rp-pod .nm { font-size: 23px; margin-top: 8px; } .rp-pod .st { font-size: 22px; padding-top: 10px; } .rp-pod .st b { font-size: 50px; } .rp-pod .st span { font-size: 24px; }
+    .rp-pod .r1 .st { min-height: 170px; } .rp-pod .r2 .st { min-height: 134px; } .rp-pod .r3 .st { min-height: 108px; } .rp-more { min-height: 76px; font-size: 25px; }
+    .rp-row { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 18px; padding: 12px 0; } .rp-row.top { grid-template-columns: 44px 64px minmax(0, 1fr) auto; } .rp-row .pic svg { width: 64px; height: 64px; }
+    .rp-row .nm { font-size: 26px; } .rp-row .v { min-width: 84px; font-size: 22px; } .rp-row .v b { font-size: 40px; } .rp-row .bar1 { height: 18px; } .rp-row .rk { font-size: 36px; } .rp-none { font-size: 26px; }
+  }
+  @media (min-width: 900px) and (orientation: landscape) {
+    .rp-top { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } .rp-two { grid-template-columns: 1fr; } .rp-grid { grid-template-columns: 1fr 1fr; }
+    .rp-tile { padding: 12px 10px; } .rp-tile svg { width: 160px; height: 160px; margin: 4px auto 2px; } .rp-cap h2 { font-size: 34px; } .rp-cap { padding: 10px 14px 12px; } .rp-cap p { font-size: 22px; margin-top: 2px; } .rp-cap p.b { font-size: 19px; } .rp-nav { margin-bottom: 10px; }
   }
 </style>
 </head>
@@ -1047,6 +1072,92 @@ window.brainAge = (() => {
     });
   }
 
+  // ---- 今月の木（スタンプ 1日ぶんで 花が 1つ） ----
+  // verb = ことば / unit = かぞえかた / leaf = 葉の 色（うしろ・まえ・明るい ところ。なし = 枝だけ） / sky・hill・ground = けしき
+  const TREES = [
+    { n: "つばき", unit: "りん", verb: "咲きました", art: "tsubaki", leaf: ["#2c6a47", "#3b8258", "#569c70"], sky: ["#cfe2ef", "#f1f6f8"], hill: "#dbe7ee", ground: "#f7fafb", snow: 1 },
+    { n: "うめ", unit: "りん", verb: "咲きました", art: "ume", leaf: null, sky: ["#d5e6f0", "#f8f1ee"], hill: "#cfdccf", ground: "#dfe6c8", fall: "#f2a0b8" },
+    { n: "ももの花", unit: "りん", verb: "咲きました", art: "momo", leaf: ["#a3c581", "#b7d594", "#cbe3ac"], sky: ["#cde8f4", "#fdf3e4"], hill: "#c1dba4", ground: "#a9cd80", fall: "#f07ba4" },
+    { n: "さくら", unit: "りん", verb: "咲きました", art: "sakura", leaf: ["#f3bccb", "#f9d0db", "#fde3ea"], sky: ["#bfe2f5", "#eef8fb"], hill: "#b5d99b", ground: "#94c873", fall: "#f7a8bf" },
+    { n: "はなみずき", unit: "りん", verb: "咲きました", art: "mizuki", leaf: ["#5fa04f", "#76b661", "#94cb7c"], sky: ["#aedcf5", "#eaf7fb"], hill: "#9dcf86", ground: "#7dbd62" },
+    { n: "さくらんぼ", unit: "こ", verb: "なりました", art: "cherry", leaf: ["#3f8c4c", "#55a35d", "#74ba76"], sky: ["#c3dfe9", "#eef6f2"], hill: "#94c791", ground: "#74b468" },
+    { n: "もも", unit: "こ", verb: "なりました", art: "peach", leaf: ["#3b8a45", "#4fa155", "#70b96d"], sky: ["#8fd0f3", "#e3f5fb"], hill: "#86c57d", ground: "#68b059", sun: 1 },
+    { n: "さるすべり", unit: "りん", verb: "咲きました", art: "saru", leaf: ["#2f8045", "#419655", "#62ae70"], sky: ["#7cc6f0", "#ddf2fb"], hill: "#79bd77", ground: "#5fa855", sun: 1 },
+    { n: "きんもくせい", unit: "ふさ", verb: "咲きました", art: "kinmoku", leaf: ["#2f6f45", "#408555", "#5c9c6c"], sky: ["#b8dcec", "#fdf1dc"], hill: "#a9c47c", ground: "#92b562", fall: "#f39a2d" },
+    { n: "かき", unit: "こ", verb: "なりました", art: "kaki", leaf: ["#6f8d3c", "#8aa54c", "#a7bd66"], sky: ["#a9d6ef", "#fdf0da"], hill: "#cbb866", ground: "#b5b05a" },
+    { n: "もみじ", unit: "まい", verb: "色づきました", art: "momiji", leaf: ["#e9b765", "#f1c97f", "#f7daa0"], sky: ["#b7d9ea", "#fdeedd"], hill: "#dba768", ground: "#cfae6b", fall: "#d9482b" },
+    { n: "さざんか", unit: "りん", verb: "咲きました", art: "sazanka", leaf: ["#2a6347", "#397a57", "#53946c"], sky: ["#c6d9ea", "#f3f3f4"], hill: "#d7e2ea", ground: "#f7fafb", snow: 1 }
+  ];
+  const treeSvg = (() => {
+    const f = v => +v.toFixed(1), round = (n, fn) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${f(i * 360 / n)})">${fn(i)}</g>`).join("");
+    const dots = (n, r, s, c) => Array.from({ length: n }, (_, i) => { const a = i * Math.PI * 2 / n; return `<circle cx="${f(Math.cos(a) * r)}" cy="${f(Math.sin(a) * r)}" r="${s}" fill="${c}"/>`; }).join("");
+    const leaf = (x, y, r, c, s = 1) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C5 -9 16 -10 22 0C16 9 5 9 0 0Z" fill="${c}"/>`;
+    const MAPLE = "M0 24L-1.500 11L-12 15L-10 9L-23 6L-18 1L-24 -8L-14 -7L-13 -13L-6 -6L-5 -18L0 -25L5 -18L6 -6L13 -13L14 -7L24 -8L18 1L23 6L10 9L12 15L1.500 11Z";
+    // どれも 中心 0,0・半径 およそ 24
+    const ART = {
+      tsubaki: () => round(5, () => '<ellipse cx="0" cy="-12" rx="12.500" ry="12.500" fill="#d3303a" stroke="#a81f2b" stroke-width="1.400"/>') + '<circle r="8.500" fill="#fff3d0"/>' + dots(7, 5.6, 2.7, "#f3b526") + '<circle r="3" fill="#f3b526"/>',
+      ume: () => round(5, () => '<circle cy="-13" r="10.500" fill="#f06f95" stroke="#cf4a74" stroke-width="1.300"/>') + round(8, () => '<path d="M0 0V-10" stroke="#fff" stroke-width="1.600"/><circle cy="-11" r="2" fill="#ffe28a"/>') + '<circle r="3.500" fill="#fff0c2"/>',
+      momo: () => round(5, () => '<path d="M0 0C-12 -7 -12 -19 0 -25C12 -19 12 -7 0 0Z" fill="#f1709f" stroke="#cf4a7e" stroke-width="1.300"/>') + '<circle r="6" fill="#c93b6d"/>' + dots(6, 6, 2.1, "#ffe08a"),
+      sakura: () => round(5, () => '<path d="M0 0C-14 -7 -13 -20 -5 -25L0 -20L5 -25C13 -20 14 -7 0 0Z" fill="#fff0f4" stroke="#ea7f9f" stroke-width="1.800"/>') + round(5, () => '<path d="M0 0V-9" stroke="#e0527d" stroke-width="1.800"/><circle cy="-10" r="2.100" fill="#e0527d"/>') + '<circle r="4" fill="#e0527d"/>',
+      mizuki: () => round(4, () => '<path d="M0 0C-15 -6 -15 -20 -4 -25L0 -21L4 -25C15 -20 15 -6 0 0Z" fill="#fff" stroke="#e79ab4" stroke-width="1.600"/><path d="M-4 -24.500L0 -20.500L4 -24.500" fill="none" stroke="#c9587d" stroke-width="2.600"/>') + '<circle r="5.500" fill="#a9b93c"/>' + dots(5, 3, 1.5, "#f4e58a"),
+      cherry: () => leaf(0, -22, 14, "#8fce7c", .9) + '<path d="M0 -22C-3 -12 -9 -6 -10 2M0 -22C3 -12 9 -4 11 6" fill="none" stroke="#7a5a2c" stroke-width="2.600"/><circle cx="-10" cy="9" r="11" fill="#d92b3a"/><circle cx="11" cy="13" r="11" fill="#e83c48"/><ellipse cx="-13.500" cy="5.500" rx="3" ry="4" fill="#fff" opacity=".7"/><ellipse cx="7.500" cy="9.500" rx="3" ry="4" fill="#fff" opacity=".7"/>',
+      peach: () => leaf(2, -18, -14, "#8fce7c", .95) + leaf(-2, -18, 194, "#7dbf6b", .8) + '<path d="M0 -17C14 -24 25 -12 23 2C21 15 9 21 0 25C-9 21 -21 15 -23 2C-25 -12 -14 -24 0 -17Z" fill="#fbc7a8"/><path d="M0 -17C14 -24 25 -12 23 2C21 15 9 21 0 25C8 12 8 -6 0 -17Z" fill="#f58c97"/><path d="M0 -17C8 -6 8 12 0 25" fill="none" stroke="#dd6476" stroke-width="2"/>',
+      saru: () => round(6, i => `<g transform="translate(0 -14)"><circle cx="-5" cy="1" r="6.500" fill="#d93d86"/><circle cx="5" cy="1" r="6.500" fill="#d93d86"/><circle cy="-4" r="7" fill="#ee5f9f"/></g>`) + '<circle r="9" fill="#ee5f9f"/><circle r="5.500" fill="#ffd84f"/>',
+      kinmoku: () => [[-11, -9, 0], [11, -10, 20], [0, 10, 45], [-15, 11, 10], [15, 10, 30]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${round(4, () => '<ellipse cy="-6" rx="5" ry="6" fill="#f79a1f" stroke="#d97708" stroke-width="1"/>')}<circle r="2.600" fill="#fff0b8"/></g>`).join(""),
+      kaki: () => '<path d="M-23 2C-24 -14 -12 -18 0 -17C12 -18 24 -14 23 2C22 17 11 22 0 22C-11 22 -22 17 -23 2Z" fill="#ef7d1a"/><path d="M-17 2C-17 -7 -12 -11 -7 -12" fill="none" stroke="#ffc07a" stroke-width="4" stroke-linecap="round"/>' + `<g transform="translate(0 -14)">${round(4, () => '<path d="M0 0C-7 -3 -7 -10 0 -13C7 -10 7 -3 0 0Z" fill="#6f8f3a" stroke="#567229" stroke-width="1"/>')}</g><path d="M0 -15V-23" stroke="#6a4a2a" stroke-width="3.500"/>`,
+      momiji: i => `<path transform="rotate(${[-18, 24, 8, -34, 40][i % 5]})" d="${MAPLE}" fill="${["#d83a25", "#ea6a22", "#c92a2a", "#f08a24"][i % 4]}" stroke="${["#a82717", "#bd4d12", "#971d1f", "#c26a10"][i % 4]}" stroke-width="1.400" stroke-linejoin="round"/>`,
+      sazanka: () => round(6, i => `<path d="M0 0C-13 -5 -13 -19 -4 -24L1 -22L5 -24C13 -18 12 -5 0 0Z" fill="${i % 2 ? "#f0709a" : "#ea5a8a"}" stroke="#c23b6b" stroke-width="1.200"/>`) + '<circle r="7.500" fill="#fbe7a0"/>' + dots(8, 6.5, 2.4, "#f0ae1e") + '<circle r="2.500" fill="#e79a10"/>'
+    };
+    // 木の 形: まるい かたまりを かさねる。花の 場所は その 中に 31か所、少ない 日数でも かたよらない 順に ならべる
+    const BLOB = [[128, 214, 62], [472, 214, 62], [196, 142, 80], [404, 142, 80], [300, 112, 88], [240, 214, 78], [360, 214, 78]];
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const cloud = []; while (cloud.length < 3000) { const x = 60 + rnd() * 480, y = 20 + rnd() * 270; if (BLOB.some(([a, b, r]) => Math.hypot(x - a, y - b) < r - 19)) cloud.push([x, y]); }
+    const SLOTS = [[300, 150]];
+    while (SLOTS.length < 31) { let best, bd = -1; for (const p of cloud) { const d = Math.min(...SLOTS.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))); if (d > bd) { bd = d; best = p; } } SLOTS.push(best); }
+    // 枝: 幹の ふしから、花の 場所まで 近い ところどうしを つなぐ
+    const NODES = [[300, 236, 0, -1], [191, 211, -.8, -.6], [409, 211, .8, -.6], [251, 170, -.5, -.86], [349, 170, .5, -.86]];
+    const MAIN = '<path d="M262 426C276 398 280 360 280 326C268 290 240 262 186 214L196 206C240 236 272 256 289 274C292 240 270 208 246 172L256 168C280 198 297 218 302 236C306 214 326 190 344 166L354 172C334 204 312 240 312 276C330 256 362 236 404 206L414 214C362 262 334 288 321 326C321 360 326 398 340 426C322 418 312 424 300 426C288 422 278 420 262 426Z" fill="#7a5236"/><path d="M290 420C296 384 296 344 292 300M308 380C310 352 309 330 311 306" fill="none" stroke="#5f3d27" stroke-width="4" stroke-linecap="round"/>';
+    const TWIGS = (() => {
+      const have = NODES.map(n => [...n, 0]), left = SLOTS.slice(); let s = "";
+      while (left.length) {   // まだの 場所の うち、いまの 枝に いちばん 近い ものから つなぐ
+        let b = null; for (const p of left) for (const q of have) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]) + q[4] * 14; if (!b || d < b.d) b = { p, q, d }; }
+        const { p, q } = b, l = Math.hypot(p[0] - q[0], p[1] - q[1]), cx = q[0] + q[2] * l * .45, cy = q[1] + q[3] * l * .45, dx = p[0] - cx, dy = p[1] - cy, m = Math.hypot(dx, dy) || 1;
+        s += `<path d="M${f(q[0])} ${f(q[1])}Q${f(cx)} ${f(cy)} ${f(p[0])} ${f(p[1])}" stroke-width="${[10, 7.5, 6, 5][Math.min(q[4], 3)]}"/>`;
+        have.push([p[0], p[1], dx / m, dy / m, q[4] + 1]); left.splice(left.indexOf(p), 1);
+      }
+      return `<g fill="none" stroke="#7a5236" stroke-linecap="round">${s}</g>`;
+    })();
+    const bird = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)"><path d="M-16 -4L-42 -13L-38 -4L-18 6Z" fill="#4e4a4a"/><ellipse rx="22" ry="20" fill="#fff" stroke="#b9b4ad" stroke-width="1.500"/><path d="M-18 -9C-8 -16 -2 -4 -6 8C-14 8 -20 2 -18 -9Z" fill="#6d6663"/><circle cx="10" cy="-5" r="3" fill="#2d2a2a"/><path d="M20 -3L28 0L20 4Z" fill="#e3a02c"/><path d="M-4 19V27M6 19V27" stroke="#8a6a3a" stroke-width="2.500"/></g>`;
+
+    return function (month, count, w, full) {
+      const t = TREES[month - 1], x0 = 300 - w / 2, x1 = 300 + w / 2, H = 460; let s = "";
+      s += `<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs><rect x="${x0}" width="${w}" height="${H}" fill="url(#tsky)"/>`;
+      const cl = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".85"><ellipse rx="52" ry="17"/><circle cx="-16" cy="-13" r="19"/><circle cx="14" cy="-17" r="24"/></g>`;
+      if (t.sun) s += `<circle cx="${x1 - 46}" cy="50" r="27" fill="#ffd65c"/>`;
+      s += cl(x0 + 40, 70, .9) + (t.sun ? "" : cl(x1 - 46, 52, .8)) + cl(x1 - 16, 150, .7);
+      s += `<path d="M${x0} 372C${x0 + 90} 318 ${x0 + 190} 326 300 356C410 322 ${x1 - 110} 306 ${x1} 350V460H${x0}Z" fill="${t.hill}"/><path d="M${x0} 404C${x0 + 120} 384 ${x1 - 160} 384 ${x1} 400V460H${x0}Z" fill="${t.ground}"/>`;
+      s += `<ellipse cx="300" cy="426" rx="150" ry="13" fill="#3c4a3a" opacity=".16"/>`;
+      if (!t.leaf) s += TWIGS;
+      s += MAIN;
+      if (t.leaf) {
+        s += BLOB.map(([x, y, r]) => `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="${t.leaf[0]}"/>`).join("") + BLOB.map(([x, y, r]) => `<circle cx="${x}" cy="${y - 3}" r="${r - 6}" fill="${t.leaf[1]}"/>`).join("")
+          + BLOB.map(([x, y, r]) => `<ellipse cx="${x - r * .22}" cy="${y - r * .42}" rx="${r * .5}" ry="${r * .32}" fill="${t.leaf[2]}" opacity=".65"/>`).join("");
+        if (t.snow) s += [[300, 28, 58], [186, 68, 46], [414, 68, 46], [112, 158, 36], [488, 158, 36]].map(([x, y, r]) => `<path d="M${x - r} ${y + 12}C${x - r * .7} ${y - 10} ${x + r * .7} ${y - 10} ${x + r} ${y + 12}C${x + r * .6} ${y + 22} ${x + r * .3} ${y + 8} ${x} ${y + 17}C${x - r * .4} ${y + 24} ${x - r * .6} ${y + 9} ${x - r} ${y + 12}Z" fill="#fff"/>`).join("");
+      }
+      // ベンチと 小鳥（10日で 1羽、20日で 2羽）
+      const bx = x0 + Math.max(58, (w - 460) * .27);
+      s += `<g transform="translate(${bx} 398)"><path d="M-40 4V34M40 4V34" stroke="#6b4a31" stroke-width="7" stroke-linecap="round"/><rect x="-52" y="-4" width="104" height="11" rx="4" fill="#b07a4a"/></g>`;
+      if (count >= 10) s += bird(bx - 18, 367);
+      if (count >= 20) s += bird(bx + 28, 367, true);
+      const pic = i => ART[t.art](i);
+      if (t.fall || t.snow) for (let i = 0; i < 9; i++) { const x = x0 + w * ((i * .37 + .06) % 1), c = t.snow ? "#fff" : t.fall; s += `<g class="fall" style="animation-duration:${9 + i % 4 * 2}s;animation-delay:${-i * 1.7}s">${t.snow ? `<circle cx="${f(x)}" cy="0" r="${4 + i % 3}" fill="#fff"/>` : `<ellipse cx="${f(x)}" cy="0" rx="7" ry="4.500" fill="${c}"/>`}</g>`; }
+      const n = Math.min(count, 31), step = Math.min(90, 1700 / Math.max(n, 1));
+      for (let i = 0; i < n; i++) s += `<g transform="translate(${f(SLOTS[i][0])} ${f(SLOTS[i][1])}) scale(1.040)"><g class="pop" style="animation-delay:${Math.round(250 + i * step)}ms">${pic(i)}</g></g>`;
+      s += '<g class="rp-tip"></g>';
+      return { t, slots: SLOTS.slice(0, n), svg: `<svg viewBox="${x0} 0 ${w} ${H}" role="img" aria-label="${month}月の木。${t.n}が ${count}${t.unit} ${t.verb}">${s}</svg>`, x0, x1 };
+    };
+  })();
+
   // ---- 実績（1か月ごとの レポート） ----
   // 得点は 100点満点（brainAge.point）。種目の 点数は 満点も レベルの 倍率も ちがうので、そのままでは 平均できない
   const CATS = ["計算力", "記憶力", "空間認識", "観察力", "注意力", "論理力"];
@@ -1075,44 +1186,95 @@ window.brainAge = (() => {
     b.append(el("h2", "", title)); if (sub) b.append(el("p", "s", sub));
     return b;
   }
-  // 脳年齢の 推移: 上が 70歳・下が 20歳。さわった ところに いちばん 近い 日を 上に 大きく 出す
+  const nameOf = g => { const d = el("div", "nm"), s = el("span"); s.append(g.name.slice(0, g.cut), el("wbr"), g.name.slice(g.cut)); d.append(s); return d; };
+  const shift = (month, d) => { const [y, m] = month.split("-").map(Number), t = new Date(y, m - 1 + d, 1); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; };
+  // その月で いちばん 長く つづいた 日数
+  function streakOf(month) { let best = 0, n = 0; for (let d = 1; d < 32; d++) { n = menu.stamps[`${month}-${pad(d)}`] ? n + 1 : 0; best = Math.max(best, n); } return best; }
+  // 得意な 分野（2つ 以上 遊んだとき）
+  const bestCat = r => { const a = r.cats.filter(c => c.avg != null).sort((p, q) => q.avg - p.avg); return a.length > 1 ? a[0] : null; };
+  // いちばん 上の ひとこと。悪く なった ことは 書かず、ほかの 良い ところを ほめる
+  function praise(r, prev, on) {
+    const now = rpShown === today.slice(0, 7), s = streakOf(rpShown), b = bestCat(r);
+    if (on && r.ages.length > 4 && prev.ages.length > 4 && prev.age > r.age) return `${now ? "先月" : "前の月"}より ${prev.age - r.age}歳 若返りました！`;
+    if (r.done > 4 && r.rate === 100) return "1日も 休まず つづきました！";
+    if (r.done > 4 && r.rate >= 80) return "ほとんど 毎日 つづいています！";
+    if (s > 3) return `${s}日 つづけて できました！`;
+    if (b && b.avg >= 60) return `${b.c}が 光っています！`;
+    return r.done ? `${r.done}日 できました！` : now ? "今日から はじめましょう！" : "お休みの 月でした";
+  }
+  function drawTree(b, r, prev, on) {
+    const m = +rpShown.slice(5), cw = b.clientWidth, w = innerWidth < 700 ? 506 : Math.max(560, Math.min(980, Math.round(cw * 460 / 410))), k = treeSvg(m, r.done, w), t = k.t, pic = el("div"), cap = el("div", "rp-cap"), now = rpShown === today.slice(0, 7);
+    pic.innerHTML = k.svg; b.append(pic, cap);
+    cap.append(el("h2", "", praise(r, prev, on)), el("p", "", r.done ? `${t.n}が ${r.done}${t.unit} ${t.verb}` : now ? `スタンプを 押すと ${t.n}が ふえます` : ""));
+    const need = r.done < 10 ? 10 - r.done : r.done < 20 ? 20 - r.done : 0;
+    cap.append(el("p", "b", now && need ? `あと ${need}日で ${r.done < 10 ? "小鳥が" : "もう1羽"} 来ます` : r.done ? `${t.unit === "こ" ? "実" : t.unit === "まい" ? "葉" : "花"}を さわると、その日が 分かります` : ""));
+    // さわった 花の 日を ふきだしで 出す
+    const svg = pic.firstChild, tip = svg.querySelector(".rp-tip"), days = Object.keys(menu.stamps).filter(v => v.startsWith(rpShown)).sort();
+    svg.addEventListener("click", e => {
+      if (!k.slots.length) return;
+      const q = svg.getBoundingClientRect(), x = k.x0 + (e.clientX - q.left) * w / q.width, y = (e.clientY - q.top) * 460 / q.height, far = v => Math.hypot(v[0] - x, v[1] - y);
+      const i = k.slots.reduce((a, v, j) => far(v) < far(k.slots[a]) ? j : a, 0), [px, py] = k.slots[i];
+      if (far(k.slots[i]) > 60) { tip.innerHTML = ""; return; }
+      const age = on && ageOf(days[i]), tw = age ? 178 : 100, tx = Math.max(k.x0 + 8, Math.min(k.x1 - tw - 8, px - tw / 2)), up = py > 100, ty = up ? py - 92 : py + 36;
+      tip.innerHTML = `<circle cx="${px}" cy="${py}" r="29" fill="none" stroke="#fff" stroke-width="9"/><circle cx="${px}" cy="${py}" r="29" fill="none" stroke="#e07b26" stroke-width="5"/><rect x="${tx}" y="${ty}" width="${tw}" height="54" rx="14" fill="#fff" stroke="#e07b26" stroke-width="3"/>` + svgText(tx + tw / 2, ty + 37, 29, `${+days[i].slice(8)}日${age ? `　${age}歳` : ""}`, 'text-anchor="middle"');
+    });
+  }
+  function drawTiles(w, r, prev, on) {
+    const tile = (t, ...body) => { const d = el("div", "rp-tile"), mid = el("div", "mid"); d.append(el("h3", "", t), mid); mid.append(...body); w.append(d); return d; };
+    const num = (v, u) => { const d = el("div", "num"); d.append(el("b", "", v), u); return d; };
+    const R = 50, c = 2 * Math.PI * R, ring = el("div"), p = el("p"), rate = r.rate || 0;
+    ring.innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${r.done}日 できました"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#e3ece7" stroke-width="14"/>${rate ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="#2f7d6d" stroke-width="14" stroke-linecap="${rate < 100 ? "round" : "butt"}" stroke-dasharray="${c * rate / 100} ${c}" transform="rotate(-90 60 60)"/>` : ""}<text x="60" y="73" text-anchor="middle" font-size="42" style="font-weight:900;fill:#2f7d6d">${r.done}<tspan font-size="19" style="fill:#3a3a3a">日</tspan></text></svg>`;
+    if (r.span) p.append(`${r.span}日の うち　`, el("b", "", `${rate}%`)); else p.append("これから"); tile("できた日", ring, p);
+    if (on) tile("平均の 脳年齢", num(r.age == null ? "–" : r.age, r.age == null ? "" : "歳"), el("p", "", r.age != null && prev.age != null && prev.age >= r.age ? `${rpShown === today.slice(0, 7) ? "先月" : "前の月"}は ${prev.age}歳` : ""));
+    else tile("つづいた日", num(streakOf(rpShown), "日"), el("p", "", "いちばん 長い とき"));
+  }
+  // 脳年齢の 推移: 上に いくほど 若い（上が 20歳・下が 70歳）。さわった ところに いちばん 近い 日を 上に 大きく 出す
   function drawTrend(b, r) {
-    const big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), H = big ? 330 : 240, fs = big ? 20 : 16, L = fs * 2.4, R = fs * 1.4, T = fs, B = fs * 2;
-    const X = d => L + (W - L - R) * (d - 1) / (r.last - 1), Y = a => T + (H - T - B) * (70 - a) / 50;
-    const read = el("div", "rp-read"), plot = el("div"); read.setAttribute("role", "status");
+    const big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), H = big ? innerWidth > innerHeight ? 480 : 330 : 240, fs = big ? 20 : 16, L = fs * 2.4, R = fs * 1.4, T = fs, B = fs * 2;
+    const X = d => L + (W - L - R) * (d - 1) / (r.last - 1), Y = a => T + (H - T - B) * (a - 20) / 50;
+    const readout = el("div", "rp-read"), plot = el("div"); readout.setAttribute("role", "status");
     let s = "";
     for (let a = 20; a <= 70; a += 10) s += `<path d="M${L - fs * .6} ${Y(a)}H${W}" stroke="#e2ddd2"/>` + svgText(L - fs * .9, Y(a) + fs * .36, fs, a, 'text-anchor="end" class="mu"');
     for (const d of big ? [1, 5, 10, 15, 20, 25, r.last] : [1, 10, 20, r.last]) s += svgText(X(d), H - fs * .35, fs, d + "日", 'text-anchor="middle" class="mu"');
-    s += `<path d="M${r.ages.map(v => X(v.d).toFixed(1) + " " + Y(v.age).toFixed(1)).join("L")}" fill="none" stroke="#2f7d6d" stroke-width="${big ? 4 : 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const line = r.ages.map(v => X(v.d).toFixed(1) + " " + Y(v.age).toFixed(1)).join("L"), end = r.ages[r.ages.length - 1];
+    s += `<path d="M${line}L${X(end.d)} ${Y(70)}L${X(r.ages[0].d)} ${Y(70)}Z" fill="#2f7d6d" opacity=".12"/><path d="M${line}" fill="none" stroke="#2f7d6d" stroke-width="${big ? 4 : 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
     const rr = big ? 8 : 6;
     for (const v of r.ages) s += `<circle cx="${X(v.d)}" cy="${Y(v.age)}" r="${rr}" fill="#2f7d6d" stroke="#fff" stroke-width="2"/>`;
     s += `<g class="sel"><path stroke="#77716a" stroke-width="1.5"/><circle r="${rr + 4}" fill="#e98a4e" stroke="#fff" stroke-width="3"/></g>`;
     plot.innerHTML = svgOf(W, H, "脳年齢の推移。" + r.ages.map(v => `${v.d}日 ${v.age}歳`).join("、"), s);
-    b.append(read, plot);
+    b.append(readout, plot);
     const svg = plot.firstChild, sel = svg.querySelector(".sel");
     const pick = v => {
-      read.innerHTML = `${+rpShown.slice(5)}月${v.d}日<b>${v.age}</b>歳`;
+      readout.innerHTML = `${+rpShown.slice(5)}月${v.d}日<b>${v.age}</b>歳`;
       sel.firstChild.setAttribute("d", `M${X(v.d)} ${T}V${H - B}`); sel.lastChild.setAttribute("cx", X(v.d)); sel.lastChild.setAttribute("cy", Y(v.age));
     };
-    pick(r.ages[r.ages.length - 1]);
+    pick(end);
     const at = e => { const q = svg.getBoundingClientRect(), x = (e.clientX - q.left) * W / q.width; pick(r.ages.reduce((a, v) => Math.abs(X(v.d) - x) < Math.abs(X(a.d) - x) ? v : a)); };
     svg.addEventListener("pointerdown", at); svg.addEventListener("pointermove", at);
   }
-  // 分野別: 六角形。まだ あそんでいない 分野は 線を つながない
-  function drawRadar(b, cats) {
-    const big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), fs = big ? 23 : 17, R = Math.min(W / 2 - fs * 3.95, big ? 170 : 112), cx = W / 2, cy = R + fs * 2.7, H = cy + R + fs * 2.6;
+  // 分野別: 六角形。3つ 以上 あそぶと 形に なる。それまでは 中心から 線を のばす
+  function drawRadar(b, r) {
+    const cats = r.cats, best = bestCat(r), big = innerWidth >= 700, W = b.clientWidth - (big ? 48 : 28), fs = big ? 23 : 17, R = Math.min(W / 2 - fs * 3.95, big ? 170 : 112), cx = W / 2, cy = R + fs * 2.7, H = cy + R + fs * 2.6;
     const at = (i, k) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k]; }, line = a => "M" + a.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z";
     let s = "";
-    for (const k of [.25, .5, .75, 1]) s += `<path d="${line(cats.map((_, i) => at(i, k)))}" fill="none" stroke="${k === 1 ? "#bdb6a8" : "#e2ddd2"}" stroke-width="${k === 1 ? 2 : 1}"/>`;
+    for (const k of [1, .75, .5, .25]) s += `<path d="${line(cats.map((_, i) => at(i, k)))}" fill="${k === 1 ? "#f6faf8" : "none"}" stroke="${k === 1 ? "#bdb6a8" : "#e2ddd2"}" stroke-width="${k === 1 ? 2 : 1}"/>`;
     cats.forEach((_, i) => { const p = at(i, 1); s += `<path d="M${cx} ${cy}L${p[0]} ${p[1]}" stroke="#e2ddd2"/>`; });
-    const on = cats.map((c, i) => c.avg == null ? null : at(i, c.avg / 100)).filter(Boolean);
-    if (on.length > 1) s += `<path d="${line(on)}" fill="#2f7d6d" fill-opacity=".18" stroke="#2f7d6d" stroke-width="${big ? 4 : 3}" stroke-linejoin="round"/>`;
-    for (const p of on) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? 8 : 6}" fill="#2f7d6d" stroke="#fff" stroke-width="2"/>`;
+    const on = cats.map((c, i) => c.avg == null ? null : [...at(i, c.avg / 100), c === best]).filter(Boolean), sw = big ? 4 : 3;
+    if (on.length > 2) s += `<path d="${line(on.map(p => p.slice(0, 2)))}" fill="#2f7d6d" fill-opacity=".22" stroke="#2f7d6d" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    else for (const p of on) s += `<path d="M${cx} ${cy}L${p[0]} ${p[1]}" stroke="#2f7d6d" stroke-width="${sw * 2}" stroke-linecap="round"/>`;
+    for (const p of on) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${(big ? 8 : 6) + (p[2] ? 4 : 0)}" fill="${p[2] ? "#e9a820" : "#2f7d6d"}" stroke="#fff" stroke-width="${p[2] ? 3 : 2}"/>`;
     cats.forEach((c, i) => {
       const [x, y] = at(i, 1), side = i === 0 || i === 3 ? 0 : i < 3 ? 1 : -1, tx = side ? x + side * fs * 2.05 : x, ty = i === 0 ? y - fs * 1.65 : i === 3 ? y + fs * 1.15 : y + (i === 1 || i === 5 ? -fs * .75 : fs * .35);
       s += svgText(tx, ty, fs * .92, c.c, 'text-anchor="middle"') + svgText(tx, ty + fs * 1.2, c.avg == null ? fs * .85 : fs * 1.2, c.avg == null ? "まだ" : c.avg + "点", 'text-anchor="middle"' + (c.avg == null ? ' class="mu"' : ""));
     });
     b.insertAdjacentHTML("beforeend", svgOf(W, Math.ceil(H), "分野別の平均得点。" + cats.map(c => c.c + " " + (c.avg == null ? "まだ" : c.avg + "点")).join("、"), s));
+    if (best) b.append(el("div", "rp-best", `★ いちばん 得意：${best.c}`));
+    // まだの 分野から 1つ、その 種目へ 行ける ボタン（今月だけ。種目は 日で かわる）
+    const none = cats.find(c => c.avg == null);
+    if (none && rpShown === today.slice(0, 7)) {
+      const list = GAMES.filter(g => g.cat === none.c), g = list[+today.slice(8) % list.length], a = el("a", "rp-try"), t = el("div"); a.href = g.file;
+      a.innerHTML = `<div class="pic">${iconSvg(g)}</div>`; t.append(el("small", "", `まだの 分野：${none.c}`), `${g.name}を やってみる`); a.append(t, el("i", "", "›")); b.append(a);
+    }
   }
   function rows(b, list, value, unit, max, rank) {
     const w = el("div", "rp-rows");
@@ -1120,34 +1282,45 @@ window.brainAge = (() => {
       const n = rank ? 1 + list.filter(o => value(o) > value(v)).length : 0, r = el("div", "rp-row" + (rank ? " top r" + n : "")), pic = el("div", "pic"), mid = el("div"), val = el("div", "v"), bar = el("div", "bar1"), i = el("i");
       if (rank) r.append(el("div", "rk", n));
       pic.innerHTML = iconSvg(v.g); i.style.width = value(v) / max * 100 + "%"; bar.append(i);
-      mid.append(el("div", "nm", v.g.name), bar); val.append(el("b", "", value(v)), unit);
+      mid.append(nameOf(v.g), bar); val.append(el("b", "", value(v)), unit);
       r.append(pic, mid, val); w.append(r);
     }
-    b.append(w);
+    b.append(w); return w;
   }
-  function renderReport() {
-    const [y, m] = rpShown.split("-").map(Number), r = reportOf(rpShown), body = $("rpBody"), on = brainAge.isOn();
+  // 表彰台: 2位・1位・3位の 順に ならべる。のこりは「もっと見る」で ひらく
+  function podium(b, list) {
+    const w = el("div", "rp-pod"), rk = v => 1 + list.filter(o => o.avg > v.avg).length;
+    for (const i of [1, 0, 2]) {
+      const v = list[i], n = i + 1, p = el("div", "p r" + n); w.append(p); if (!v) continue;
+      p.innerHTML = `<div class="pic">${iconSvg(v.g)}</div>`; const st = el("div", "st"); st.append(el("span", "", rk(v) + "位"), el("b", "", v.avg), "点"); p.append(nameOf(v.g), st);
+    }
+    b.append(w);
+    const rest = list.slice(3); if (!rest.length) return;
+    const btn = el("button", "rp-more", `のこりの ${rest.length}つを 見る`); b.append(btn);
+    btn.onclick = () => { btn.remove(); rows(b, rest, v => v.avg, "点", 100); };
+  }
+  // still = 花の 動きを くりかえさない（画面の 向きを かえたとき）
+  function renderReport(still) {
+    const [y, m] = rpShown.split("-").map(Number), r = reportOf(rpShown), prev = reportOf(shift(rpShown, -1)), body = $("rpBody"), on = brainAge.isOn();
     $("rpMonth").textContent = `${y}年 ${m}月`;
     $("rpPrev").disabled = rpShown <= firstMonth(); $("rpNext").disabled = rpShown >= today.slice(0, 7);
-    body.textContent = "";
-    if (!r.games.length && !r.done) { body.append(el("div", "rp-box rp-none", "この月の 記録は まだ ありません")); return; }
-    const tiles = el("div", "rp-tiles"), tile = (t, v, unit, sub) => { const d = el("div", "rp-tile"); d.append(el("div", "", t), el("b", "", v == null ? "–" : v), v == null ? "" : unit, el("small", "", sub)); tiles.append(d); };
-    tile("達成日数", r.done, "日", r.span ? `${r.span}日の うち` : ""); tile("達成率", r.rate, "%", ""); if (on) tile("平均脳年齢", r.age, "歳", "");
-    const grid = el("div", "rp-grid"); body.append(tiles, grid);
+    body.textContent = ""; body.classList.toggle("still", !!still);
+    const top = el("div", "rp-top"), tree = el("section", "rp-tree"), two = el("div", "rp-two"), grid = el("div", "rp-grid"); top.append(tree, two); body.append(top, grid);
+    drawTree(tree, r, prev, on); drawTiles(two, r, prev, on);
     if (on) {
-      const b = box("今日の脳トレの 脳年齢", r.ages.length ? "線が 下に いくほど 若い" : "", "rpTrend"); grid.append(b);
+      const b = box("今日の脳トレの 脳年齢", r.ages.length ? "上に いくほど 若い" : "", "rpTrend"); grid.append(b);
       if (r.ages.length) drawTrend(b, r); else b.append(el("div", "rp-none", "スタンプを 押した日の 脳年齢が ここに 出ます"));
     }
     if (r.games.length) {
-      const a = box("分野別 平均得点", "100点満点"); grid.append(a); drawRadar(a, r.cats);
-      const b = box("脳トレ別 平均得点", "100点満点・高い順"); grid.append(b); rows(b, [...r.games].sort((p, q) => q.avg - p.avg), v => v.avg, "点", 100);
+      const a = box("分野別 平均得点", "100点満点"); grid.append(a); drawRadar(a, r);
+      const b = box("脳トレ別 平均得点", "100点満点"); grid.append(b); podium(b, [...r.games].sort((p, q) => q.avg - p.avg));
       const c = box("プレイ回数 トップ5"), t = [...r.games].sort((p, q) => q.n - p.n).slice(0, 5); grid.append(c); rows(c, t, v => v.n, "回", t[0].n, true);
     }
   }
-  function shiftReport(d) { const [y, m] = rpShown.split("-").map(Number), t = new Date(y, m - 1 + d, 1); rpShown = `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; renderReport(); }
+  function shiftReport(d) { rpShown = shift(rpShown, d); renderReport(); }
   $("rpPrev").onclick = () => shiftReport(-1); $("rpNext").onclick = () => shiftReport(1);
   let rpW = innerWidth;
-  addEventListener("resize", () => { if (innerWidth !== rpW) { rpW = innerWidth; if ($("report").classList.contains("show")) renderReport(); } });
+  addEventListener("resize", () => { if (innerWidth !== rpW) { rpW = innerWidth; if ($("report").classList.contains("show")) renderReport(true); } });
   // スタンプの日の 脳年齢を 残す（「今日の3種」は 14日分しか 残らないので、消える 前に）
   function keepAges() {
     let n = 0;
