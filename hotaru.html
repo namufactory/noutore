@@ -393,7 +393,6 @@
     .hero h2 { font-size: 38px; }
     .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
   }
-  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -754,7 +753,6 @@
   // ============ 点数 ============
   // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
   const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
-  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
   // 正解: 100点 ＋ はやさ（ステージ1は10秒・2は12秒・3は14秒以内なら100、そこから30秒で0。）＋ れんぞく（最大+50）→ レベル倍率
   const SPEED_FULL = { 1: 10, 2: 12, 3: 14 };
   // ヒントは 道すじが ぜんぶ 見えるので、1回で 50%（ほかの 種目の 2回ぶん）
@@ -1013,7 +1011,7 @@
       clockRun(true);
       clearInterval(clockTimer);
       clockTimer = setInterval(renderClock, 200);
-      setMemo("", false, `<button class="hintBtn" id="hintBtn">💡 ヒント<small>道すじを 見る・点数50%に</small></button>`);
+      setMemo("", false, `<button class="hintBtn" id="hintBtn">💡 ヒント<small>道すじを 見る</small></button>`);
       $("hintBtn").addEventListener("click", useHint);
     }, 300 + q.cards * 60);
   }

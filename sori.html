@@ -519,7 +519,6 @@
   // 1問: 1回で 正解 100 ＋ 早さ 0〜50（TIME の 前の 秒までは 満点、後の 秒で 0）／ 直して 正解 50・25・10 → ヒントの 割合 → レベル倍率。答えを 見たら 0
   const MULT = [0, 1, 1.3, 1.6, 2, 2.5], TIME = [0, [6, 30], [9, 45], [15, 90], [25, 150], [35, 200]];
   const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
-  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;
   const points = (miss, sec, hints, lv) => { const [a, b] = TIME[lv]; return Math.round((miss ? [0, 50, 25][miss] || 10 : 100 + Math.round(50 * cl((b - sec) / (b - a)))) * hintRate(hints) * MULT[lv]); };
   const starsFor = (score, lv) => { const r = score / (ROUNDS * 150 * MULT[lv]); return r >= .85 ? 5 : r >= .7 ? 4 : r >= .5 ? 3 : r >= .3 ? 2 : 1; };
   const LV = { 1: "4本の コースを たどる", 2: "5本・さかのぼる 問題も", 3: "横の コースを 1本 作る", 4: "5本で、2本 作る", 5: "5本で、3本 作る" };
@@ -706,7 +705,7 @@
     $("btnGo").hidden = !d; $("btnGo").disabled = !(run && run.end); $("btnGo").textContent = qi === ROUNDS - 1 ? "おわりへ ›" : "つぎへ ›";
     $("btnHint").hidden = $("btnAns").hidden = d; $("btnStartSled").hidden = d || !Q.k; $("btnStartSled").disabled = !free || on.length !== Q.k;
     $("btnHint").disabled = !free || g.hints >= hintMax(); $("btnAns").disabled = !free;
-    $("btnHint").innerHTML = `ヒント${hintTag(g.hints >= hintMax() ? g.hints - 1 : g.hints)}`;
+    $("btnHint").innerHTML = "ヒント";
   }
   function newQ() {
     Q = makeQ(g.level); Q.id = ++qid; Q.gone = new Set(); on = []; bad = new Set(); run = null; puffs = []; stars = []; made = {}; g.hints = g.miss = 0; g.sec = 0; phase = "input"; ask(); fitSign(); foot(); head(); startClock();

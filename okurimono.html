@@ -364,7 +364,6 @@
     .hero h2 { font-size: 38px; }
     .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
   }
-  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -772,7 +771,6 @@
   // 正解: 100点 ＋ はやさ（めやすの時間までなら100、そこから40秒で0）＋ れんぞく（最大+50）→ レベル倍率
   // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
   const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
-  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
   // ヒントを 使った正解: その 点の 70%（1問 1回）。まちがえても 点は 減らない
   function answerPoints(t, combo, level, hint) {
     const goal = 6 + level * 4;
@@ -1158,7 +1156,7 @@
     if (q.rev) $("bxPaper").innerHTML = ""; else mountPaper();
     renderCards();
     setQ("", q.rev ? "この箱に なる <b>紙</b>は どれ？" : "この紙で できる <b>箱</b>は どれ？");
-    btnSet((q.rev ? "ヒント（2つ へらす）" : "ヒント（すこし 折る）") + hintTag(0), true);
+    btnSet((q.rev ? "ヒント（2つ へらす）" : "ヒント（すこし 折る）"), true);
     g.qTime = 0;
     clockRun(true);
     clearInterval(clockTimer);

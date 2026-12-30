@@ -391,7 +391,6 @@
     .acts { min-height: 128px; } .acts.two { grid-template-columns: 1fr; } .acts .reBtn { height: 52px; font-size: 21px; } .how-pic { height: 210px; }
   }
   @media (min-width: 900px) and (orientation: landscape) and (max-height: 770px) { .acts { min-height: 108px; } .acts button, .acts .reBtn { height: 44px; } #btnAgain, .acts .nextBtn { height: 54px; } .howbtn { height: 36px; } .panel { gap: 7px; padding: 10px 14px; } .how-pic { height: 160px; } .tk { font-size: 14px; } }
-  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -1569,7 +1568,6 @@
   // ============ 点数 ============
   // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
   const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
-  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
   // 正解: 100点 ＋ はやさ（変わり終わる まで なら100、そこから 60秒で0）＋ 30 ＋ ひと目で 30 ＋ れんぞく（最大+50）→ レベル倍率
   const fullOf = level => PRE + LEVELS[level].T + 3;
   function answerPoints(t, combo, level, hints, first) {
@@ -1788,7 +1786,7 @@
     win(h);
   }
   function renderActs() {
-    const on = g.phase === "input"; $("btnHint").disabled = !on || (g.hintOn || 0) >= 2; $("btnHint").innerHTML = "ヒント" + hintTag(g.hint); $("btnGiveUp").disabled = !on; $("btnAgain").disabled = !on; $("btnHelp").disabled = !on;
+    const on = g.phase === "input"; $("btnHint").disabled = !on || (g.hintOn || 0) >= 2; $("btnHint").innerHTML = "ヒント"; $("btnGiveUp").disabled = !on; $("btnAgain").disabled = !on; $("btnHelp").disabled = !on;
     $("btnGiveUp").classList.toggle("sure", !!g.giveUpArmed); $("btnGiveUp").textContent = g.giveUpArmed ? "もう一度 おすと こたえ" : "こたえを見る";
   }
   function disarmGiveUp() { if (g.giveUpArmed) { g.giveUpArmed = false; renderActs(); } }

@@ -419,7 +419,6 @@
     .hero h2 { font-size: 38px; }
     .howto { margin-top: 10px; padding: 10px 22px; font-size: 20px; }
   }
-  .hr { display: block; margin: 0 !important; font-size: max(13px, .7em) !important; line-height: 1.15; font-weight: 800; }
 </style>
 
 </head>
@@ -732,7 +731,6 @@
   // 完成: 100点 ＋ 手数（お手本の手数なら +100、2倍で 0。もどした手は 数えない）＋ はやさ（色の数×12秒以内なら +50、その4倍で 0）→ レベル倍率
   // ヒントを 使った 問題は、回数で もらえる 点が へる（全種目 おなじ 決まり）: 1回 70%・2回 50%・3回から 30%
   const hintRate = n => [1, .7, .5, .3][Math.min(n, 3)];
-  const hintTag = n => `<small class="hr">点数${[70, 50, 30][n] || 30}%${n < 3 ? "に" : ""}</small>`;   // ボタンに 出す: 次に おすと 何%か
   function solvePoints(moves, par, t, n, level, hints) {
     const c = v => Math.max(0, Math.min(1, v));
     return Math.round((100 + 100 * c(2 - moves / par) + 50 * c(1 - (t - n * 12) / (n * 36))) * LEVELS[level].mult * hintRate(hints));
@@ -968,7 +966,7 @@
     const first = !g.qHints, p = first ? null : solve(g.bs);
     clearGlow(); g.sel = -1;
     if (first || p && p.length) { g.hints++; g.qHints++; }   // 「もどす」を すすめる だけの ときは 数えない
-    const label = () => { $("hintBtn").innerHTML = `<i>💡 </i><span>次の一手</span>${hintTag(g.qHints)}`; };
+    const label = () => { $("hintBtn").innerHTML = `<i>💡 </i><span>次の一手</span>`; };
     if (first) {
       g.bs = g.bs.concat([[]]);
       const b = addJar(); b.disabled = false; b.classList.add("in");
@@ -1012,7 +1010,7 @@
     g.bs = q.bottles; g.hist = []; g.sel = -1; g.qHints = 0; g.phase = "enter";
     $("stageTag").textContent = `${g.qi + 1}問目・${q.n}色`;
     ask();
-    setMemo("", false, `<button class="tool" id="undoBtn"><i>↩ </i><span>もどす</span></button><button class="tool" id="resetBtn"><i>⟲ </i><span>はじめから</span></button><button class="tool hintBtn" id="hintBtn"><i>💡 </i><span>ヒント</span>${hintTag(0)}</button>`);
+    setMemo("", false, `<button class="tool" id="undoBtn"><i>↩ </i><span>もどす</span></button><button class="tool" id="resetBtn"><i>⟲ </i><span>はじめから</span></button><button class="tool hintBtn" id="hintBtn"><i>💡 </i><span>ヒント</span></button>`);
     $("undoBtn").onclick = undo; $("resetBtn").onclick = resetQ; $("hintBtn").onclick = hint;
     buildBoard();
     $("cgrid").animate([{ opacity: 0, transform: "translateX(40px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
