@@ -158,6 +158,7 @@
     font: inherit; color: #fff; text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.2); transition: transform .1s;
   }
   .menu:active { transform: scale(.98); }
+  .menu.rest { min-height: 84px; } .menu.rest b { font-size: 30px; }   /* 脳トレでは ない 遊び。脳トレの 2つより 小さく */
   .menu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .art { position: absolute; inset: 0; background: linear-gradient(#5b7fb8 74%, #4a6ba0 74%); font-style: normal; }
   .art em {
@@ -267,7 +268,7 @@
   @media (max-width: 360px) {
     body { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
     :root { --cell: 46px; }
-    .menu b { font-size: 32px; }
+    .menu b { font-size: 32px; } .menu.rest b { font-size: 27px; }
     .menu span { font-size: 16px; }
     .cal-note { font-size: 15px; }
     .lead { font-size: 17px; }
@@ -298,7 +299,7 @@
     .day { font-size: 35px; }
     .menus { gap: 20px; margin-top: 20px; }
     .menu { min-height: 150px; border-radius: 24px; }
-    .menu b { font-size: 50px; }
+    .menu b { font-size: 50px; } .menu.rest { min-height: 112px; } .menu.rest b { font-size: 40px; }
     .menu span { font-size: 23px; }
     .art em { font-size: 50px; }
     .art em:nth-child(1) { left: 18px; } .art em:nth-child(2) { right: 18px; }
@@ -342,7 +343,7 @@
     .day { font-size: 32px; }
     .menus { margin-top: 0; gap: 22px; }
     .menu { min-height: 180px; border-radius: 24px; }
-    .menu b { font-size: 44px; }
+    .menu b { font-size: 44px; } .menu.rest { min-height: 104px; } .menu.rest b { font-size: 36px; }
     .menu span { font-size: 22px; }
     .art em { display: flex; font-size: 46px; }
     .art em:nth-child(1) { left: 22px; top: 8%; } .art em:nth-child(2) { right: 22px; bottom: 8%; }
@@ -422,6 +423,16 @@
         <a class="menu" href="#list">
           <i class="art" id="listArt" aria-hidden="true"></i>
           <b>脳トレ一覧</b><span id="listSub"></span>
+        </a>
+        <a class="menu rest" href="kaigara.html" aria-label="ひと休み 浜辺の貝がら">
+          <svg viewBox="0 0 700 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="700" height="130" fill="#8fd6ee"/><g fill="#fff" opacity=".8"><ellipse cx="250" cy="22" rx="42" ry="9"/><ellipse cx="452" cy="30" rx="38" ry="8"/></g>
+            <rect y="62" width="700" height="68" fill="#2f97c4"/><path d="M0 86Q175 74 350 86T700 86V130H0z" fill="#46b3d6"/>
+            <g transform="translate(60 0)"><ellipse cx="110" cy="80" rx="76" ry="11" fill="#f0dcaa"/><path d="M52 78L84 30L102 46L118 22L168 78z" fill="#8a6a52"/><path d="M84 30L102 46L96 78H52zM118 22L130 78H102z" fill="#a98468"/><path d="M84 30L93 38L82 46L74 45zM118 22L133 39L118 44L108 36z" fill="#6fb36a"/></g>
+            <g transform="translate(546 80)"><path d="M-46 0H50Q38 26 20 26H-26Q-42 22-46 0z" fill="#a9612f"/><path d="M-40 7H45" stroke="#ffe0a8" stroke-width="4"/><path d="M0 0V-66" stroke="#6b3d1c" stroke-width="5"/><path d="M5-62Q46-38 38-6H5z" fill="#fff"/><path d="M-5-54Q-32-30-32-6H-5z" fill="#ff9a5a"/></g>
+            <path d="M0 116Q175 100 350 114T700 110V130H0z" fill="#f3dfae"/>
+          </svg>
+          <b>ひと休み</b><span>浜辺の貝がら</span>
         </a>
         <div class="btns">
         <a class="set-btn" href="#report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l4-5 3 3 5-7"/></svg>実績</a>
